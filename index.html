@@ -1371,21 +1371,16 @@
     }
     let lastAutoTimeSlot = '';
     let wakeLockSentinel = null, wakeLockBusy = false;
-    const wakeInfo = { err: '', errAt: 0, since: 0, releases: 0, lastRelease: 0, attempts: 0 };
-    const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); };
+    const wakeInfo = { err: '' };
     function updateWakeStatus() {
       const el = document.getElementById('wakeLockStatus');
       if (!el) return;
-      const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-      if (!state.wakeLockEnabled) { el.textContent = 'الحالة: متوقف'; return; }
-      el.textContent = '';
-      const addLine = (txt, ltr) => { const d = document.createElement('div'); d.textContent = txt; if (ltr) { d.dir = 'ltr'; d.style.textAlign = 'left'; d.style.fontFamily = 'ui-monospace, Menlo, monospace'; d.style.fontSize = '11px'; } el.appendChild(d); };
-      if (!('wakeLock' in navigator)) addLine('الحالة: غير مدعوم في هذا المتصفح ✗');
-      else if (wakeLockSentinel && !wakeLockSentinel.released) addLine(`الحالة: فعّال ✓ منذ الساعة ${hhmm(wakeInfo.since)}`);
-      else if (wakeInfo.err) { addLine(`الحالة: رفض النظام ✗ الساعة ${hhmm(wakeInfo.errAt)}`); addLine(wakeInfo.err, true); }
-      else addLine('الحالة: غير فعّال ✗');
-      addLine(`الوضع: ${standalone ? 'تطبيق من الشاشة الرئيسية' : 'داخل المتصفح'}`);
-      addLine(`المحاولات: ${wakeInfo.attempts} • مرات الإلغاء: ${wakeInfo.releases}${wakeInfo.lastRelease ? ' • آخر إلغاء الساعة ' + hhmm(wakeInfo.lastRelease) : ''}`);
+      if (!state.wakeLockEnabled) { el.textContent = ''; el.style.display = 'none'; return; }
+      el.style.display = '';
+      if (!('wakeLock' in navigator)) el.textContent = 'غير مدعوم على هذا الجهاز ✗';
+      else if (wakeLockSentinel && !wakeLockSentinel.released) el.textContent = 'فعّال ✓';
+      else if (wakeInfo.err) el.textContent = 'تعذّر التفعيل على هذا الجهاز ✗';
+      else el.textContent = 'غير فعّال حالياً، المس الشاشة لإعادة التفعيل';
     }
     async function applyWakeLock() {
       if (wakeLockBusy) return;
@@ -1398,19 +1393,16 @@
         }
         if (!('wakeLock' in navigator)) return;
         if (wakeLockSentinel && !wakeLockSentinel.released) return;
-        wakeInfo.attempts++;
         try {
           const s = await navigator.wakeLock.request('screen');
-          wakeLockSentinel = s; wakeInfo.err = ''; wakeInfo.since = Date.now();
+          wakeLockSentinel = s; wakeInfo.err = '';
           s.addEventListener('release', () => {
             if (wakeLockSentinel === s) wakeLockSentinel = null;
-            wakeInfo.releases++; wakeInfo.lastRelease = Date.now();
             updateWakeStatus();
           });
         } catch (e) {
           wakeLockSentinel = null;
           wakeInfo.err = (e && e.name ? e.name : 'Error') + (e && e.message ? ': ' + e.message : '');
-          wakeInfo.errAt = Date.now();
         }
       } finally { wakeLockBusy = false; updateWakeStatus(); }
     }
