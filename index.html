@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="الباقيات">
-  <meta name="theme-color" content="#f4f7f5">
+  <meta name="theme-color" id="themeColorMeta" content="#ffffff">
   <link id="appleIcon" rel="apple-touch-icon" sizes="512x512" href="./icon.svg">
   <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="manifest" href="./manifest.json">
@@ -363,6 +363,41 @@
     /* زر الإغلاق العلوي في النوافذ */
     .modal-x-btn { margin-inline-start: auto; flex-shrink: 0; background: var(--primary-light); color: var(--primary-color); border: 1px solid var(--primary-color); border-radius: 10px; padding: 5px 11px; font-size: 13px; font-weight: 800; line-height: 1.2; cursor: pointer; font-family: inherit; }
     .modal-x-btn.abs { position: absolute; top: 14px; left: 14px; margin: 0; z-index: 2; }
+    /* ===== v184: منطقة الساعة بلون الهيدر، أزرار الخطوات، علامات القراءة، الثيمات ===== */
+    #app { background: linear-gradient(var(--surface-color), var(--surface-color)) top / 100% var(--safe-top) no-repeat, var(--bg-color); }
+    body.reading-mode #app { background: var(--bg-color); }
+    .bottom-controls { grid-template-columns: 1.4fr 0.8fr 1.4fr; container-type: inline-size; }
+    .ctrl-seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border-color); border-radius: 13px; overflow: hidden; background: var(--surface-color); min-width: 0; }
+    .ctrl-seg .ctrl-btn { border: none; border-radius: 0; min-width: 0; gap: 3px; padding-left: 2px; padding-right: 2px; }
+    .ctrl-seg .ctrl-btn + .ctrl-btn { border-right: 1px solid var(--border-color); }
+    .ctrl-seg.primary { background: var(--primary-color); border-color: var(--primary-color); }
+    .ctrl-seg.primary .ctrl-btn + .ctrl-btn { border-right-color: rgba(255, 255, 255, 0.3); }
+    .ctrl-btn.step-nav.is-disabled { opacity: 0.35; pointer-events: none; }
+    .ctrl-btn .lbl-l { display: none; }
+    @container (min-width: 540px) { .ctrl-btn .lbl-s { display: none; } .ctrl-btn .lbl-l { display: inline; } }
+    .card-progress-label { display: none; position: absolute; top: calc(100% + 1px); right: 50%; transform: translate(50%, -50%); z-index: 3; font-size: 10px; line-height: 10px; font-weight: 800; padding: 0 5px; border-radius: 6px; border: 1px solid var(--accent-color); background: var(--surface-color); color: var(--primary-color); white-space: nowrap; pointer-events: none; direction: ltr; font-variant-numeric: tabular-nums; }
+    @media (orientation: landscape) and (max-height: 550px) { .card-progress-label { font-size: 9px; line-height: 8px; } }
+    .step-pill-btn.done { background: var(--primary-light); color: var(--primary-color); border-color: var(--primary-color); }
+    .step-pill-btn.done.active { background: var(--primary-color); color: #ffffff; }
+    .step-check { font-size: 11px; font-weight: 900; line-height: 1; }
+    .chip-mark:not(.progress-dot):not(.chip-done) { display: none; }
+    .chip-done { font-size: 12.5px; font-weight: 900; line-height: 1; color: var(--primary-color); }
+    .dhikr-chip.active .chip-done { color: inherit; }
+    .step-count-btn { display: inline-flex; align-items: center; gap: 3px; }
+    .eye-off-ico { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .eye-btn { flex-shrink: 0; background: transparent; border: 1px solid var(--border-color); border-radius: 9px; width: 34px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: var(--primary-color); cursor: pointer; padding: 0; }
+    .eye-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .eye-btn.off { color: var(--text-muted); background: var(--bg-color); }
+    .index-item.step-hidden { opacity: 0.55; }
+    .steps-hide-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+    .stat-badge.badge-done { background: var(--primary-color); color: var(--surface-color); }
+    .stat-card { min-width: 0; }
+    .stat-val { white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+    .theme-group-title { font-size: 12.5px; font-weight: 800; color: var(--text-muted); margin: 2px 2px 6px; }
+    .theme-option { display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: start; }
+    .theme-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .theme-dots { display: inline-flex; gap: 3px; flex-shrink: 0; }
+    .theme-dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(127, 127, 127, 0.45); display: block; }
   </style>
 </head>
 
@@ -463,6 +498,7 @@
             <svg class="ico-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </button>
           <div class="card-progress-track"><div class="card-progress-fill" id="cardProgressFill"></div></div>
+          <div class="card-progress-label" id="cardProgressLabel" aria-live="off"></div>
         </div>
         <div class="card-body">
           <div class="dhikr-text" id="dhikrText"></div>
@@ -509,18 +545,30 @@
       </div>
 
         <div class="bottom-controls">
-        <button class="ctrl-btn" onclick="prevDhikr()">
-          <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-          <span>الذكر السابق</span>
-        </button>
-        <button class="ctrl-btn" onclick="openResetOptions()">
+        <div class="ctrl-seg">
+          <button type="button" class="ctrl-btn" onclick="prevDhikr()" title="الذكر السابق">
+            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="6 18 12 12 6 6"/><polyline points="12 18 18 12 12 6"/></svg>
+            <span class="lbl-s">ذكر</span><span class="lbl-l">الذكر السابق</span>
+          </button>
+          <button type="button" class="ctrl-btn step-nav" id="prevStepBtn" onclick="prevStep()" title="الخطوة السابقة">
+            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            <span class="lbl-s">خطوة</span><span class="lbl-l">الخطوة السابقة</span>
+          </button>
+        </div>
+        <button type="button" class="ctrl-btn" onclick="openResetOptions()">
           <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
           <span>تصفير</span>
         </button>
-        <button class="ctrl-btn primary" onclick="nextDhikr()">
-          <span>الذكر التالي</span>
-          <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
+        <div class="ctrl-seg primary">
+          <button type="button" class="ctrl-btn primary step-nav" id="nextStepBtn" onclick="nextStep()" title="الخطوة التالية">
+            <span class="lbl-s">خطوة</span><span class="lbl-l">الخطوة التالية</span>
+            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="ctrl-btn primary" onclick="nextDhikr()" title="الذكر التالي">
+            <span class="lbl-s">ذكر</span><span class="lbl-l">الذكر التالي</span>
+            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="18 18 12 12 18 6"/><polyline points="12 18 6 12 12 6"/></svg>
+          </button>
+        </div>
       </div>
     </main>
   </div>
@@ -765,30 +813,10 @@
       </div>
       <div class="form-group">
         <label>اختر لون الواجهة</label>
-        <div class="theme-grid">
-          <div class="theme-option" data-t="default" onclick="setTheme('default')">أخضر زمردي</div>
-          <div class="theme-option" data-t="desert" onclick="setTheme('desert')">ذهبي دافئ</div>
-          <div class="theme-option" data-t="oled" onclick="setTheme('oled')">أسود ملكي</div>
-          <div class="theme-option" data-t="black-gold" onclick="setTheme('black-gold')">أسود وذهبي</div>
-          <div class="theme-option" data-t="royal-navy-gold" onclick="setTheme('royal-navy-gold')">كحلي وذهبي</div>
-          <div class="theme-option" data-t="pink-light" onclick="setTheme('pink-light')">وردي ناعم</div>
-          <div class="theme-option" data-t="twilight-marigold" onclick="setTheme('twilight-marigold')">نيلي الغسق</div>
-          <div class="theme-option" data-t="raven-apricot" onclick="setTheme('raven-apricot')">تركواز مشمشي</div>
-          <div class="theme-option" data-t="ricotta-prussian" onclick="setTheme('ricotta-prussian')">كريمي وأزرق وأحمر</div>
-          <div class="theme-option" data-t="aubergine-cyan" onclick="setTheme('aubergine-cyan')">برقوقي وتركواز</div>
-          <div class="theme-option" data-t="outer-space-red" onclick="setTheme('outer-space-red')">أزرق فضائي وأحمر</div>
-          <div class="theme-option" data-t="plum-milk" onclick="setTheme('plum-milk')">خوخي وحليبي</div>
-          <div class="theme-option" data-t="charcoal-orange" onclick="setTheme('charcoal-orange')">فحمي وبرتقالي</div>
-          <div class="theme-option" data-t="meringue-clementine" onclick="setTheme('meringue-clementine')">كريمي وكحلي وبرتقالي</div>
-          <div class="theme-option" data-t="bone-oxblood" onclick="setTheme('bone-oxblood')">كتاني وعنابي</div>
-          <div class="theme-option" data-t="abyss-sand" onclick="setTheme('abyss-sand')">تركواز عميق ورملي</div>
-          <div class="theme-option" data-t="carbon-silver" onclick="setTheme('carbon-silver')">كربوني وفضي لؤلؤي</div>
-          <div class="theme-option" data-t="chantilly-amalfi" onclick="setTheme('chantilly-amalfi')">كريمي وأخضر وأحمر</div>
-          <div class="theme-option" data-t="milk-turbo" onclick="setTheme('milk-turbo')">ورقي وأزرق فائق</div>
-          <div class="theme-option" data-t="walnut-charcoal" onclick="setTheme('walnut-charcoal')">بني جوزي وفحمي</div>
-          <div class="theme-option" data-t="espresso-terracotta" onclick="setTheme('espresso-terracotta')">إسبريسو وتيراكوتا</div>
-          <div class="theme-option" data-t="olive-cream" onclick="setTheme('olive-cream')">زيتوني وبيج كريمي</div>
-        </div>
+        <div class="theme-group-title">ثيمات فاتحة</div>
+        <div class="theme-grid"><div class="theme-option" data-t="default" onclick="setTheme('default')"><span class="theme-name">روضة</span><span class="theme-dots"><i style="background:#f4f7f5"></i><i style="background:#0f5132"></i><i style="background:#d4af37"></i></span></div><div class="theme-option" data-t="desert" onclick="setTheme('desert')"><span class="theme-name">كثبان</span><span class="theme-dots"><i style="background:#faf6f0"></i><i style="background:#7c4a27"></i><i style="background:#c28240"></i></span></div><div class="theme-option" data-t="pink-light" onclick="setTheme('pink-light')"><span class="theme-name">ورد</span><span class="theme-dots"><i style="background:#fdf2f8"></i><i style="background:#be185d"></i><i style="background:#d97706"></i></span></div><div class="theme-option" data-t="ricotta-prussian" onclick="setTheme('ricotta-prussian')"><span class="theme-name">مرفأ</span><span class="theme-dots"><i style="background:#ebe6d8"></i><i style="background:#16304c"></i><i style="background:#f03a2a"></i></span></div><div class="theme-option" data-t="plum-milk" onclick="setTheme('plum-milk')"><span class="theme-name">بيجي</span><span class="theme-dots"><i style="background:#fff3e6"></i><i style="background:#381932"></i><i style="background:#8c3b68"></i></span></div><div class="theme-option" data-t="bone-oxblood" onclick="setTheme('bone-oxblood')"><span class="theme-name">عقيق</span><span class="theme-dots"><i style="background:#eae6df"></i><i style="background:#4a1a1f"></i></span></div><div class="theme-option" data-t="chantilly-amalfi" onclick="setTheme('chantilly-amalfi')"><span class="theme-name">كريمي</span><span class="theme-dots"><i style="background:#eae5d9"></i><i style="background:#2d5a3c"></i><i style="background:#f0402a"></i></span></div><div class="theme-option" data-t="milk-turbo" onclick="setTheme('milk-turbo')"><span class="theme-name">حبر</span><span class="theme-dots"><i style="background:#e6e6e2"></i><i style="background:#1f4bff"></i><i style="background:#282825"></i></span></div><div class="theme-option" data-t="olive-cream" onclick="setTheme('olive-cream')"><span class="theme-name">زيتون</span><span class="theme-dots"><i style="background:#ead8c3"></i><i style="background:#5c5e2b"></i></span></div></div>
+        <div class="theme-group-title">ثيمات غامقة</div>
+        <div class="theme-grid"><div class="theme-option" data-t="oled" onclick="setTheme('oled')"><span class="theme-name">ليل</span><span class="theme-dots"><i style="background:#000000"></i><i style="background:#10b981"></i><i style="background:#f59e0b"></i></span></div><div class="theme-option" data-t="black-gold" onclick="setTheme('black-gold')"><span class="theme-name">ذهب أسود</span><span class="theme-dots"><i style="background:#080808"></i><i style="background:#d4af37"></i></span></div><div class="theme-option" data-t="royal-navy-gold" onclick="setTheme('royal-navy-gold')"><span class="theme-name">نجوم</span><span class="theme-dots"><i style="background:#050a14"></i><i style="background:#e2b857"></i></span></div><div class="theme-option" data-t="twilight-marigold" onclick="setTheme('twilight-marigold')"><span class="theme-name">غسق</span><span class="theme-dots"><i style="background:#282a3a"></i><i style="background:#ffb81c"></i></span></div><div class="theme-option" data-t="raven-apricot" onclick="setTheme('raven-apricot')"><span class="theme-name">أخضر</span><span class="theme-dots"><i style="background:#1b2826"></i><i style="background:#ff8a1f"></i><i style="background:#8d9e99"></i></span></div><div class="theme-option" data-t="aubergine-cyan" onclick="setTheme('aubergine-cyan')"><span class="theme-name">فيروز</span><span class="theme-dots"><i style="background:#2e232e"></i><i style="background:#00d4e3"></i><i style="background:#dfd3c3"></i></span></div><div class="theme-option" data-t="outer-space-red" onclick="setTheme('outer-space-red')"><span class="theme-name">مجرّة</span><span class="theme-dots"><i style="background:#131b3a"></i><i style="background:#ff4e45"></i><i style="background:#ffffff"></i></span></div><div class="theme-option" data-t="charcoal-orange" onclick="setTheme('charcoal-orange')"><span class="theme-name">جمر</span><span class="theme-dots"><i style="background:#262626"></i><i style="background:#fc6f20"></i><i style="background:#fee8d0"></i></span></div><div class="theme-option" data-t="meringue-clementine" onclick="setTheme('meringue-clementine')"><span class="theme-name">مغيب</span><span class="theme-dots"><i style="background:#14243b"></i><i style="background:#ff6a1f"></i><i style="background:#eae5d8"></i></span></div><div class="theme-option" data-t="abyss-sand" onclick="setTheme('abyss-sand')"><span class="theme-name">خليج</span><span class="theme-dots"><i style="background:#142d2d"></i><i style="background:#d8c3a2"></i></span></div><div class="theme-option" data-t="carbon-silver" onclick="setTheme('carbon-silver')"><span class="theme-name">فضة</span><span class="theme-dots"><i style="background:#141414"></i><i style="background:#d3d5d9"></i></span></div><div class="theme-option" data-t="walnut-charcoal" onclick="setTheme('walnut-charcoal')"><span class="theme-name">عود</span><span class="theme-dots"><i style="background:#1d1916"></i><i style="background:#c89d74"></i></span></div><div class="theme-option" data-t="espresso-terracotta" onclick="setTheme('espresso-terracotta')"><span class="theme-name">قهوة</span><span class="theme-dots"><i style="background:#261e19"></i><i style="background:#d9643a"></i></span></div></div>
       </div>
 
         <div class="form-group">
@@ -797,7 +825,7 @@
       </div>
       <div class="form-group">
         <label>الهدف اليومي للتسبيح (0 لإخفاء الشريط)</label>
-        <input type="number" id="dailyGoalInput" min="0" step="50" placeholder="مثال: 1000" onchange="setDailyGoal(this.value)">
+        <input type="text" inputmode="numeric" autocomplete="off" id="dailyGoalInput" placeholder="مثال: 1000" onchange="setDailyGoal(this.value)">
       </div>
       <label class="switch-row">
         <span class="switch-lbl"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>عرض الأذكار كصفحة واحدة متصلة</span></span>
@@ -911,11 +939,10 @@
           { title: 'أصبحنا على فطرة الإسلام', text: 'أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ', virtue: 'تجديد العهد على التوحيد والفطرة السليمة مع مطلع كل صباح.', target: 1 },
           { title: 'سبحان الله وبحمده', text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ', virtue: 'أربع كلمات إذا قيلت ثلاث مرات في الصباح وزنت ما ذُكر من الذكر منذ الفجر.', target: 3 },
           { title: 'سؤال العلم النافع', text: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا', virtue: 'يُقال إذا أصبحت؛ لطلب البركة في العلم والرزق والعمل طوال اليوم.', target: 1 },
-          { title: 'التهليل (10 مرات)', text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', virtue: 'من قالها عشر مرات حين يصبح كان كمن أعتق أربعة أنفس من ولد إسماعيل.', target: 10 },
+          { title: 'التهليل', text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', virtue: 'من قالها عشر مرار، كان كمن أعتق أربعة أنفس من ولد إسماعيل.', target: 10, quickTargets: [1, 10, 100], virtuesByTarget: { 1: 'أو مرة واحدة عند الكسل.', 10: 'من قالها عشر مرار، كان كمن أعتق أربعة أنفس من ولد إسماعيل.', 100: 'من قالها مائة مرة في يوم كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزاً من الشيطان يومه ذلك حتى يمسي، ولم يأتِ أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك.' } },
           { title: 'التسبيح (100 مرة)', text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', virtue: 'من قالها حين يصبح مائة مرة لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه، وحُطّت خطاياه وإن كانت مثل زبد البحر.', target: 100 },
           { title: 'الاستغفار (100 مرة)', text: 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', virtue: 'كان النبي ﷺ يستغفر الله ويتوب إليه في اليوم أكثر من سبعين مرة، وفي رواية مائة مرة.', target: 100 },
           { title: 'الصلاة على النبي ﷺ', text: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ', virtue: 'من صلى على النبي ﷺ حين يصبح عشراً أدركته شفاعته يوم القيامة.', target: 10 },
-          { title: 'التهليل (100 مرة)', text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', virtue: 'من قالها في يوم مائة مرة كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزاً من الشيطان يومه ذلك حتى يمسي، ولم يأتِ أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك.', target: 100 },
           { title: 'أصبحنا وأصبح الملك لله رب العالمين', text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ، فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ', virtue: 'دعاء الصباح من حصن المسلم: سؤال خير اليوم والاستعاذة من شره وشر ما بعده.', target: 1 }
         ]
       },
@@ -943,11 +970,10 @@
           { title: 'يا حي يا قيوم', text: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ', virtue: 'وصية النبي ﷺ لفاطمة رضي الله عنها أن تقولها إذا أصبحت وإذا أمست.', target: 1 },
           { title: 'أمسينا على فطرة الإسلام', text: 'أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ', virtue: 'تجديد العهد على فطرة الإسلام والتوحيد في المساء.', target: 1 },
           { title: 'أعوذ بكلمات الله التامات', text: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', virtue: 'من قالها حين يمسي ثلاث مرات لم تضره حُمَة (لدغة سامة) تلك الليلة.', target: 3 },
-          { title: 'التهليل (10 مرات)', text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', virtue: 'من قالها عشر مرات حين يمسي كان كمن أعتق أربعة أنفس من ولد إسماعيل.', target: 10 },
+          { title: 'التهليل', text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', virtue: 'من قالها عشر مرار، كان كمن أعتق أربعة أنفس من ولد إسماعيل.', target: 10, quickTargets: [1, 10], virtuesByTarget: { 1: 'أو مرة واحدة عند الكسل.', 10: 'من قالها عشر مرار، كان كمن أعتق أربعة أنفس من ولد إسماعيل.' } },
           { title: 'التسبيح (100 مرة)', text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', virtue: 'من قالها حين يمسي مائة مرة لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه.', target: 100 },
           { title: 'الاستغفار (100 مرة)', text: 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', virtue: 'ختم اليوم بالاستغفار والتوبة اقتداءً بالنبي ﷺ.', target: 100 },
           { title: 'الصلاة على النبي ﷺ', text: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ', virtue: 'من صلى على النبي ﷺ حين يمسي عشراً أدركته شفاعته يوم القيامة.', target: 10 },
-          { title: 'التهليل (100 مرة)', text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', virtue: 'من قالها في يوم مائة مرة كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزاً من الشيطان ليلته تلك حتى يصبح، ولم يأتِ أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك.', target: 100 },
           { title: 'أمسينا وأمسى الملك لله رب العالمين', text: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ، فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا', virtue: 'دعاء المساء من حصن المسلم: سؤال خير الليلة والاستعاذة من شرها وشر ما بعدها.', target: 1 }
         ]
       },
@@ -1139,10 +1165,83 @@
       return out;
     }
     targetOverrides = cleanTargetOverrides(targetOverrides);
+    const SCHEMA_VER = 2;
+    const TAHLEEL_MIG = { morning_adhkar: { keep: 19, drop: 23, oldLen: 25 }, evening_adhkar: { keep: 18, drop: 22, oldLen: 24 } };
+    function remapTahleelIdx(id, idx) {
+      const m = TAHLEEL_MIG[id]; if (!m) return idx;
+      if (idx === m.drop) return m.keep;
+      return idx > m.drop ? idx - 1 : idx;
+    }
+    function migrateTahleelKeys(lists, overrides, skipIds) {
+      if (Array.isArray(lists)) lists.forEach(l => {
+        if (!l || !Array.isArray(l.ids)) return;
+        const newIds = new Array(), newCT = {};
+        const ct = (l.customTargets && typeof l.customTargets === 'object') ? l.customTargets : {};
+        l.ids.forEach(k => {
+          let nk = k;
+          if (typeof k === 'string' && k.includes('::')) {
+            const [bid, si] = k.split('::');
+            if (TAHLEEL_MIG[bid] && !skipIds.includes(bid)) nk = bid + '::' + remapTahleelIdx(bid, parseInt(si, 10));
+          }
+          if (!newIds.includes(nk)) { newIds.push(nk); if (typeof ct[k] === 'number' && !(nk !== k && k.endsWith('::' + (TAHLEEL_MIG[k.split('::')[0]] || {}).drop))) newCT[nk] = ct[k]; }
+        });
+        Object.keys(ct).forEach(k => { if (!k.includes('::') && newIds.includes(k)) newCT[k] = ct[k]; });
+        l.ids = newIds; l.customTargets = newCT;
+      });
+      if (overrides && typeof overrides === 'object') Object.keys(TAHLEEL_MIG).forEach(id => {
+        const ov = overrides[id]; if (!ov || skipIds.includes(id)) return;
+        const m = TAHLEEL_MIG[id], out = {};
+        Object.keys(ov).forEach(si => { const i = parseInt(si, 10); if (i === m.drop) return; out[remapTahleelIdx(id, i)] = ov[si]; });
+        if (Object.keys(out).length) overrides[id] = out; else delete overrides[id];
+      });
+    }
+    function userModifiedOldTahleel(adhkarList) {
+      return Object.keys(TAHLEEL_MIG).filter(id => Array.isArray(adhkarList) && adhkarList.some(a => a && a.id === id && a.userModified));
+    }
+    if (localStorage.getItem('tasbih_schema') !== String(SCHEMA_VER)) {
+      try {
+        const rawA = safeJSON('tasbih_adhkar_v14', null, Array.isArray);
+        const rawL = safeJSON('tasbih_lists_v24', null, Array.isArray);
+        const skip = userModifiedOldTahleel(rawA);
+        migrateTahleelKeys(rawL, targetOverrides, skip);
+        if (rawL) localStorage.setItem('tasbih_lists_v24', JSON.stringify(rawL));
+        localStorage.setItem('tasbih_target_overrides', JSON.stringify(targetOverrides));
+        localStorage.setItem('tasbih_schema', String(SCHEMA_VER));
+      } catch (e) {}
+    }
+    function cleanHiddenSteps(raw) {
+      const out = {};
+      if (!isPlainObj(raw)) return out;
+      Object.keys(raw).forEach(id => {
+        const e = raw[id];
+        if (!/^[A-Za-z0-9_\-]{1,80}$/.test(id) || !e || typeof e.n !== 'number' || !Array.isArray(e.h)) return;
+        const h = e.h.filter(i => Number.isInteger(i) && i >= 0 && i < e.n);
+        if (h.length) out[id] = { n: e.n, h: Array.from(new Set(h)).sort((a, b) => a - b) };
+      });
+      return out;
+    }
+    let hiddenSteps = cleanHiddenSteps(safeJSON('tasbih_hidden_steps', {}, isPlainObj));
+    function saveHiddenSteps() { try { localStorage.setItem('tasbih_hidden_steps', JSON.stringify(hiddenSteps)); } catch (e) {} }
+    function getHiddenSet(dhikr) {
+      if (!dhikr || dhikr.baseId || !Array.isArray(dhikr.steps)) return new Set();
+      const e = hiddenSteps[dhikr.id];
+      if (!e || e.n !== dhikr.steps.length) return new Set();
+      return new Set(e.h);
+    }
+    function visibleStepIdxs(dhikr) {
+      if (!dhikr || !Array.isArray(dhikr.steps)) return new Array();
+      const hs = getHiddenSet(dhikr), out = new Array();
+      dhikr.steps.forEach((s, i) => { if (!hs.has(i)) out.push(i); });
+      return out.length ? out : dhikr.steps.map((s, i) => i);
+    }
+    function resolveStepVirtue(st) {
+      if (st && st.virtuesByTarget && typeof st.virtuesByTarget[st.target] === 'string') st.virtue = st.virtuesByTarget[st.target];
+      return st;
+    }
     function applyTargetOverrides(item) {
       const ov = targetOverrides[item.id];
       if (!ov || item.userModified) return item;
-      Object.keys(ov).forEach(si => { const st = item.steps[parseInt(si, 10)]; if (st) st.target = ov[si]; });
+      Object.keys(ov).forEach(si => { const st = item.steps[parseInt(si, 10)]; if (st) { st.target = ov[si]; resolveStepVirtue(st); } });
       return item;
     }
     function sameAsDefaultExceptTargets(item, defObj) {
@@ -1204,6 +1303,7 @@
       stats: safeJSON('tasbih_stats_v14', { todayCount: 0, totalCount: 0, streak: 0, lastDate: '', dailyDetails: {}, history: {} }, isPlainObj),
       syncCode: localStorage.getItem('tasbih_sync_code_v15') || '',
       editingIndex: -1,
+      editingId: '',
       pendingConfirmAction: null
     };
     function normalizeStats(st) {
@@ -1212,6 +1312,8 @@
       if (typeof st.lastDate !== 'string') st.lastDate = '';
       if (!isPlainObj(st.dailyDetails)) st.dailyDetails = {};
       if (!isPlainObj(st.history)) st.history = {};
+      if (!isPlainObj(st.completed) || typeof st.completed.date !== 'string' || !Array.isArray(st.completed.ids)) st.completed = { date: '', ids: new Array() };
+      st.completed.ids = st.completed.ids.filter(x => typeof x === 'string').slice(-200);
       return st;
     }
     state.stats = normalizeStats(state.stats);
@@ -1285,9 +1387,8 @@
     }
     let autoTapStoppedOnLeave = false;
     function stopAutoTapOnLeave() {
-      if (!isAutoTapping) return;
-      stopAutoTap(); pauseDhikrTimer();
-      autoTapStoppedOnLeave = true;
+      if (isAutoTapping) { stopAutoTap(); autoTapStoppedOnLeave = true; }
+      if (activeTimerStart) pauseDhikrTimer();
     }
     function notifyAutoTapStoppedOnReturn() {
       if (!autoTapStoppedOnLeave) return;
@@ -1511,7 +1612,9 @@
       if (!cleanCode) return;
       const stamp = Date.now();
       const payload = {
-        adhkar: state.adhkar,
+        schema: SCHEMA_VER,
+        adhkar: state.adhkar.map(d => (DEFAULT_IDS.includes(d.id) && !d.userModified) ? { id: d.id, def: 1 } : d),
+        hiddenSteps: hiddenSteps,
         activeIndex: state.activeIndex,
         activeListId: state.activeListId,
         progressMap: state.progressMap,
@@ -1538,10 +1641,19 @@
       if (!navigator.onLine || !cloudInitDone) return;
       cloudPushTimer = setTimeout(doCloudPush, 1200);
     }
+    function reorderByIds(list, order) {
+      const pos = new Map(); order.forEach((id, i) => { if (typeof id === 'string' && !pos.has(id)) pos.set(id, i); });
+      return list.map((d, i) => ({ d, i, p: pos.has(d.id) ? pos.get(d.id) : Infinity }))
+        .sort((a, b) => (a.p - b.p) || (a.i - b.i)).map(x => x.d);
+    }
     function applyCloudData(data) {
       deletedDefaults = Array.isArray(data.deletedDefaults) ? data.deletedDefaults.filter(id => typeof id === 'string' && DEFAULT_IDS.includes(id)) : new Array();
-      targetOverrides = cleanTargetOverrides(data.targetOverrides);
-      const merged = mergeDefaultAdhkar(data.adhkar);
+      const rawOv = isPlainObj(data.targetOverrides) ? JSON.parse(JSON.stringify(data.targetOverrides)) : {};
+      if (!(data.schema >= SCHEMA_VER)) migrateTahleelKeys(data.lists, rawOv, userModifiedOldTahleel(data.adhkar));
+      targetOverrides = cleanTargetOverrides(rawOv);
+      hiddenSteps = cleanHiddenSteps(data.hiddenSteps); saveHiddenSteps();
+      const order = data.adhkar.map(x => x && x.id);
+      const merged = reorderByIds(mergeDefaultAdhkar(data.adhkar), order);
       if (merged.length > 0) state.adhkar = merged;
       saveDefaultsMeta();
       state.progressMap = isPlainObj(data.progressMap) ? data.progressMap : {};
@@ -1800,14 +1912,51 @@
       }
       let prog = state.progressMap[dhikr.id];
       if (!prog || !Array.isArray(prog.stepCounts) || prog.stepCounts.length !== dhikr.steps.length) {
-        prog = { stepIndex: 0, stepCounts: dhikr.steps.map(s => (s.target > 0 ? s.target : 0)) };
-        state.progressMap[dhikr.id] = prog;
+        const vis0 = visibleStepIdxs(dhikr);
+        prog = { stepIndex: vis0.length ? vis0[0] : 0, stepCounts: dhikr.steps.map(s => (s.target > 0 ? s.target : 0)), done: dhikr.steps.map(() => false) };
       }
       if (typeof prog.stepIndex !== 'number' || prog.stepIndex < 0 || prog.stepIndex >= dhikr.steps.length) prog.stepIndex = 0;
+      if (!Array.isArray(prog.done) || prog.done.length !== dhikr.steps.length) {
+        prog.done = dhikr.steps.map((s, i) => s.target > 0 && i < prog.stepIndex && prog.stepCounts[i] === s.target);
+      }
+      if (!isPlainObj(prog.stepStart)) prog.stepStart = {};
+      const hs = getHiddenSet(dhikr);
+      if (hs.has(prog.stepIndex)) {
+        const vis = visibleStepIdxs(dhikr);
+        prog.stepIndex = vis.find(i => i > prog.stepIndex) ?? vis[0];
+      }
       return prog;
     }
-    function isStepInProgress(dhikr, sIdx) { const prog = getDhikrProgress(dhikr), target = dhikr.steps[sIdx].target, cnt = prog.stepCounts[sIdx]; return (target > 0 && cnt < target) || (target === 0 && cnt > 0); }
-    function hasActiveProgress(dhikr) { if (!dhikr || !Array.isArray(dhikr.steps)) return false; for (let i = 0; i < dhikr.steps.length; i++) if (isStepInProgress(dhikr, i)) return true; return false; }
+    function isStepDone(prog, sIdx) { return Boolean(prog && Array.isArray(prog.done) && prog.done[sIdx]); }
+    function isStepInProgress(dhikr, sIdx) { const prog = getDhikrProgress(dhikr), target = dhikr.steps[sIdx].target, cnt = prog.stepCounts[sIdx]; return (target > 0 && !isStepDone(prog, sIdx) && cnt < target) || (target === 0 && cnt > 0); }
+    function hasActiveProgress(dhikr) {
+      if (!dhikr || !Array.isArray(dhikr.steps) || !state.progressMap[dhikr.id]) return false;
+      const prog = getDhikrProgress(dhikr);
+      return visibleStepIdxs(dhikr).some(i => isStepDone(prog, i) || isStepInProgress(dhikr, i));
+    }
+    function isStepIncomplete(dhikr, prog, i) { const t = dhikr.steps[i].target; return t > 0 ? !isStepDone(prog, i) : prog.stepCounts[i] === 0; }
+    function findNextIncompleteStep(dhikr, prog, from) {
+      const vis = visibleStepIdxs(dhikr);
+      const after = vis.find(i => i > from && isStepIncomplete(dhikr, prog, i));
+      if (after !== undefined) return after;
+      const before = vis.find(i => i < from && isStepIncomplete(dhikr, prog, i));
+      return before !== undefined ? before : -1;
+    }
+    function isCompletedToday(id) { const c = state.stats.completed; return Boolean(c && c.date === getTodayStr() && c.ids.includes(id)); }
+    function markCompletedToday(id) {
+      const today = getTodayStr();
+      if (!state.stats.completed || state.stats.completed.date !== today) state.stats.completed = { date: today, ids: new Array() };
+      if (!state.stats.completed.ids.includes(id)) state.stats.completed.ids.push(id);
+    }
+    function getDhikrTapTotals(dhikr, prog) {
+      let total = 0, done = 0;
+      visibleStepIdxs(dhikr).forEach(i => {
+        const t = dhikr.steps[i].target; if (!(t > 0)) return;
+        total += t;
+        done += isStepDone(prog, i) ? t : Math.max(0, t - prog.stepCounts[i]);
+      });
+      return { total, done };
+    }
 
         function fitDhikrTextToCard() {
       const cardBody = document.querySelector('.card-body');
@@ -1868,6 +2017,12 @@
         if (fitObservedEl) fitResizeObserver.unobserve(fitObservedEl);
         fitResizeObserver.observe(el); fitObservedEl = el;
       } catch (e) {}
+    }
+    function scheduleDhikrFitLight() {
+      fitDhikrTextToCard();
+      if (fitRafId) cancelAnimationFrame(fitRafId);
+      fitRafId = requestAnimationFrame(() => { fitRafId = 0; fitDhikrTextToCard(); });
+      observeCardBodyForFit();
     }
     window.addEventListener('resize', scheduleDhikrFit);
     window.addEventListener('orientationchange', scheduleDhikrFit);
@@ -1988,6 +2143,8 @@
       updateWakeStatus();
       document.getElementById('counterZone').classList.toggle('focus-active', state.focusMode);
       document.querySelectorAll('.theme-option').forEach(el => el.classList.toggle('selected', el.dataset.t === state.theme));
+      const tcMeta = document.getElementById('themeColorMeta');
+      if (tcMeta) { const sc = getComputedStyle(document.documentElement).getPropertyValue('--surface-color').trim(); if (sc && tcMeta.content !== sc) tcMeta.content = sc; }
       fitDhikrTextToCard();
     }
 
@@ -2086,22 +2243,35 @@
       document.getElementById('resumeBanner').classList.remove('show');
       if (typeof fitDhikrTextToCard === 'function') fitDhikrTextToCard();
     }
+    function getQuickTargetsFor(dhikr, prog) {
+      if (!dhikr) return null;
+      const step = dhikr.steps[prog.stepIndex];
+      if (step && Array.isArray(step.quickTargets)) return step.quickTargets;
+      if (dhikr.steps.length === 1 && ['d1', 'd2', 'd5', 'd6', 'd7', 'd8'].includes(dhikr.id)) return [33, 100, 1000, 0];
+      return null;
+    }
     function setQuickTarget(newTarget) {
       const dhikr = getCurrentDhikr();
-      if (!dhikr || dhikr.steps.length !== 1) return;
+      if (!dhikr) return;
+      const prog = getDhikrProgress(dhikr);
+      const sIdx = dhikr.steps.length === 1 ? 0 : prog.stepIndex;
+      const step = dhikr.steps[sIdx];
+      if (!step || (dhikr.steps.length !== 1 && !Array.isArray(step.quickTargets))) return;
       pauseDhikrTimer();
       resetAutoTapCalibration();
-      dhikr.steps.at(0).target = newTarget;
+      step.target = newTarget; resolveStepVirtue(step);
       if (DEFAULT_IDS.includes(dhikr.id) && !dhikr.userModified) {
         const defObj = defaultAdhkar.find(d => d.id === dhikr.id);
-        if (defObj && defObj.steps[0] && defObj.steps[0].target === newTarget) { if (targetOverrides[dhikr.id]) delete targetOverrides[dhikr.id][0]; }
-        else { if (!targetOverrides[dhikr.id]) targetOverrides[dhikr.id] = {}; targetOverrides[dhikr.id][0] = newTarget; }
+        if (defObj && defObj.steps[sIdx] && defObj.steps[sIdx].target === newTarget) { if (targetOverrides[dhikr.id]) delete targetOverrides[dhikr.id][sIdx]; }
+        else { if (!targetOverrides[dhikr.id]) targetOverrides[dhikr.id] = {}; targetOverrides[dhikr.id][sIdx] = newTarget; }
         if (targetOverrides[dhikr.id] && Object.keys(targetOverrides[dhikr.id]).length === 0) delete targetOverrides[dhikr.id];
         saveDefaultsMeta();
       } else {
         dhikr.userModified = true;
       }
-      state.progressMap[dhikr.id] = { stepIndex: 0, stepCounts: new Array(1).fill(newTarget > 0 ? newTarget : 0) };
+      prog.stepCounts[sIdx] = newTarget > 0 ? newTarget : 0;
+      prog.done[sIdx] = false; delete prog.stepStart[sIdx];
+      state.progressMap[dhikr.id] = prog;
       render();
       showSaveToast(newTarget > 0 ? `الهدف: ${newTarget}` : 'العداد المفتوح');
     }
@@ -2127,39 +2297,52 @@
 
       const tabsBar = document.getElementById('tabsBar');
       if (tabsBar) {
-        tabsBar.innerHTML = '';
-        let activeChip = null;
-        entries.forEach(({ item, idx, entryKey }) => {
+        const sig = state.activeListId + '|' + entries.map(e => e.entryKey + ':' + e.item.title).join('|');
+        const rebuilt = tabsBar.dataset.sig !== sig;
+        if (rebuilt) {
+          tabsBar.innerHTML = '';
+          entries.forEach(({ idx, entryKey }) => {
+            const chip = document.createElement('button');
+            chip.type = 'button'; chip.className = 'dhikr-chip';
+            chip.innerHTML = '<span class="chip-lbl"></span><span class="chip-mark"></span>';
+            chip.onclick = () => selectDhikr(idx, entryKey);
+            tabsBar.appendChild(chip);
+          });
+          tabsBar.dataset.sig = sig;
+        }
+        let activeChip = null, activeKey = '';
+        entries.forEach(({ item, idx, entryKey }, i) => {
+          const chip = tabsBar.children[i]; if (!chip) return;
           const isActive = state.activeListId === 'all' ? (idx === state.activeIndex) : (entryKey === state.activeListEntryKey);
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'dhikr-chip' + (isActive ? ' active' : '');
-          const lbl = document.createElement('span');
-          lbl.textContent = item.title;
-          chip.appendChild(lbl);
-          if (hasActiveProgress(item)) {
-            const dot = document.createElement('span');
-            dot.className = 'progress-dot';
-            chip.appendChild(dot);
+          chip.classList.toggle('active', isActive);
+          const lbl = chip.firstChild; if (lbl.textContent !== item.title) lbl.textContent = item.title;
+          const mark = chip.lastChild;
+          const markType = isCompletedToday(item.id) && !hasActiveProgress(item) ? 'done' : (hasActiveProgress(item) ? 'dot' : '');
+          if (mark.dataset.t !== markType) {
+            mark.dataset.t = markType;
+            mark.className = 'chip-mark' + (markType === 'dot' ? ' progress-dot' : (markType === 'done' ? ' chip-done' : ''));
+            mark.textContent = markType === 'done' ? '✓' : '';
           }
-          chip.onclick = () => selectDhikr(idx, entryKey);
-          tabsBar.appendChild(chip);
-          if (isActive) activeChip = chip;
+          if (isActive) { activeChip = chip; activeKey = entryKey + '#' + idx; }
         });
-        centerInContainer(tabsBar, activeChip, 'x');
+        if (rebuilt || tabsBar.dataset.active !== activeKey) { tabsBar.dataset.active = activeKey; centerInContainer(tabsBar, activeChip, 'x'); }
       }
 
       const step = dhikr.steps[prog.stepIndex];
       const currentVal = prog.stepCounts[prog.stepIndex];
+      const visIdxs = visibleStepIdxs(dhikr);
       const pillsRow = document.getElementById('stepsPills');
       if (pillsRow) {
         pillsRow.innerHTML = '';
-        if (dhikr.steps.length > 1) {
+        if (visIdxs.length > 1) {
           let activeStepPill = null;
-          dhikr.steps.forEach((st, sIdx) => {
+          visIdxs.forEach(sIdx => {
+            const st = dhikr.steps[sIdx];
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'step-pill-btn' + (sIdx === prog.stepIndex ? ' active' : '');
+            const done = isStepDone(prog, sIdx);
+            btn.className = 'step-pill-btn' + (sIdx === prog.stepIndex ? ' active' : '') + (done ? ' done' : '');
+            if (done) { const ck = document.createElement('span'); ck.className = 'step-check'; ck.textContent = '✓'; btn.appendChild(ck); }
             const stLbl = document.createElement('span');
             stLbl.textContent = (st.title && st.title.trim()) ? st.title.trim() : `خطوة ${sIdx + 1}`;
             btn.appendChild(stLbl);
@@ -2182,27 +2365,29 @@
       }
 
       const stepCountBtn = document.getElementById('stepCounterBtn');
-      if (stepCountBtn) stepCountBtn.textContent = `${prog.stepIndex + 1}/${dhikr.steps.length} ▾`;
+      if (stepCountBtn) {
+        const pos = Math.max(0, visIdxs.indexOf(prog.stepIndex));
+        const hiddenCnt = dhikr.steps.length - visIdxs.length;
+        const html = (hiddenCnt > 0 ? '<svg class="eye-off-ico" viewBox="0 0 24 24" aria-label="خطوات مخفية"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '') + `<span>${pos + 1}/${visIdxs.length} ▾</span>`;
+        if (stepCountBtn.innerHTML !== html) stepCountBtn.innerHTML = html;
+      }
 
       const cardFill = document.getElementById('cardProgressFill');
-      if (cardFill) {
-        let totalUnits = 0, doneUnits = 0;
-        dhikr.steps.forEach((st, idx) => {
-          const t = st.target > 0 ? st.target : 1;
-          totalUnits += t;
-          if (idx < prog.stepIndex) doneUnits += t;
-          else if (idx === prog.stepIndex) {
-            doneUnits += st.target > 0 ? Math.max(0, st.target - prog.stepCounts[idx]) : (prog.stepCounts[idx] > 0 ? 1 : 0);
-          }
-        });
-        cardFill.style.width = (totalUnits > 0 ? Math.round((doneUnits / totalUnits) * 100) : 0) + '%';
-      }
+      const tot = getDhikrTapTotals(dhikr, prog);
+      const pctCard = tot.total > 0 ? Math.min(100, (tot.done / tot.total) * 100) : 0;
+      if (cardFill) cardFill.style.width = pctCard.toFixed(2) + '%';
+      updateCardProgressLabel(tot, pctCard);
 
       const qtBar = document.getElementById('quickTargetsBar');
       if (qtBar) {
-        const isSingleCounter = dhikr.steps.length === 1 && ['d1', 'd2', 'd5', 'd6', 'd7', 'd8'].includes(dhikr.id);
-        qtBar.classList.toggle('show', isSingleCounter);
-        if (isSingleCounter) {
+        const qts = getQuickTargetsFor(dhikr, prog);
+        qtBar.classList.toggle('show', Boolean(qts));
+        if (qts) {
+          const key = qts.join(',');
+          if (qtBar.dataset.set !== key) {
+            qtBar.dataset.set = key;
+            qtBar.innerHTML = qts.map(v => `<button type="button" class="qt-btn" data-qt="${v}" onclick="setQuickTarget(${v})">${v === 0 ? '∞ مفتوح' : v}</button>`).join('');
+          }
           qtBar.querySelectorAll('.qt-btn').forEach(b => {
             b.classList.toggle('active', parseInt(b.dataset.qt, 10) === step.target);
           });
@@ -2229,9 +2414,40 @@
       updateProgressRing(currentVal, step.target);
       updateTimerUI();
       updateAutoTapButtonUI();
-      if (stepChanged) fitDhikrTextToCard();
+      updateStepNavButtons(dhikr, prog, visIdxs);
+      if (stepChanged) scheduleDhikrFitLight();
       saveState(false, '', skipCloud);
     }
+    function updateCardProgressLabel(tot, pct) {
+      const lbl = document.getElementById('cardProgressLabel');
+      if (!lbl) return;
+      if (!tot || tot.total <= 0) { lbl.style.display = 'none'; return; }
+      lbl.style.display = 'block';
+      const txt = `${tot.done} / ${tot.total}`;
+      if (lbl.textContent !== txt) lbl.textContent = txt;
+      lbl.classList.toggle('completed', tot.done >= tot.total);
+      const half = Math.ceil(txt.length * 3.1 + 7);
+      const pos = `clamp(${half}px, ${pct.toFixed(2)}%, calc(100% - ${half}px))`;
+      if (lbl.style.right !== pos) lbl.style.right = pos;
+    }
+    function updateStepNavButtons(dhikr, prog, visIdxs) {
+      const pb = document.getElementById('prevStepBtn'), nb = document.getElementById('nextStepBtn');
+      if (!pb || !nb) return;
+      const pos = visIdxs.indexOf(prog.stepIndex);
+      const multi = visIdxs.length > 1;
+      pb.classList.toggle('is-disabled', !multi || pos <= 0);
+      nb.classList.toggle('is-disabled', !multi || pos < 0 || pos >= visIdxs.length - 1);
+    }
+    function stepNav(dir) {
+      const dhikr = getCurrentDhikr(); if (!dhikr) return false;
+      const prog = getDhikrProgress(dhikr), vis = visibleStepIdxs(dhikr);
+      const pos = vis.indexOf(prog.stepIndex), target = vis[pos + dir];
+      if (vis.length < 2 || target === undefined) return false;
+      jumpToStep(target);
+      return true;
+    }
+    function prevStep() { stepNav(-1); }
+    function nextStep() { stepNav(1); }
 
                                         const TAP_MAX_GAP_MS = 20000;
     const TAP_MIN_GAP_MS = 120;
@@ -2327,17 +2543,25 @@
       performIncrement(false);
     }
     function handleRingTap(e) { if (!state.focusMode) { e.stopPropagation(); performIncrement(false); } }
-    let lastCompletedDhikrIdx = -1;
+    let lastCompletedInfo = null;
     function restartCompletedDhikr() {
       closeModal('completionModal');
-      if (lastCompletedDhikrIdx >= 0 && lastCompletedDhikrIdx < state.adhkar.length) {
-        state.activeIndex = lastCompletedDhikrIdx;
+      const info = lastCompletedInfo;
+      if (info) {
+        const listOk = info.listId === 'all' || state.lists.some(l => l.id === info.listId);
+        if (listOk && info.idx >= 0 && info.idx < state.adhkar.length) {
+          if (state.activeIndex !== info.idx || state.activeListEntryKey !== info.entryKey) { pauseDhikrTimer(); resetAutoTapCalibration(); }
+          state.activeListId = info.listId;
+          state.activeIndex = info.idx;
+          state.activeListEntryKey = info.entryKey || '';
+        }
       }
       resetAllStepsOfCurrentDhikr();
-      scrollContinuousToStep(0, 'start');
+      const d = getCurrentDhikr();
+      scrollContinuousToStep(d ? getDhikrProgress(d).stepIndex : 0, 'start');
     }
-    function showCompletionCelebration(title, durationMs, completedIdx) {
-      lastCompletedDhikrIdx = completedIdx;
+    function showCompletionCelebration(title, durationMs, info) {
+      lastCompletedInfo = info;
       let modalEl = document.getElementById('completionModal');
       if (!modalEl) {
         modalEl = document.createElement('div');
@@ -2355,24 +2579,32 @@
     function performIncrement(fromAuto = false) {
       const dhikr = getCurrentDhikr(); if (!dhikr || !dhikr.steps || dhikr.steps.length === 0) return;
       if (isActiveListEmpty()) { stopAutoTap(); return; }
+      if (!fromAuto && isAutoTapping) { stopAutoTap(); pauseDhikrTimer(); showSaveToast('تم إيقاف العدّ الآلي'); return; }
       const prog = getDhikrProgress(dhikr), sIdx = prog.stepIndex, step = dhikr.steps[sIdx];
       if (!fromAuto && !isAutoTapping && (step.target === 0 || step.target > 5)) registerMeasureTap();
-      startDhikrTimer(dhikr.id); let completedDuration = 0, stepFinished = false;
+      if (step.target > 0 && prog.done[sIdx]) { prog.done[sIdx] = false; prog.stepCounts[sIdx] = step.target; }
+      if ((step.target > 0 && prog.stepCounts[sIdx] === step.target) || (step.target === 0 && prog.stepCounts[sIdx] === 0)) prog.stepStart[sIdx] = getCurrentDhikrElapsed(dhikr.id);
+      startDhikrTimer(dhikr.id); let completedDuration = 0, stepFinished = false, nextStepIdx = -1;
       if (step.target > 0) {
         if (prog.stepCounts[sIdx] > 1) { prog.stepCounts[sIdx] -= 1; recordTasbihStat(dhikr, sIdx, 0); }
         else {
           prog.stepCounts[sIdx] = step.target;
+          prog.done[sIdx] = true;
           stepFinished = true;
-          if (sIdx < dhikr.steps.length - 1) {
-            prog.stepIndex = sIdx + 1; stopAutoTap(); tapTimestamps = new Array(); measuredIntervalMs = null; autoTapUsedInStep = false; recordTasbihStat(dhikr, sIdx, 0);
+          nextStepIdx = findNextIncompleteStep(dhikr, prog, sIdx);
+          if (nextStepIdx >= 0) {
+            prog.stepIndex = nextStepIdx; stopAutoTap(); tapTimestamps = new Array(); measuredIntervalMs = null; autoTapUsedInStep = false; recordTasbihStat(dhikr, sIdx, 0);
           } else {
             const finishedTitle = dhikr.title;
-            const finishedIdx = state.activeIndex;
+            const finishedInfo = { listId: state.activeListId, entryKey: state.activeListEntryKey || '', idx: state.activeIndex };
             const isMultiStep = dhikr.steps.length > 1;
-            prog.stepIndex = 0; pauseDhikrTimer(); completedDuration = dhikrElapsedMs[dhikr.id] || 0; dhikrElapsedMs[dhikr.id] = 0;
+            pauseDhikrTimer(); completedDuration = dhikrElapsedMs[dhikr.id] || 0; dhikrElapsedMs[dhikr.id] = 0;
             resetAutoTapCalibration(); recordTasbihStat(dhikr, sIdx, completedDuration);
+            markCompletedToday(dhikr.id);
+            const vis = visibleStepIdxs(dhikr);
+            prog.stepIndex = vis[0]; prog.done = dhikr.steps.map(() => false); prog.stepCounts = dhikr.steps.map(s => (s.target > 0 ? s.target : 0)); prog.stepStart = {};
             if (isMultiStep) {
-              showCompletionCelebration(finishedTitle, completedDuration, finishedIdx);
+              showCompletionCelebration(finishedTitle, completedDuration, finishedInfo);
             } else {
               showSaveToast(`أتممت الذكر في ${formatDuration(completedDuration)}`);
             }
@@ -2391,8 +2623,8 @@
       if (!state.stats.history) state.stats.history = {};
       state.stats.history[getTodayStr()] = state.stats.todayCount;
       state.progressMap[dhikr.id] = prog; render();
-      if (stepFinished && document.body.classList.contains('continuous-mode') && sIdx + 1 < dhikr.steps.length) {
-        scrollContinuousToStep(sIdx + 1, 'auto');
+      if (stepFinished && document.body.classList.contains('continuous-mode') && nextStepIdx >= 0) {
+        scrollContinuousToStep(nextStepIdx, 'auto');
       }
     }
 
@@ -2415,28 +2647,40 @@
     function renderContinuousList(dhikr, prog) {
       const container = document.getElementById('continuousList');
       if (!container) return;
-      container.innerHTML = '';
-      if (!document.body.classList.contains('continuous-mode')) return;
-      dhikr.steps.forEach((st, sIdx) => {
+      if (!document.body.classList.contains('continuous-mode')) {
+        if (container.dataset.sig) { container.innerHTML = ''; container.dataset.sig = ''; }
+        return;
+      }
+      const vis = visibleStepIdxs(dhikr);
+      const sig = dhikr.id + '|' + vis.join(',') + '|' + vis.map(i => (dhikr.steps[i].title || '') + dhikr.steps[i].text.length).join(',');
+      if (container.dataset.sig !== sig) {
+        container.innerHTML = '';
+        vis.forEach(sIdx => {
+          const st = dhikr.steps[sIdx];
+          const card = document.createElement('div');
+          card.className = 'cont-step-card';
+          card.dataset.stepIdx = sIdx;
+          const stTitle = (st.title && st.title.trim()) ? st.title.trim() : `خطوة ${sIdx + 1}`;
+          card.innerHTML = `<div class="cont-step-header"><span class="cont-step-title">${sIdx + 1}. ${escapeHtml(stTitle)}</span></div><div class="cont-step-text">${escapeHtml(st.text)}</div><div class="cont-step-footer"><button type="button" class="cont-step-tap"></button></div>`;
+          card.querySelector('.cont-step-tap').onclick = (e) => { e.stopPropagation(); tapContinuousStep(sIdx); };
+          card.onclick = () => {
+            const d = getCurrentDhikr(); if (!d) return;
+            if (window.innerWidth > window.innerHeight && window.innerWidth >= 560 && getDhikrProgress(d).stepIndex !== sIdx) jumpToStep(sIdx);
+          };
+          container.appendChild(card);
+        });
+        container.dataset.sig = sig;
+      }
+      Array.from(container.children).forEach(card => {
+        const sIdx = parseInt(card.dataset.stepIdx, 10), st = dhikr.steps[sIdx]; if (!st) return;
         const curVal = prog.stepCounts[sIdx];
-        const isDone = st.target > 0 && curVal === st.target && prog.stepIndex > sIdx;
-        const isCurrent = sIdx === prog.stepIndex && !isDone;
-        const card = document.createElement('div');
-        card.className = 'cont-step-card' + (isDone ? ' done-step' : (isCurrent ? ' active-cont-step' : ''));
-        card.dataset.stepIdx = sIdx;
-        const stTitle = (st.title && st.title.trim()) ? st.title.trim() : `خطوة ${sIdx + 1}`;
+        const isDone = st.target > 0 && isStepDone(prog, sIdx);
+        const isCurrent = sIdx === prog.stepIndex;
+        const cls = 'cont-step-card' + (isDone && !isCurrent ? ' done-step' : '') + (isCurrent ? ' active-cont-step' : '');
+        if (card.className !== cls) card.className = cls;
         const badgeText = st.target > 0 ? (isDone ? 'تم ✓' : `${curVal} / ${st.target}`) : `${curVal}`;
-        card.innerHTML = `<div class="cont-step-header"><span class="cont-step-title">${sIdx + 1}. ${escapeHtml(stTitle)}</span></div><div class="cont-step-text">${escapeHtml(st.text)}</div><div class="cont-step-footer"><button type="button" class="cont-step-tap">${badgeText}</button></div>`;
-        card.querySelector('.cont-step-tap').onclick = (e) => {
-          e.stopPropagation();
-          tapContinuousStep(sIdx);
-        };
-        card.onclick = () => {
-          if (window.innerWidth > window.innerHeight && window.innerWidth >= 560 && prog.stepIndex !== sIdx) {
-            jumpToStep(sIdx);
-          }
-        };
-        container.appendChild(card);
+        const btn = card.lastChild.firstChild;
+        if (btn.textContent !== badgeText) btn.textContent = badgeText;
       });
     }
     function tapContinuousStep(sIdx) {
@@ -2461,7 +2705,11 @@
       closeModal('resetChoiceModal');
       pauseDhikrTimer(); resetAutoTapCalibration();
       const dhikr = getCurrentDhikr(), prog = getDhikrProgress(dhikr), sIdx = prog.stepIndex, step = dhikr.steps[sIdx];
-      prog.stepCounts[sIdx] = step.target > 0 ? step.target : 0; dhikrElapsedMs[dhikr.id] = 0;
+      prog.stepCounts[sIdx] = step.target > 0 ? step.target : 0; prog.done[sIdx] = false;
+      if (typeof prog.stepStart[sIdx] === 'number') {
+        dhikrElapsedMs[dhikr.id] = Math.max(0, Math.min(dhikrElapsedMs[dhikr.id] || 0, prog.stepStart[sIdx]));
+        delete prog.stepStart[sIdx];
+      }
       state.progressMap[dhikr.id] = prog; render(); showSaveToast('تم تصفير الخطوة');
     }
     function resetAllStepsOfCurrentDhikr() {
@@ -2629,6 +2877,7 @@
 
     function generateDhikrShareImage() {
       const dhikr = getCurrentDhikr(); if (!dhikr) return;
+      lastGeneratedBlob = null;
       const prog = getDhikrProgress(dhikr);
       const step = dhikr.steps[prog.stepIndex] || { text: '' };
       const styles = getComputedStyle(document.documentElement);
@@ -2774,6 +3023,13 @@
         showSaveToast(`ما شاء الله! أتممت هدفك اليومي (${goal} تسبيحة)`, 3600);
       }
     }
+    function fitStatValues() {
+      document.querySelectorAll('#statsModal .stat-val').forEach(el => {
+        el.style.fontSize = '';
+        let size = parseFloat(getComputedStyle(el).fontSize) || 22;
+        while (el.scrollWidth > el.clientWidth + 0.5 && size > 11) { size -= 1; el.style.fontSize = size + 'px'; }
+      });
+    }
     function renderMonthlyCalendar() {
       const grid = document.getElementById('monthlyCalGrid');
       const summaryEl = document.getElementById('weekSummaryBar');
@@ -2841,13 +3097,8 @@
           if (isActiveListEmpty()) return;
           const dhikr = getCurrentDhikr(); if (!dhikr) return;
           const prog = getDhikrProgress(dhikr);
-          if (dx > 0) {
-            if (dhikr.steps.length > 1 && prog.stepIndex < dhikr.steps.length - 1) jumpToStep(prog.stepIndex + 1);
-            else nextDhikr();
-          } else {
-            if (dhikr.steps.length > 1 && prog.stepIndex > 0) jumpToStep(prog.stepIndex - 1);
-            else prevDhikr();
-          }
+          if (dx > 0) { if (!stepNav(1)) nextDhikr(); }
+          else { if (!stepNav(-1)) prevDhikr(); }
         }
       }, { passive: true });
     })();
@@ -2855,8 +3106,9 @@
         function getRemainingToCompleteDhikr(dhikr) {
       if (!dhikr.steps.some(s => s.target > 0)) return null;
       const prog = getDhikrProgress(dhikr); let totalRem = 0;
-      dhikr.steps.forEach((st, idx) => {
-        if (st.target > 0) totalRem += (idx < prog.stepIndex) ? 0 : (idx === prog.stepIndex ? prog.stepCounts[idx] : st.target);
+      visibleStepIdxs(dhikr).forEach(idx => {
+        const st = dhikr.steps[idx];
+        if (st.target > 0 && !isStepDone(prog, idx)) totalRem += prog.stepCounts[idx];
       });
       return totalRem;
     }
@@ -2872,9 +3124,10 @@
       checkStatsDate();
       renderMonthlyCalendar();
       const todayCnt = state.stats.todayCount || 0;
-      document.getElementById('statToday').textContent = todayCnt;
-      document.getElementById('statTotal').textContent = state.stats.totalCount || 0;
-      document.getElementById('statStreak').textContent = state.stats.streak || 0;
+      const fmtN = n => Number(n || 0).toLocaleString('en-US');
+      document.getElementById('statToday').textContent = fmtN(todayCnt);
+      document.getElementById('statTotal').textContent = fmtN(state.stats.totalCount);
+      document.getElementById('statStreak').textContent = fmtN(state.stats.streak);
       const goalBox = document.getElementById('statsGoalBox');
       if (goalBox && state.dailyGoal > 0) {
         goalBox.style.display = 'block';
@@ -2903,9 +3156,9 @@
             const shortTxt = st.text.length > 22 ? st.text.slice(0, 22) + '...' : st.text;
             let stepRemTag = '';
             if (st.target > 0) {
-              const stepRem = (sIdx < prog.stepIndex) ? 0 : (sIdx === prog.stepIndex ? prog.stepCounts[sIdx] : st.target);
+              const stepRem = isStepDone(prog, sIdx) ? 0 : prog.stepCounts[sIdx];
               if (hasActiveProgress(dhikr) && stepRem > 0 && stepRem < st.target) stepRemTag = ` <span style="color:var(--accent-color); font-size:11px;">(متبقي ${stepRem})</span>`;
-              else if (hasActiveProgress(dhikr) && sIdx > prog.stepIndex) stepRemTag = ` <span style="color:var(--text-muted); font-size:11px;">(متبقي ${st.target})</span>`;
+              else if (hasActiveProgress(dhikr) && stepRem === st.target) stepRemTag = ` <span style="color:var(--text-muted); font-size:11px;">(متبقي ${st.target})</span>`;
             }
             const stName = (st.title && st.title.trim()) ? st.title.trim() : `خطوة ${sIdx + 1}`;
             stepsHtml += `<div class="stat-step-row" onclick="event.stopPropagation(); jumpToDhikrFromStats(${dIdx}, ${sIdx});" style="padding:3px 0; cursor:pointer;"><span class="stat-step-name" style="color:var(--text-main);">${escapeHtml(stName)}: ${escapeHtml(shortTxt)}</span><span style="font-weight:700; color:${stCount > 0 ? 'var(--primary-color)' : 'var(--text-muted)'};">${stCount} مرة${stepRemTag} <span style="color:var(--primary-color);">←</span></span></div>`;
@@ -2942,17 +3195,18 @@
       if (!hasReadAny) readListEl.innerHTML = '<div style="font-size:13px; color:var(--text-muted); padding:6px 0;">لم تقم بأي تسبيح اليوم بعد.</div>';
       if (!hasUnreadAny) unreadListEl.innerHTML = '<div style="font-size:13px; color:var(--primary-color); font-weight:700; padding:6px 0;">ما شاء الله! أتممت جميع الأذكار والخطوات اليوم.</div>';
       document.getElementById('statsModal').classList.add('open');
+      fitStatValues();
     }
 
       function openAddModal() {
-      state.editingIndex = -1; document.getElementById('formModalTitle').textContent = 'إضافة ذكر جديد';
+      state.editingIndex = -1; state.editingId = ''; document.getElementById('formModalTitle').textContent = 'إضافة ذكر جديد';
       document.getElementById('inputTitle').value = ''; document.getElementById('inputVirtue').value = '';
       const srcInp = document.getElementById('inputSource'); if (srcInp) srcInp.value = '';
       const container = document.getElementById('stepsContainer'); container.innerHTML = '';
       addStepField('', 33); document.getElementById('formModal').classList.add('open');
     }
     function openEditModal(idx = state.activeIndex) {
-      closeModal('manageModal'); state.editingIndex = idx; const dhikr = state.adhkar[idx];
+      closeModal('manageModal'); const dhikr = state.adhkar[idx]; if (!dhikr) return; state.editingIndex = idx; state.editingId = dhikr.id;
       document.getElementById('formModalTitle').textContent = 'تعديل الذكر والخطوات';
       document.getElementById('inputTitle').value = dhikr.title; document.getElementById('inputVirtue').value = dhikr.virtue || '';
       const srcInp = document.getElementById('inputSource'); if (srcInp) srcInp.value = dhikr.source || '';
@@ -2962,7 +3216,7 @@
     function addStepField(text = '', target = 33, stepTitle = '') {
       const container = document.getElementById('stepsContainer'), div = document.createElement('div');
       div.className = 'step-item-edit';
-      div.innerHTML = `<input type="text" placeholder="عنوان الخطوة (اختياري - مثال: التسبيح)" value="${escapeHtml(stepTitle)}" class="step-title-input" style="margin-bottom:6px; padding:7px 10px; font-size:13.5px;"><textarea rows="2" placeholder="نص الذكر في هذه الخطوة..." class="step-text-input">${escapeHtml(text)}</textarea><div class="step-row"><span style="font-size: 13px; font-weight: 700;">العدد:</span><input type="number" min="0" value="${Number(target) || 0}" class="step-target-input" style="width: 90px;"><button type="button" class="tool-btn delete" onclick="removeStepField(this)">حذف الخطوة</button></div>`;
+      div.innerHTML = `<input type="text" placeholder="عنوان الخطوة (اختياري - مثال: التسبيح)" value="${escapeHtml(stepTitle)}" class="step-title-input" style="margin-bottom:6px; padding:7px 10px; font-size:13.5px;"><textarea rows="2" placeholder="نص الذكر في هذه الخطوة..." class="step-text-input">${escapeHtml(text)}</textarea><div class="step-row"><span style="font-size: 13px; font-weight: 700;">العدد:</span><input type="text" inputmode="numeric" autocomplete="off" value="${Number(target) || 0}" class="step-target-input" style="width: 90px;"><button type="button" class="tool-btn delete" onclick="removeStepField(this)">حذف الخطوة</button></div>`;
       container.appendChild(div);
     }
     function removeStepField(btn) { const container = document.getElementById('stepsContainer'); if (container.children.length > 1) btn.closest('.step-item-edit').remove(); }
@@ -2971,6 +3225,10 @@
       const virtue = cleanText(document.getElementById('inputVirtue').value, 2000).trim();
       const srcInp = document.getElementById('inputSource');
       const source = srcInp ? cleanText(srcInp.value, 300).trim() : '';
+      if (state.editingId) {
+        state.editingIndex = state.adhkar.findIndex(d => d.id === state.editingId);
+        if (state.editingIndex < 0) { closeModal('formModal'); showSaveToast('تعذّر الحفظ: الذكر لم يعد موجوداً'); return; }
+      }
       const oldSteps = (state.editingIndex >= 0 && state.adhkar[state.editingIndex]) ? state.adhkar[state.editingIndex].steps : new Array();
       const stepEls = document.querySelectorAll('.step-item-edit'), steps = new Array();
       stepEls.forEach((el, i) => {
@@ -3223,7 +3481,7 @@
         const isFirst = i === 0, isLast = i === l.ids.length - 1;
         const row = document.createElement('div'); row.className = 'step-item-edit';
         const countHtml = info.canCount
-          ? `<div style="display:flex; align-items:center; gap:6px; margin-top:7px;"><span style="font-size:12px; font-weight:700; color:var(--primary-color);">التكرار في هذه القائمة:</span><input type="number" min="0" value="${Number(target) || 0}" onchange="updateListEntryTarget(${i}, this.value)" style="width:84px; padding:5px 6px; text-align:center;"></div>`
+          ? `<div style="display:flex; align-items:center; gap:6px; margin-top:7px;"><span style="font-size:12px; font-weight:700; color:var(--primary-color);">التكرار في هذه القائمة:</span><input type="text" inputmode="numeric" autocomplete="off" value="${Number(target) || 0}" onchange="updateListEntryTarget(${i}, this.value)" style="width:84px; padding:5px 6px; text-align:center;"></div>`
           : '<div style="font-size:11.5px; color:var(--text-muted); margin-top:5px;">تكرار كل خطوة كما هو في الحزمة الأصلية</div>';
         row.innerHTML = `<div style="display:flex; align-items:center; gap:6px;"><span style="flex:1; font-weight:700; font-size:13.5px;">${i + 1}. ${escapeHtml(info.label)}</span><button type="button" class="tool-btn" style="opacity:${isFirst ? 0.35 : 1};" onclick="moveListEntry(${i}, -1)">▲</button><button type="button" class="tool-btn" style="opacity:${isLast ? 0.35 : 1};" onclick="moveListEntry(${i}, 1)">▼</button><button type="button" class="tool-btn delete" onclick="removeListEntry(${i})">✕</button></div>${countHtml}`;
         box.appendChild(row);
@@ -3592,7 +3850,7 @@
       if (!list) return;
       if (!list.customTargets) list.customTargets = {};
       const parsed = parseInt(rawVal, 10);
-      const cleanVal = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      const cleanVal = isNaN(parsed) || parsed < 0 ? 0 : Math.min(parsed, 100000);
       list.customTargets[entryKey] = cleanVal;
       delete state.progressMap[`list_${list.id}_${entryKey}`];
       renderQuickListsCheckboxes();
@@ -3630,7 +3888,7 @@
               <span style="font-size:12px; font-weight:700; color:var(--primary-color);">التكرار في هذه القائمة:</span>
               <div style="display:flex; align-items:center; gap:5px;">
                 <button type="button" class="tool-btn" style="padding:2px 9px; font-size:14px; font-weight:800;" onclick="updateListCustomTarget('${l.id}', '${entryKey}', ${Math.max(0, curTarget - 1)})">-</button>
-                <input type="number" min="0" value="${curTarget}" onchange="updateListCustomTarget('${l.id}', '${entryKey}', this.value)" style="width:58px; padding:3px 5px; text-align:center; font-size:13.5px; font-weight:800; border-radius:8px;">
+                <input type="text" inputmode="numeric" autocomplete="off" value="${curTarget}" onchange="updateListCustomTarget('${l.id}', '${entryKey}', this.value)" style="width:58px; padding:3px 5px; text-align:center; font-size:13.5px; font-weight:800; border-radius:8px;">
                 <button type="button" class="tool-btn" style="padding:2px 9px; font-size:14px; font-weight:800;" onclick="updateListCustomTarget('${l.id}', '${entryKey}', ${curTarget + 1})">+</button>
               </div>
             </div>`;
@@ -3740,21 +3998,58 @@
     }
 
 
-                    function openStepsIndexModal() {
-      const dhikr = getCurrentDhikr(), prog = getDhikrProgress(dhikr);
-      document.getElementById('stepsIndexTitle').textContent = `${dhikr.title} (${dhikr.steps.length} خطوة)`;
+                    const EYE_SVG = '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF_SVG = '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    function openStepsIndexModal() { renderStepsIndexModal(); document.getElementById('stepsIndexModal').classList.add('open'); }
+    function renderStepsIndexModal() {
+      const dhikr = getCurrentDhikr(); if (!dhikr) return;
+      const prog = getDhikrProgress(dhikr);
+      const hs = getHiddenSet(dhikr);
+      const canHide = !dhikr.baseId && dhikr.steps.length > 1;
+      const visCnt = dhikr.steps.length - hs.size;
+      document.getElementById('stepsIndexTitle').textContent = `${dhikr.title} (${hs.size ? visCnt + ' من ' + dhikr.steps.length : dhikr.steps.length} خطوة)`;
       const list = document.getElementById('stepsIndexList'); list.innerHTML = '';
+      if (canHide) {
+        const bar = document.createElement('div'); bar.className = 'steps-hide-bar';
+        bar.innerHTML = `<span>اضغط العين لإخفاء خطوة أو إظهارها</span>` + (hs.size ? `<button type="button" class="tool-btn" onclick="showAllSteps()">إظهار الكل (${hs.size})</button>` : '');
+        list.appendChild(bar);
+      }
       dhikr.steps.forEach((st, sIdx) => {
+        const hidden = hs.has(sIdx), done = isStepDone(prog, sIdx);
         const row = document.createElement('div');
-        row.className = 'index-item' + (sIdx === prog.stepIndex ? ' current' : '');
-        row.onclick = () => { jumpToStep(sIdx); closeModal('stepsIndexModal'); };
+        row.className = 'index-item' + (sIdx === prog.stepIndex && !hidden ? ' current' : '') + (hidden ? ' step-hidden' : '');
+        row.onclick = () => { if (hidden) { showSaveToast('الخطوة مخفية — اضغط العين لإظهارها'); return; } jumpToStep(sIdx); closeModal('stepsIndexModal'); };
         const stName = (st.title && st.title.trim()) ? st.title.trim() : `خطوة ${sIdx + 1}`;
         const preview = st.text.length > 35 ? st.text.slice(0, 35) + '...' : st.text;
-        const countTag = st.target > 0 ? `${prog.stepCounts[sIdx]} / ${st.target}` : `${prog.stepCounts[sIdx]}`;
-        row.innerHTML = `<div style="flex:1;"><div style="font-weight:800; font-size:13.5px; color:var(--primary-color);">${sIdx + 1}. ${escapeHtml(stName)}</div><div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(preview)}</div></div><span class="stat-badge">${countTag}</span>`;
+        const countTag = done ? 'تم ✓' : (st.target > 0 ? `${prog.stepCounts[sIdx]} / ${st.target}` : `${prog.stepCounts[sIdx]}`);
+        row.innerHTML = `<div style="flex:1; min-width:0;"><div style="font-weight:800; font-size:13.5px; color:var(--primary-color);">${sIdx + 1}. ${escapeHtml(stName)}</div><div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(preview)}</div></div><span class="stat-badge${done ? ' badge-done' : ''}">${countTag}</span>` + (canHide ? `<button type="button" class="eye-btn${hidden ? ' off' : ''}" title="${hidden ? 'إظهار الخطوة' : 'إخفاء الخطوة'}" aria-label="${hidden ? 'إظهار الخطوة' : 'إخفاء الخطوة'}">${hidden ? EYE_OFF_SVG : EYE_SVG}</button>` : '');
+        const eb = row.querySelector('.eye-btn');
+        if (eb) eb.onclick = (e) => { e.stopPropagation(); toggleStepHidden(sIdx); };
         list.appendChild(row);
       });
-      document.getElementById('stepsIndexModal').classList.add('open');
+    }
+    function toggleStepHidden(sIdx) {
+      const dhikr = getCurrentDhikr(); if (!dhikr || dhikr.baseId) return;
+      const hs = getHiddenSet(dhikr);
+      if (hs.has(sIdx)) hs.delete(sIdx);
+      else {
+        if (dhikr.steps.length - hs.size <= 1) { showSaveToast('يجب أن تبقى خطوة واحدة ظاهرة على الأقل'); return; }
+        hs.add(sIdx);
+      }
+      if (hs.size) hiddenSteps[dhikr.id] = { n: dhikr.steps.length, h: Array.from(hs).sort((a, b) => a - b) };
+      else delete hiddenSteps[dhikr.id];
+      saveHiddenSteps();
+      const prog = getDhikrProgress(dhikr);
+      state.progressMap[dhikr.id] = prog;
+      if (activeTimerStart && hs.has(prog.stepIndex)) { pauseDhikrTimer(); resetAutoTapCalibration(); }
+      render();
+      renderStepsIndexModal();
+      showSaveToast(hs.has(sIdx) ? 'أُخفيت الخطوة' : 'ظهرت الخطوة');
+    }
+    function showAllSteps() {
+      const dhikr = getCurrentDhikr(); if (!dhikr) return;
+      delete hiddenSteps[dhikr.id]; saveHiddenSteps();
+      render(); renderStepsIndexModal(); showSaveToast('ظهرت كل الخطوات');
     }
     function shareSingleDhikr(idx) {
       const item = state.adhkar[idx], code = JSON.stringify({ type: 'single_dhikr', dhikr: { title: item.title, virtue: item.virtue || '', source: item.source || '', steps: item.steps } });
@@ -3791,7 +4086,10 @@
     function openDeleteConfirm(idx) {
       if (state.adhkar.length <= 1) return; closeModal('manageModal'); const dhikr = state.adhkar[idx];
       document.getElementById('deleteMsg').textContent = `هل أنت متأكد من حذف "${dhikr.title}" نهائياً؟`;
+      const targetId = dhikr.id;
       state.pendingConfirmAction = () => {
+        idx = state.adhkar.findIndex(d => d.id === targetId);
+        if (idx < 0 || state.adhkar.length <= 1) return;
         const removedId = state.adhkar[idx].id;
         const activeId = state.adhkar[state.activeIndex] ? state.adhkar[state.activeIndex].id : '';
         delete state.progressMap[removedId]; state.adhkar.splice(idx, 1);
@@ -3813,8 +4111,35 @@
     }
     function openResetDefaultsConfirm() {
       closeModal('manageModal');
-      document.getElementById('deleteMsg').textContent = 'هل تريد استعادة جميع الأذكار الافتراضية وحذف التعديلات؟';
-      state.pendingConfirmAction = () => { deletedDefaults = new Array(); targetOverrides = {}; saveDefaultsMeta(); state.adhkar = JSON.parse(JSON.stringify(defaultAdhkar)); state.progressMap = {}; state.activeIndex = 0; state.activeListEntryKey = ''; render(); flushHeavySave(); showSaveToast('تمت الاستعادة'); };
+      const modifiedCnt = DEFAULT_IDS.filter(id => { const d = state.adhkar.find(a => a.id === id); return (d && d.userModified) || (targetOverrides[id] && Object.keys(targetOverrides[id]).length); }).length;
+      const deletedCnt = DEFAULT_IDS.filter(id => !state.adhkar.some(a => a.id === id)).length;
+      const hiddenCnt = DEFAULT_IDS.reduce((n, id) => n + (hiddenSteps[id] ? hiddenSteps[id].h.length : 0), 0);
+      const customCnt = state.adhkar.filter(a => !DEFAULT_IDS.includes(a.id)).length;
+      const lines = new Array();
+      if (modifiedCnt) lines.push(`• ${modifiedCnt} ${modifiedCnt === 1 ? 'ذكر معدّل يعود' : 'أذكار معدّلة تعود'} لنصّه وأعداده الأصلية`);
+      if (deletedCnt) lines.push(`• ${deletedCnt} ${deletedCnt === 1 ? 'ذكر محذوف يعود' : 'أذكار محذوفة تعود'}`);
+      if (hiddenCnt) lines.push(`• ${hiddenCnt} ${hiddenCnt === 1 ? 'خطوة مخفية تظهر' : 'خطوات مخفية تظهر'} من جديد`);
+      lines.push('• يُصفَّر تقدّم الأذكار الحالي');
+      const msg = (modifiedCnt || deletedCnt || hiddenCnt)
+        ? '<strong>سيتم إرجاع الأذكار الافتراضية إلى أصلها:</strong><br>' + lines.join('<br>')
+        : '<strong>الأذكار الافتراضية بحالتها الأصلية.</strong><br>• يُصفَّر تقدّم الأذكار الحالي فقط';
+      const keepTxt = customCnt ? `<br><br>أذكارك المضافة (${customCnt}) ستبقى كما هي.` : '';
+      document.getElementById('deleteMsg').innerHTML = msg + keepTxt;
+      state.pendingConfirmAction = () => {
+        const customs = state.adhkar.filter(a => !DEFAULT_IDS.includes(a.id));
+        deletedDefaults = new Array(); targetOverrides = {};
+        DEFAULT_IDS.forEach(id => { delete hiddenSteps[id]; });
+        saveDefaultsMeta(); saveHiddenSteps();
+        state.adhkar = JSON.parse(JSON.stringify(defaultAdhkar)).concat(customs);
+        const existing = new Set(state.adhkar.map(a => a.id));
+        state.lists.forEach(l => {
+          if (!Array.isArray(l.ids)) return;
+          l.ids = l.ids.filter(k => { const b = k.split('::')[0], si = k.includes('::') ? parseInt(k.split('::')[1], 10) : -1; const d = state.adhkar.find(a => a.id === b); return existing.has(b) && (si < 0 || (d && d.steps[si])); });
+          if (l.customTargets) Object.keys(l.customTargets).forEach(k => { if (!l.ids.includes(k)) delete l.customTargets[k]; });
+        });
+        state.progressMap = {}; state.activeIndex = 0; state.activeListEntryKey = '';
+        render(); flushHeavySave(); showSaveToast('تمت الاستعادة');
+      };
       document.getElementById('deleteModal').classList.add('open');
     }
     function executeConfirmAction() { if (state.pendingConfirmAction) { state.pendingConfirmAction(); state.pendingConfirmAction = null; } closeModal('deleteModal'); }
@@ -3869,17 +4194,18 @@
     function setDailyGoal(val) { const g = parseInt(val, 10); state.dailyGoal = isNaN(g) || g < 0 ? 0 : g; localStorage.setItem('tasbih_dailygoal_v63', state.dailyGoal); updateDailyGoalUI(); if (state.syncCode) pushToCloud(); showSaveToast('تم حفظ الهدف اليومي'); }
     function toggleAutoTimeList(val) { state.autoTimeList = val; localStorage.setItem('tasbih_autotime_v63', val); if (val) applyTimeAutomations(); else hideTimeSuggestionBanner(); render(); showSaveToast('تم الحفظ'); }
     function toggleAutoDark(val) { state.autoDarkMode = val; localStorage.setItem('tasbih_autodark_v63', val); applyAppearance(); showSaveToast('تم الحفظ'); }
-    function toggleAutoDailyReset(val) { state.autoDailyReset = val; localStorage.setItem('tasbih_autodaily_reset', val); if (val) checkStatsDate(); render(); showSaveToast('تم الحفظ'); }
+    function toggleAutoDailyReset(val) { state.autoDailyReset = val; localStorage.setItem('tasbih_autodaily_reset', val); if (val) { localStorage.setItem('tasbih_last_progress_reset_day', getTodayStr()); checkStatsDate(); } render(); showSaveToast(val ? 'تم الحفظ — يبدأ التصفير من الغد' : 'تم الحفظ'); }
     function toggleRandomBtnSetting(val) { localStorage.setItem('tasbih_show_random_btn', val); applyAppearance(); showSaveToast('تم الحفظ'); }
     function pickRandomDhikr() {
       const entries = getFilteredAdhkarEntries();
       if (entries.length === 0) return;
       const pool = entries.length > 1 ? entries.filter(e => e.idx !== state.activeIndex) : entries;
       const chosen = pool[Math.floor(Math.random() * pool.length)];
-      selectDhikr(chosen.idx);
+      selectDhikr(chosen.idx, chosen.entryKey);
       const dhikr = getCurrentDhikr();
-      if (dhikr && dhikr.steps.length > 1) {
-        const randStep = Math.floor(Math.random() * dhikr.steps.length);
+      if (dhikr && visibleStepIdxs(dhikr).length > 1) {
+        const visR = visibleStepIdxs(dhikr);
+        const randStep = visR[Math.floor(Math.random() * visR.length)];
         jumpToStep(randStep);
         const stTitle = dhikr.steps[randStep].title || dhikr.title;
         showSaveToast(`ذكر عشوائي: ${stTitle}`);
@@ -3931,6 +4257,13 @@
       });
     }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function toEnDigits(v) { return String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0)); }
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (!t || t.tagName !== 'INPUT' || t.getAttribute('inputmode') !== 'numeric') return;
+      const cleaned = toEnDigits(t.value).replace(/[^0-9]/g, '').slice(0, 7);
+      if (cleaned !== t.value) t.value = cleaned;
+    }, true);
     init();
     setTimeout(() => { const sp = document.getElementById('splashScreen'); if (sp) { sp.classList.add('hide'); sp.style.display = 'none'; } }, 950);
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }

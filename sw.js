@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tasbih-app-v183';
+const CACHE_NAME = 'tasbih-app-v184';
 const FONT_CACHE = 'tasbih-fonts-v1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
@@ -35,12 +35,18 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy)); }
-        return res;
-      }).catch(() => caches.match('./index.html'))
-    );
+    const network = fetch(req).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy)); }
+      return res;
+    });
+    event.waitUntil(network.catch(() => {}));
+    event.respondWith(new Promise((resolve) => {
+      let settled = false;
+      const finish = (r) => { if (!settled && r) { settled = true; resolve(r); } };
+      const timer = setTimeout(() => { caches.match('./index.html').then((c) => { if (c) finish(c); }); }, 3000);
+      network.then((res) => { clearTimeout(timer); finish(res); })
+        .catch(() => { clearTimeout(timer); caches.match('./index.html').then((c) => finish(c || Response.error())); });
+    }));
     return;
   }
 
