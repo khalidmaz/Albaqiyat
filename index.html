@@ -398,6 +398,14 @@
     .theme-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .theme-dots { display: inline-flex; gap: 3px; flex-shrink: 0; }
     .theme-dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(127, 127, 127, 0.45); display: block; }
+    .btn-flash { background: var(--primary-color) !important; color: var(--surface-color) !important; border-color: var(--primary-color) !important; }
+    .reset-pick { text-align: start; font-size: 13.5px; line-height: 1.6; }
+    .rp-tools { display: flex; gap: 6px; margin: 8px 0 4px; }
+    .rp-tools .tool-btn { flex: 1; }
+    .rp-group { margin-top: 10px; font-weight: 800; color: var(--primary-color); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .rp-group span { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+    .rp-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-top: 4px; border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .rp-item input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--primary-color); }
   </style>
 </head>
 
@@ -749,7 +757,7 @@
         <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">اسحب الأيقونة ≡ لإعادة الترتيب</p>
         <div id="manageList"></div>
         <div style="display:flex; gap:8px; margin-top:10px;">
-          <button type="button" class="tool-btn" style="flex:1; padding:9px;" onclick="exportAllAdhkar()">
+          <button type="button" class="tool-btn" style="flex:1; padding:9px;" onclick="exportAllAdhkar(this)">
             <svg class="ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span>نسخ الكل</span>
           </button>
@@ -798,7 +806,7 @@
 <div class="modal-backdrop" id="deleteModal" style="z-index: 120;">
     <div class="modal-box">
       <h3 class="modal-title" style="color: var(--danger-color);">تأكيد الإجراء</h3>
-      <p id="deleteMsg" style="font-size: 15px; line-height: 1.6; margin-bottom: 18px;"></p>
+      <div id="deleteMsg" style="font-size: 15px; line-height: 1.6; margin-bottom: 18px;"></div>
       <div class="modal-actions">
         <button class="ctrl-btn" style="flex:1;" onclick="closeModal('deleteModal')">تراجع</button>
         <button class="ctrl-btn primary" style="flex:1; background: var(--danger-color); color: #ffffff; border: none;" onclick="executeConfirmAction()">نعم، نفّذ</button>
@@ -1943,6 +1951,10 @@
       return before !== undefined ? before : -1;
     }
     function isCompletedToday(id) { const c = state.stats.completed; return Boolean(c && c.date === getTodayStr() && c.ids.includes(id)); }
+    function unmarkCompletedToday(id) {
+      const c = state.stats.completed;
+      if (c && Array.isArray(c.ids)) c.ids = c.ids.filter(x => x !== id);
+    }
     function markCompletedToday(id) {
       const today = getTodayStr();
       if (!state.stats.completed || state.stats.completed.date !== today) state.stats.completed = { date: today, ids: new Array() };
@@ -2706,7 +2718,8 @@
       pauseDhikrTimer(); resetAutoTapCalibration();
       const dhikr = getCurrentDhikr(), prog = getDhikrProgress(dhikr), sIdx = prog.stepIndex, step = dhikr.steps[sIdx];
       prog.stepCounts[sIdx] = step.target > 0 ? step.target : 0; prog.done[sIdx] = false;
-      if (typeof prog.stepStart[sIdx] === 'number') {
+      if (dhikr.steps.length === 1) { unmarkCompletedToday(dhikr.id); dhikrElapsedMs[dhikr.id] = 0; delete prog.stepStart[sIdx]; }
+      else if (typeof prog.stepStart[sIdx] === 'number') {
         dhikrElapsedMs[dhikr.id] = Math.max(0, Math.min(dhikrElapsedMs[dhikr.id] || 0, prog.stepStart[sIdx]));
         delete prog.stepStart[sIdx];
       }
@@ -2717,6 +2730,7 @@
       pauseDhikrTimer(); resetAutoTapCalibration();
       const dhikr = getCurrentDhikr();
       delete state.progressMap[dhikr.id];
+      unmarkCompletedToday(dhikr.id);
       dhikrElapsedMs[dhikr.id] = 0;
       render(); showSaveToast('تم تصفير الذكر بالكامل');
     }
@@ -3206,7 +3220,7 @@
       addStepField('', 33); document.getElementById('formModal').classList.add('open');
     }
     function openEditModal(idx = state.activeIndex) {
-      closeModal('manageModal'); const dhikr = state.adhkar[idx]; if (!dhikr) return; state.editingIndex = idx; state.editingId = dhikr.id;
+      const dhikr = state.adhkar[idx]; if (!dhikr) return; closeManageForChild(); state.editingIndex = idx; state.editingId = dhikr.id;
       document.getElementById('formModalTitle').textContent = 'تعديل الذكر والخطوات';
       document.getElementById('inputTitle').value = dhikr.title; document.getElementById('inputVirtue').value = dhikr.virtue || '';
       const srcInp = document.getElementById('inputSource'); if (srcInp) srcInp.value = dhikr.source || '';
@@ -3230,7 +3244,7 @@
         if (state.editingIndex < 0) { closeModal('formModal'); showSaveToast('تعذّر الحفظ: الذكر لم يعد موجوداً'); return; }
       }
       const oldSteps = (state.editingIndex >= 0 && state.adhkar[state.editingIndex]) ? state.adhkar[state.editingIndex].steps : new Array();
-      const stepEls = document.querySelectorAll('.step-item-edit'), steps = new Array();
+      const stepEls = document.querySelectorAll('#stepsContainer .step-item-edit'), steps = new Array();
       stepEls.forEach((el, i) => {
         const sTitle = cleanText(el.querySelector('.step-title-input').value, 200).trim();
         const txt = cleanText(el.querySelector('.step-text-input').value, 5000).trim();
@@ -3312,7 +3326,7 @@
       const list = document.getElementById('manageList'); list.innerHTML = '';
       state.adhkar.forEach((item, idx) => {
         const row = document.createElement('div'); row.className = 'manage-item'; row.dataset.id = item.id;
-        row.innerHTML = `<div class="drag-handle" title="ثبّت ثم اسحب لإعادة الترتيب"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg></div><span class="manage-item-title">${escapeHtml(item.title)}</span><div style="display:flex; gap:4px;"><button class="tool-btn" onclick="shareSingleDhikr(${idx})">مشاركة</button><button class="tool-btn" onclick="openEditModal(${idx})">تعديل</button><button class="tool-btn delete" onclick="openDeleteConfirm(${idx})">حذف</button></div>`;
+        row.innerHTML = `<div class="drag-handle" title="ثبّت ثم اسحب لإعادة الترتيب"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg></div><span class="manage-item-title">${escapeHtml(item.title)}</span><div style="display:flex; gap:4px;"><button class="tool-btn" onclick="shareSingleDhikr(${idx}, this)">مشاركة</button><button class="tool-btn" onclick="openEditModal(${idx})">تعديل</button><button class="tool-btn delete" onclick="openDeleteConfirm(${idx})">حذف</button></div>`;
         const handle = row.querySelector('.drag-handle');
         handle.addEventListener('pointerdown', (e) => startRowDrag(e, row));
         handle.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -4051,17 +4065,28 @@
       delete hiddenSteps[dhikr.id]; saveHiddenSteps();
       render(); renderStepsIndexModal(); showSaveToast('ظهرت كل الخطوات');
     }
-    function shareSingleDhikr(idx) {
-      const item = state.adhkar[idx], code = JSON.stringify({ type: 'single_dhikr', dhikr: { title: item.title, virtue: item.virtue || '', source: item.source || '', steps: item.steps } });
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => showSaveToast(`تم نسخ "${item.title}"`)).catch(() => prompt('لمشاركة الذكر التالي انسخ الكود:', code));
-      else prompt('لمشاركة الذكر التالي انسخ الكود:', code);
+    function flashBtn(btn, txt) {
+      if (!btn) return;
+      if (!btn.dataset.orig) btn.dataset.orig = btn.innerHTML;
+      btn.textContent = txt; btn.classList.add('btn-flash');
+      clearTimeout(btn._flashT);
+      btn._flashT = setTimeout(() => { btn.innerHTML = btn.dataset.orig; delete btn.dataset.orig; btn.classList.remove('btn-flash'); }, 1800);
     }
-    function exportAllAdhkar() {
+    function copyCodeWithFeedback(code, btn, okMsg, promptMsg) {
+      const ok = () => { flashBtn(btn, '✓ تم النسخ'); showSaveToast(okMsg); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(ok).catch(() => prompt(promptMsg, code));
+      else prompt(promptMsg, code);
+    }
+    function shareSingleDhikr(idx, btn) {
+      const item = state.adhkar[idx]; if (!item) return;
+      const code = JSON.stringify({ type: 'single_dhikr', dhikr: { title: item.title, virtue: item.virtue || '', source: item.source || '', steps: item.steps } });
+      copyCodeWithFeedback(code, btn, `تم نسخ "${item.title}"`, 'لمشاركة الذكر التالي انسخ الكود:');
+    }
+    function exportAllAdhkar(btn) {
       const code = JSON.stringify({ type: 'full_backup', list: state.adhkar });
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => showSaveToast('تم نسخ جميع الأذكار')).catch(() => prompt('انسخ الكود التالي:', code));
-      else prompt('انسخ الكود التالي:', code);
+      copyCodeWithFeedback(code, btn, 'تم نسخ جميع الأذكار', 'انسخ الكود التالي:');
     }
-    function openImportModal() { closeModal('manageModal'); document.getElementById('importCodeInput').value = ''; document.getElementById('importModal').classList.add('open'); }
+    function openImportModal() { closeManageForChild(); document.getElementById('importCodeInput').value = ''; document.getElementById('importModal').classList.add('open'); }
     function importAdhkarCode() {
       try {
         const raw = document.getElementById('importCodeInput').value.trim(), parsed = JSON.parse(raw);
@@ -4084,7 +4109,7 @@
       } catch (e) { showSaveToast('الكود غير صالح'); }
     }
     function openDeleteConfirm(idx) {
-      if (state.adhkar.length <= 1) return; closeModal('manageModal'); const dhikr = state.adhkar[idx];
+      if (state.adhkar.length <= 1) return; closeManageForChild(); const dhikr = state.adhkar[idx];
       document.getElementById('deleteMsg').textContent = `هل أنت متأكد من حذف "${dhikr.title}" نهائياً؟`;
       const targetId = dhikr.id;
       state.pendingConfirmAction = () => {
@@ -4110,38 +4135,56 @@
       document.getElementById('deleteModal').classList.add('open');
     }
     function openResetDefaultsConfirm() {
-      closeModal('manageModal');
-      const modifiedCnt = DEFAULT_IDS.filter(id => { const d = state.adhkar.find(a => a.id === id); return (d && d.userModified) || (targetOverrides[id] && Object.keys(targetOverrides[id]).length); }).length;
-      const deletedCnt = DEFAULT_IDS.filter(id => !state.adhkar.some(a => a.id === id)).length;
-      const hiddenCnt = DEFAULT_IDS.reduce((n, id) => n + (hiddenSteps[id] ? hiddenSteps[id].h.length : 0), 0);
-      const customCnt = state.adhkar.filter(a => !DEFAULT_IDS.includes(a.id)).length;
-      const lines = new Array();
-      if (modifiedCnt) lines.push(`• ${modifiedCnt} ${modifiedCnt === 1 ? 'ذكر معدّل يعود' : 'أذكار معدّلة تعود'} لنصّه وأعداده الأصلية`);
-      if (deletedCnt) lines.push(`• ${deletedCnt} ${deletedCnt === 1 ? 'ذكر محذوف يعود' : 'أذكار محذوفة تعود'}`);
-      if (hiddenCnt) lines.push(`• ${hiddenCnt} ${hiddenCnt === 1 ? 'خطوة مخفية تظهر' : 'خطوات مخفية تظهر'} من جديد`);
-      lines.push('• يُصفَّر تقدّم الأذكار الحالي');
-      const msg = (modifiedCnt || deletedCnt || hiddenCnt)
-        ? '<strong>سيتم إرجاع الأذكار الافتراضية إلى أصلها:</strong><br>' + lines.join('<br>')
-        : '<strong>الأذكار الافتراضية بحالتها الأصلية.</strong><br>• يُصفَّر تقدّم الأذكار الحالي فقط';
-      const keepTxt = customCnt ? `<br><br>أذكارك المضافة (${customCnt}) ستبقى كما هي.` : '';
-      document.getElementById('deleteMsg').innerHTML = msg + keepTxt;
+      closeManageForChild();
+      const nameOf = id => { const d = state.adhkar.find(a => a.id === id) || defaultAdhkar.find(a => a.id === id); return d ? d.title : id; };
+      const modIds = DEFAULT_IDS.filter(id => { const d = state.adhkar.find(a => a.id === id); return d && (d.userModified || (targetOverrides[id] && Object.keys(targetOverrides[id]).length)); });
+      const delIds = DEFAULT_IDS.filter(id => !state.adhkar.some(a => a.id === id));
+      const customIds = state.adhkar.filter(a => !DEFAULT_IDS.includes(a.id)).map(a => a.id);
+      const hidIds = Object.keys(hiddenSteps).filter(id => state.adhkar.some(a => a.id === id));
+      const group = (title, kind, ids, checked, note) => ids.length ? `<div class="rp-group">${title}<span>${note}</span></div>` + ids.map(id => `<label class="rp-item"><input type="checkbox" data-kind="${kind}" data-id="${escapeHtml(id)}"${checked ? ' checked' : ''}><span>${escapeHtml(nameOf(id))}${kind === 'mod' && defaultAdhkar.find(d => d.id === id) && defaultAdhkar.find(d => d.id === id).title !== nameOf(id) ? ` <small style="color:var(--text-muted)">(أصله: ${escapeHtml(defaultAdhkar.find(d => d.id === id).title)})</small>` : ''}${kind === 'hid' ? ` (${hiddenSteps[id].h.length})` : ''}</span></label>`).join('') : '';
+      let html = '<div class="reset-pick"><strong>اختر ما تريد تنفيذه:</strong>';
+      const body = group('أذكار افتراضية عدّلتها', 'mod', modIds, true, 'المحدَّد يرجع لأصله')
+        + group('أذكار افتراضية حذفتها', 'del', delIds, true, 'المحدَّد يرجع')
+        + group('أذكار أضفتها بنفسك', 'custom', customIds, false, 'المحدَّد يُحذف')
+        + group('خطوات مخفية', 'hid', hidIds, true, 'المحدَّد يظهر من جديد');
+      if (!body) html += '<div style="margin-top:8px;">كل الأذكار الافتراضية بحالتها الأصلية، ولا توجد أذكار مضافة.</div>';
+      else html += '<div class="rp-tools"><button type="button" class="tool-btn" onclick="resetPickAll(true)">تحديد الكل</button><button type="button" class="tool-btn" onclick="resetPickAll(false)">إلغاء التحديد</button></div>' + body;
+      html += '</div>';
+      document.getElementById('deleteMsg').innerHTML = html;
       state.pendingConfirmAction = () => {
-        const customs = state.adhkar.filter(a => !DEFAULT_IDS.includes(a.id));
-        deletedDefaults = new Array(); targetOverrides = {};
-        DEFAULT_IDS.forEach(id => { delete hiddenSteps[id]; });
+        const picked = kind => Array.from(document.querySelectorAll(`#deleteMsg input[data-kind="${kind}"]:checked`)).map(i => i.dataset.id);
+        const mods = picked('mod'), dels = picked('del'), customs = picked('custom'), hids = picked('hid');
+        if (!mods.length && !dels.length && !customs.length && !hids.length) { showSaveToast('لم تختر شيئاً'); return; }
+        const activeId = (state.adhkar[state.activeIndex] || {}).id;
+        const fresh = id => JSON.parse(JSON.stringify(defaultAdhkar.find(d => d.id === id)));
+        mods.forEach(id => { const i = state.adhkar.findIndex(a => a.id === id); if (i >= 0) state.adhkar[i] = fresh(id); delete targetOverrides[id]; delete hiddenSteps[id]; });
+        dels.forEach(id => {
+          deletedDefaults = deletedDefaults.filter(x => x !== id);
+          const order = DEFAULT_IDS.indexOf(id);
+          let insertAt = 0;
+          for (let k = order - 1; k >= 0; k--) { const p = state.adhkar.findIndex(a => a.id === DEFAULT_IDS[k]); if (p >= 0) { insertAt = p + 1; break; } }
+          state.adhkar.splice(insertAt, 0, fresh(id));
+        });
+        if (customs.length && customs.length >= state.adhkar.length) { showSaveToast('لا يمكن حذف كل الأذكار'); return; }
+        state.adhkar = state.adhkar.filter(a => !customs.includes(a.id));
+        customs.forEach(id => delete hiddenSteps[id]);
+        hids.forEach(id => delete hiddenSteps[id]);
         saveDefaultsMeta(); saveHiddenSteps();
-        state.adhkar = JSON.parse(JSON.stringify(defaultAdhkar)).concat(customs);
-        const existing = new Set(state.adhkar.map(a => a.id));
+        const changed = new Set(mods.concat(dels, customs, hids));
+        Object.keys(state.progressMap).forEach(k => { if (changed.has(k) || Array.from(changed).some(id => k.includes('_' + id))) delete state.progressMap[k]; });
         state.lists.forEach(l => {
           if (!Array.isArray(l.ids)) return;
-          l.ids = l.ids.filter(k => { const b = k.split('::')[0], si = k.includes('::') ? parseInt(k.split('::')[1], 10) : -1; const d = state.adhkar.find(a => a.id === b); return existing.has(b) && (si < 0 || (d && d.steps[si])); });
+          l.ids = l.ids.filter(k => { const b = k.split('::')[0], si = k.includes('::') ? parseInt(k.split('::')[1], 10) : -1; const d = state.adhkar.find(a => a.id === b); return d && (si < 0 || d.steps[si]); });
           if (l.customTargets) Object.keys(l.customTargets).forEach(k => { if (!l.ids.includes(k)) delete l.customTargets[k]; });
         });
-        state.progressMap = {}; state.activeIndex = 0; state.activeListEntryKey = '';
-        render(); flushHeavySave(); showSaveToast('تمت الاستعادة');
+        const ni = state.adhkar.findIndex(a => a.id === activeId);
+        state.activeIndex = ni >= 0 ? ni : 0;
+        if (ni < 0) state.activeListEntryKey = '';
+        render(); flushHeavySave(); showSaveToast('تم التنفيذ');
       };
       document.getElementById('deleteModal').classList.add('open');
     }
+    function resetPickAll(on) { document.querySelectorAll('#deleteMsg .reset-pick input[type="checkbox"]').forEach(i => { i.checked = on; }); }
     function executeConfirmAction() { if (state.pendingConfirmAction) { state.pendingConfirmAction(); state.pendingConfirmAction = null; } closeModal('deleteModal'); }
 
         function shareAppWithGuide() {
@@ -4256,14 +4299,39 @@
         }
       });
     }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    let manageReturn = null;
+    function closeManageForChild() {
+      const m = document.getElementById('manageModal');
+      if (m && m.classList.contains('open')) {
+        const box = m.querySelector('.modal-box');
+        manageReturn = { tab: manageTab, scroll: box ? box.scrollTop : 0 };
+      }
+      closeModal('manageModal');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (manageReturn && (id === 'formModal' || id === 'deleteModal' || id === 'importModal')) {
+        const r = manageReturn; manageReturn = null;
+        manageTab = r.tab; openManageModal();
+        const box = document.querySelector('#manageModal .modal-box');
+        if (box) { box.scrollTop = r.scroll; requestAnimationFrame(() => { box.scrollTop = r.scroll; }); }
+      }
+    }
     function toEnDigits(v) { return String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0)); }
     document.addEventListener('input', (e) => {
       const t = e.target;
       if (!t || t.tagName !== 'INPUT' || t.getAttribute('inputmode') !== 'numeric') return;
       const cleaned = toEnDigits(t.value).replace(/[^0-9]/g, '').slice(0, 7);
-      if (cleaned !== t.value) t.value = cleaned;
+      if (cleaned !== t.value) { t.value = cleaned; t._numFixed = true; }
     }, true);
+    document.addEventListener('focusin', (e) => { const t = e.target; if (t && t.getAttribute && t.getAttribute('inputmode') === 'numeric') { t._numFixed = false; t._numChanged = false; } }, true);
+    document.addEventListener('change', (e) => { const t = e.target; if (t && t.getAttribute && t.getAttribute('inputmode') === 'numeric') t._numChanged = true; }, true);
+    document.addEventListener('focusout', (e) => {
+      const t = e.target;
+      if (!t || !t.getAttribute || t.getAttribute('inputmode') !== 'numeric') return;
+      if (t._numFixed && !t._numChanged) { t._numFixed = false; t.dispatchEvent(new Event('change', { bubbles: true })); }
+    }, true);
+    document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t && t.getAttribute && t.getAttribute('inputmode') === 'numeric') t.blur(); }, true);
     init();
     setTimeout(() => { const sp = document.getElementById('splashScreen'); if (sp) { sp.classList.add('hide'); sp.style.display = 'none'; } }, 950);
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
