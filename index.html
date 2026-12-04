@@ -809,7 +809,7 @@
       <div id="deleteMsg" style="font-size: 15px; line-height: 1.6; margin-bottom: 18px;"></div>
       <div class="modal-actions">
         <button class="ctrl-btn" style="flex:1;" onclick="closeModal('deleteModal')">تراجع</button>
-        <button class="ctrl-btn primary" style="flex:1; background: var(--danger-color); color: #ffffff; border: none;" onclick="executeConfirmAction()">نعم، نفّذ</button>
+        <button id="confirmActionBtn" class="ctrl-btn primary" style="flex:1; background: var(--danger-color); color: #ffffff; border: none;" onclick="executeConfirmAction()">نعم، نفّذ</button>
       </div>
     </div>
   </div>
@@ -1449,6 +1449,15 @@
           if (sTitle) out.title = sTitle;
           const sVirtue = cleanText(st.virtue, 2000).trim();
           if (sVirtue) out.virtue = sVirtue;
+          if (Array.isArray(st.quickTargets)) {
+            const qts = st.quickTargets.filter(v => Number.isInteger(v) && v >= 0 && v <= 100000).slice(0, 6);
+            if (qts.length) out.quickTargets = qts;
+          }
+          if (st.virtuesByTarget && typeof st.virtuesByTarget === 'object') {
+            const vbt = {};
+            Object.keys(st.virtuesByTarget).forEach(k => { const v = cleanText(st.virtuesByTarget[k], 2000).trim(); if (/^\d{1,6}$/.test(k) && v) vbt[k] = v; });
+            if (Object.keys(vbt).length) out.virtuesByTarget = vbt;
+          }
           steps.push(out);
         });
       }
@@ -2219,13 +2228,14 @@
         return;
       }
       const currentDhikr = getCurrentDhikr();
-      const inProgIdx = state.adhkar.findIndex((d, idx) => idx !== state.activeIndex && d.id !== resumeDismissedId && d.steps.length > 1 && hasActiveProgress(d));
+      const inProgIdx = state.adhkar.findIndex((d, idx) => idx !== state.activeIndex && d.id !== resumeDismissedId && visibleStepIdxs(d).length > 1 && hasActiveProgress(d));
       if (inProgIdx >= 0 && currentDhikr) {
         const d = state.adhkar[inProgIdx];
         const prog = getDhikrProgress(d);
         const rKey = `${d.id}_${prog.stepIndex}`;
         resumeTargetIdx = inProgIdx;
-        txt.textContent = `استكمال «${d.title}» (خطوة ${prog.stepIndex + 1} من ${d.steps.length})`;
+        const rVis = visibleStepIdxs(d);
+        txt.textContent = `استكمال «${d.title}» (خطوة ${Math.max(0, rVis.indexOf(prog.stepIndex)) + 1} من ${rVis.length})`;
         if (lastShownResumeKey !== rKey) {
           lastShownResumeKey = rKey;
           banner.classList.add('show');
@@ -2953,12 +2963,19 @@
       ctx.strokeStyle = accCol; ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.moveTo(260, sepY); ctx.lineTo(820, sepY); ctx.stroke();
 
-      const hasVirtue = Boolean(dhikr.virtue && dhikr.virtue.trim());
+      const storyVirtue = String((step.virtue && step.virtue.trim()) ? step.virtue : (dhikr.virtue || '')).trim();
+      const hasVirtue = Boolean(storyVirtue);
       let vLines = [];
       let virtueBlockHeight = 0;
       if (hasVirtue) {
         ctx.font = 'bold 32px Tajawal, sans-serif';
-        vLines = wrapCanvasText(ctx, dhikr.virtue.trim(), 840).slice(0, 4);
+        const allVLines = wrapCanvasText(ctx, storyVirtue, 840);
+        vLines = allVLines.slice(0, 4);
+        if (allVLines.length > 4) {
+          let lastV = vLines[3];
+          while (lastV.length > 1 && ctx.measureText(lastV + '…').width > 840) lastV = lastV.slice(0, -1);
+          vLines[3] = lastV.trim() + '…';
+        }
         virtueBlockHeight = vLines.length * 46 + 34;
       }
 
@@ -3154,6 +3171,7 @@
       const details = state.stats.dailyDetails || {}; let hasReadAny = false, hasUnreadAny = false;
       state.adhkar.forEach((dhikr, dIdx) => {
         const entry = details[dhikr.id], totalDone = entry ? (entry.total || 0) : 0, prog = getDhikrProgress(dhikr);
+        const visIdxsAll = visibleStepIdxs(dhikr);
         if (totalDone > 0) {
           hasReadAny = true; const card = document.createElement('div'); card.className = 'stat-detail-card'; card.style.cursor = 'pointer';
           card.onclick = () => jumpToDhikrFromStats(dIdx, -1);
@@ -3165,7 +3183,8 @@
               : `<div class="stat-rem-pill" style="color: var(--primary-color);">مكتمل حالياً (جاهز لدورة جديدة)</div>`;
           }
           let stepsHtml = '';
-          dhikr.steps.forEach((st, sIdx) => {
+          visIdxsAll.forEach(sIdx => {
+            const st = dhikr.steps[sIdx];
             const stCount = (entry.steps && entry.steps[sIdx]) ? entry.steps[sIdx] : 0;
             const shortTxt = st.text.length > 22 ? st.text.slice(0, 22) + '...' : st.text;
             let stepRemTag = '';
@@ -3181,7 +3200,7 @@
           readListEl.appendChild(card);
         }
         const unreadSteps = new Array();
-        dhikr.steps.forEach((st, sIdx) => {
+        visIdxsAll.forEach(sIdx => {
           const stCount = (entry && entry.steps && entry.steps[sIdx]) ? entry.steps[sIdx] : 0;
           if (stCount === 0) unreadSteps.push(sIdx);
         });
@@ -3194,14 +3213,14 @@
             uCard.onclick = () => jumpToDhikrFromStats(dIdx, 0);
             uCard.innerHTML = `<div class="stat-detail-header"><span style="color:var(--primary-color);">${escapeHtml(dhikr.title)}</span><span class="stat-badge">ابدأ القراءة ←</span></div>`;
           } else {
-            const totalSteps = dhikr.steps.length;
+            const totalSteps = visIdxsAll.length;
             const doneStepsCount = totalSteps - unreadSteps.length;
             const pct = Math.round((doneStepsCount / totalSteps) * 100);
             const resumeStepIdx = unreadSteps.at(0);
             const resumeStepObj = dhikr.steps[resumeStepIdx];
             const resumeStepName = (resumeStepObj && resumeStepObj.title && resumeStepObj.title.trim()) ? resumeStepObj.title.trim() : `خطوة ${resumeStepIdx + 1}`;
             uCard.onclick = () => jumpToDhikrFromStats(dIdx, resumeStepIdx);
-            uCard.innerHTML = `<div class="stat-detail-header"><span style="color:var(--primary-color);">${escapeHtml(dhikr.title)}</span><span class="stat-badge">استكمل (${pct}%) ←</span></div><div style="font-size:11.5px; color:var(--text-muted); margin-top:4px; font-weight:700;">توقفت عند: ${escapeHtml(resumeStepName)} (${resumeStepIdx + 1} من ${totalSteps})</div><div style="width:100%; height:4px; background:var(--border-color); border-radius:6px; overflow:hidden; margin-top:6px;"><div style="height:100%; width:${pct}%; background:var(--primary-color);"></div></div>`;
+            uCard.innerHTML = `<div class="stat-detail-header"><span style="color:var(--primary-color);">${escapeHtml(dhikr.title)}</span><span class="stat-badge">استكمل (${pct}%) ←</span></div><div style="font-size:11.5px; color:var(--text-muted); margin-top:4px; font-weight:700;">توقفت عند: ${escapeHtml(resumeStepName)} (${visIdxsAll.indexOf(resumeStepIdx) + 1} من ${totalSteps})</div><div style="width:100%; height:4px; background:var(--border-color); border-radius:6px; overflow:hidden; margin-top:6px;"><div style="height:100%; width:${pct}%; background:var(--primary-color);"></div></div>`;
           }
           unreadListEl.appendChild(uCard);
         }
@@ -3254,6 +3273,10 @@
           if (sTitle) stepObj.title = sTitle;
           const oldStep = oldSteps[i];
           if (oldStep && oldStep.virtue && oldStep.text === txt) stepObj.virtue = oldStep.virtue;
+          if (oldStep && oldStep.text === txt) {
+            if (Array.isArray(oldStep.quickTargets)) stepObj.quickTargets = oldStep.quickTargets.slice();
+            if (oldStep.virtuesByTarget && typeof oldStep.virtuesByTarget === 'object') { stepObj.virtuesByTarget = Object.assign({}, oldStep.virtuesByTarget); resolveStepVirtue(stepObj); }
+          }
           steps.push(stepObj);
         }
       });
@@ -4147,6 +4170,8 @@
         + group('أذكار افتراضية حذفتها', 'del', delIds, true, 'المحدَّد يرجع')
         + group('أذكار أضفتها بنفسك', 'custom', customIds, false, 'المحدَّد يُحذف')
         + group('خطوات مخفية', 'hid', hidIds, true, 'المحدَّد يظهر من جديد');
+      const confirmBtn = document.getElementById('confirmActionBtn');
+      if (confirmBtn) confirmBtn.style.display = body ? '' : 'none';
       if (!body) html += '<div style="margin-top:8px;">كل الأذكار الافتراضية بحالتها الأصلية، ولا توجد أذكار مضافة.</div>';
       else html += '<div class="rp-tools"><button type="button" class="tool-btn" onclick="resetPickAll(true)">تحديد الكل</button><button type="button" class="tool-btn" onclick="resetPickAll(false)">إلغاء التحديد</button></div>' + body;
       html += '</div>';
@@ -4157,7 +4182,12 @@
         if (!mods.length && !dels.length && !customs.length && !hids.length) { showSaveToast('لم تختر شيئاً'); return; }
         const activeId = (state.adhkar[state.activeIndex] || {}).id;
         const fresh = id => JSON.parse(JSON.stringify(defaultAdhkar.find(d => d.id === id)));
-        mods.forEach(id => { const i = state.adhkar.findIndex(a => a.id === id); if (i >= 0) state.adhkar[i] = fresh(id); delete targetOverrides[id]; delete hiddenSteps[id]; });
+        mods.forEach(id => {
+          const i = state.adhkar.findIndex(a => a.id === id); const fr = fresh(id);
+          if (i >= 0) state.adhkar[i] = fr;
+          delete targetOverrides[id];
+          if (hiddenSteps[id] && hiddenSteps[id].n !== fr.steps.length) delete hiddenSteps[id];
+        });
         dels.forEach(id => {
           deletedDefaults = deletedDefaults.filter(x => x !== id);
           const order = DEFAULT_IDS.indexOf(id);
@@ -4182,6 +4212,7 @@
         if (ni < 0) state.activeListEntryKey = '';
         render(); flushHeavySave(); showSaveToast('تم التنفيذ');
       };
+      if (!body) state.pendingConfirmAction = null;
       document.getElementById('deleteModal').classList.add('open');
     }
     function resetPickAll(on) { document.querySelectorAll('#deleteMsg .reset-pick input[type="checkbox"]').forEach(i => { i.checked = on; }); }
@@ -4310,6 +4341,7 @@
     }
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
+      if (id === 'deleteModal') { const cb = document.getElementById('confirmActionBtn'); if (cb) cb.style.display = ''; }
       if (manageReturn && (id === 'formModal' || id === 'deleteModal' || id === 'importModal')) {
         const r = manageReturn; manageReturn = null;
         manageTab = r.tab; openManageModal();
