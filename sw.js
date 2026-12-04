@@ -1,10 +1,16 @@
-const CACHE_NAME = 'tasbih-app-v192';
+const CACHE_NAME = 'tasbih-app-v195';
 const FONT_CACHE = 'tasbih-fonts-v1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const OPTIONAL_ASSETS = ['./icon-192.png', './icon-512.png',
+  './fonts/amiri-arabic-400-normal.woff2', './fonts/amiri-arabic-700-normal.woff2', './fonts/amiri-latin-400-normal.woff2', './fonts/amiri-latin-700-normal.woff2',
+  './fonts/tajawal-arabic-400-normal.woff2', './fonts/tajawal-arabic-500-normal.woff2', './fonts/tajawal-arabic-700-normal.woff2', './fonts/tajawal-arabic-800-normal.woff2',
+  './fonts/tajawal-latin-400-normal.woff2', './fonts/tajawal-latin-500-normal.woff2', './fonts/tajawal-latin-700-normal.woff2', './fonts/tajawal-latin-800-normal.woff2'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).then(() =>
+    Promise.all(OPTIONAL_ASSETS.map((u) => cache.add(u).catch(() => {})))
+  )));
 });
 
 self.addEventListener('activate', (event) => {
