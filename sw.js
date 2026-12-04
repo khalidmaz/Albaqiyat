@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tasbih-app-v191';
+const CACHE_NAME = 'tasbih-app-v192';
 const FONT_CACHE = 'tasbih-fonts-v1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 

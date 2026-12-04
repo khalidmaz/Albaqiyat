@@ -3071,18 +3071,23 @@
       ctx.fillStyle = textCol;
       const rawText = step.text || '';
       let fontSize = rawText.length > 420 ? 58 : (rawText.length > 260 ? 70 : (rawText.length > 130 ? 86 : 102));
+      const storyParas = rawText.split('\n').map(p => p.trim()).filter(Boolean);
+      const wrapParas = () => { const out = new Array(); storyParas.forEach((p, pi) => { wrapCanvasText(ctx, p, 850).forEach((ln, li) => out.push({ ln, gap: pi > 0 && li === 0 })); }); return out; };
+      const paraGap = () => fontSize * 0.9;
+      const blockHeight = ls => ls.length * fontSize * 1.6 + ls.filter(x => x.gap).length * paraGap();
       ctx.font = `bold ${fontSize}px Amiri, serif`;
-      let lines = wrapCanvasText(ctx, rawText, 850);
-      while ((lines.length * fontSize * 1.6 > availableHeight) && fontSize > 40) {
+      let lines = wrapParas();
+      while ((blockHeight(lines) > availableHeight) && fontSize > 40) {
         fontSize -= 3;
         ctx.font = `bold ${fontSize}px Amiri, serif`;
-        lines = wrapCanvasText(ctx, rawText, 850);
+        lines = wrapParas();
       }
       const lineHeight = fontSize * 1.6;
-      const totalTextHeight = lines.length * lineHeight;
+      const totalTextHeight = blockHeight(lines);
       const centerAreaY = topBound + (availableHeight / 2);
       const startY = centerAreaY - (totalTextHeight / 2) + (fontSize * 0.72);
-      lines.forEach((ln, i) => ctx.fillText(ln, 540, startY + i * lineHeight));
+      let drawY = startY;
+      lines.forEach((x, i) => { if (i > 0) drawY += lineHeight + (x.gap ? paraGap() : 0); ctx.fillText(x.ln, 540, drawY); });
 
       if (hasVirtue && vLines.length > 0) {
         ctx.fillStyle = mutedCol;
