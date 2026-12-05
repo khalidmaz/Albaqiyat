@@ -320,6 +320,23 @@
     .stat-step-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--bg-color); border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
     .switch-lbl { display: flex; align-items: center; gap: 8px; }
+    .guide-box { max-width: 560px; }
+    .guide-list { margin-top: 4px; }
+    .g-sec { font-size: 13px; font-weight: 800; color: var(--primary-color); margin: 14px 2px 6px; }
+    .g-sec:first-child { margin-top: 2px; }
+    .g-item { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 7px; overflow: hidden; }
+    .g-item > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 14px; font-weight: 800; color: var(--text-main); }
+    .g-item > summary::-webkit-details-marker { display: none; }
+    .g-item > summary::after { content: '▾'; margin-inline-start: auto; color: var(--text-muted); font-size: 12px; }
+    .g-item[open] > summary::after { content: '▴'; }
+    .g-body { padding: 0 12px 12px; font-size: 13.5px; line-height: 1.85; color: var(--text-main); }
+    .g-body ul, .g-body ol { margin: 6px 0; padding-inline-start: 20px; }
+    .g-body li { margin-bottom: 4px; }
+    .g-body p { margin: 0 0 6px; }
+    .g-where { font-size: 12.5px; color: var(--text-muted); }
+    .g-note { margin-top: 8px !important; padding: 8px 10px; border-radius: 10px; background: var(--primary-light); }
+    .g-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--primary-light); color: var(--primary-color); vertical-align: middle; margin: 0 2px; flex-shrink: 0; }
+    .g-ico svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .sync-box { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px; margin-top: 12px; }
     .sync-status { font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
     .list-chips-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -882,6 +899,13 @@
         <span class="switch-lbl"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>الوضع الليلي التلقائي بعد الغروب</span></span>
         <input type="checkbox" id="autoDarkToggle" onchange="toggleAutoDark(this.checked)" style="width:20px; height:20px; cursor:pointer;">
       </label>
+      <div id="sunTimesInfo" style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin:0 6px 10px; line-height:1.7; direction:rtl;"></div>
+      <div class="sync-box">
+        <button type="button" class="ctrl-btn primary" style="width:100%; padding:10px;" onclick="openGuideModal()">
+          <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>دليل الاستخدام</span>
+        </button>
+      </div>
       <div class="sync-box">
         <label style="display:flex; align-items:center; gap:6px; font-size:14px; font-weight:800; color:var(--primary-color); margin-bottom:6px;">
           <svg class="ico-sm" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
@@ -907,6 +931,19 @@
         </button>
       </div>
       <div class="modal-actions"><button class="ctrl-btn primary" style="flex:1;" onclick="closeModal('settingsModal')">إغلاق</button></div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="guideModal" onclick="closeModal('guideModal')">
+    <div class="modal-box guide-box" onclick="event.stopPropagation()">
+      <h3 class="modal-title" style="margin:0 0 10px;">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>دليل الاستخدام</span>
+      </h3>
+      <div class="form-group" style="margin-bottom:8px;">
+        <input type="search" id="guideSearchInput" placeholder="ابحث عن ميزة (مثل: ثيم، عدّ آلي، قائمة)..." oninput="renderGuideList()" style="width:100%; box-sizing:border-box; padding:8px 11px; font-size:16px;">
+      </div>
+      <div class="guide-list" id="guideList"></div>
+      <div class="modal-actions"><button class="ctrl-btn primary" style="flex:1;" onclick="closeModal('guideModal')">إغلاق</button></div>
     </div>
   </div>
   <script>
@@ -1462,13 +1499,99 @@
     document.addEventListener('pointerdown', () => {
       if (state.wakeLockEnabled && !(wakeLockSentinel && !wakeLockSentinel.released)) applyWakeLock();
     }, { capture: true, passive: true });
+    const TZ_COORDS_RAW = 'Africa/Abidjan:5.3,-4|Africa/Accra:5.5,-0.2|Africa/Addis_Ababa:9,38.7|Africa/Algiers:36.8,3|Africa/Asmara:15.3,38.9|Africa/Asmera:15.3,38.9|Africa/Bamako:12.7,-8|Africa/Bangui:4.4,18.6|Africa/Banjul:13.5,-16.6|Africa/Bissau:11.8,-15.6|Africa/Blantyre:-15.8,35|Africa/Brazzaville:-4.3,15.3|Africa/Bujumbura:-3.4,29.4|Africa/Cairo:30.1,31.2|Africa/Casablanca:33.6,-7.6|Africa/Ceuta:35.9,-5.3|Africa/Conakry:9.5,-13.7|Africa/Dakar:14.7,-17.4|Africa/Dar_es_Salaam:-6.8,39.3|Africa/Djibouti:11.6,43.1|Africa/Douala:4,9.7|Africa/El_Aaiun:27.1,-13.2|Africa/Freetown:8.5,-13.2|Africa/Gaborone:-24.6,25.9|Africa/Harare:-17.8,31.1|Africa/Johannesburg:-26.2,28|Africa/Juba:4.8,31.6|Africa/Kampala:0.3,32.4|Africa/Khartoum:15.6,32.5|Africa/Kigali:-1.9,30.1|Africa/Kinshasa:-4.3,15.3|Africa/Lagos:6.5,3.4|Africa/Libreville:0.4,9.4|Africa/Lome:6.1,1.2|Africa/Luanda:-8.8,13.2|Africa/Lubumbashi:-11.7,27.5|Africa/Lusaka:-15.4,28.3|Africa/Malabo:3.8,8.8|Africa/Maputo:-26,32.6|Africa/Maseru:-29.5,27.5|Africa/Mbabane:-26.3,31.1|Africa/Mogadishu:2.1,45.4|Africa/Monrovia:6.3,-10.8|Africa/Nairobi:-1.3,36.8|Africa/Ndjamena:12.1,15.1|Africa/Niamey:13.5,2.1|Africa/Nouakchott:18.1,-15.9|Africa/Ouagadougou:12.4,-1.5|Africa/Porto-Novo:6.5,2.6|Africa/Sao_Tome:0.3,6.7|Africa/Timbuktu:12.7,-8|Africa/Tripoli:32.9,13.2|Africa/Tunis:36.8,10.2|Africa/Windhoek:-22.6,17.1|America/Adak:51.9,-176.7|America/Anchorage:61.2,-149.9|America/Anguilla:18.2,-63.1|America/Antigua:17.1,-61.8|America/Araguaina:-7.2,-48.2|America/Argentina/Buenos_Aires:-34.6,-58.5|America/Argentina/Catamarca:-28.5,-65.8|America/Argentina/ComodRivadavia:-28.5,-65.8|America/Argentina/Cordoba:-31.4,-64.2|America/Argentina/Jujuy:-24.2,-65.3|America/Argentina/La_Rioja:-29.4,-66.8|America/Argentina/Mendoza:-32.9,-68.8|America/Argentina/Rio_Gallegos:-51.6,-69.2|America/Argentina/Salta:-24.8,-65.4|America/Argentina/San_Juan:-31.5,-68.5|America/Argentina/San_Luis:-33.3,-66.3|America/Argentina/Tucuman:-26.8,-65.2|America/Argentina/Ushuaia:-54.8,-68.3|America/Aruba:12.5,-70|America/Asuncion:-25.3,-57.7|America/Atikokan:48.8,-91.6|America/Atka:51.9,-176.7|America/Bahia:-13,-38.5|America/Bahia_Banderas:20.8,-105.2|America/Barbados:13.1,-59.6|America/Belem:-1.4,-48.5|America/Belize:17.5,-88.2|America/Blanc-Sablon:51.4,-57.1|America/Boa_Vista:2.8,-60.7|America/Bogota:4.6,-74.1|America/Boise:43.6,-116.2|America/Buenos_Aires:-34.6,-58.5|America/Cambridge_Bay:69.1,-105.1|America/Campo_Grande:-20.4,-54.6|America/Cancun:21.1,-86.8|America/Caracas:10.5,-66.9|America/Catamarca:-28.5,-65.8|America/Cayenne:4.9,-52.3|America/Cayman:19.3,-81.4|America/Chicago:41.9,-87.7|America/Chihuahua:28.6,-106.1|America/Ciudad_Juarez:31.7,-106.5|America/Coral_Harbour:48.8,-91.6|America/Cordoba:-31.4,-64.2|America/Costa_Rica:9.9,-84.1|America/Coyhaique:-45.6,-72.1|America/Creston:49.1,-116.5|America/Cuiaba:-15.6,-56.1|America/Curacao:12.2,-69|America/Danmarkshavn:76.8,-18.7|America/Dawson:64.1,-139.4|America/Dawson_Creek:55.8,-120.2|America/Denver:39.7,-105|America/Detroit:42.3,-83|America/Dominica:15.3,-61.4|America/Edmonton:53.5,-113.5|America/Eirunepe:-6.7,-69.9|America/El_Salvador:13.7,-89.2|America/Ensenada:32.5,-117|America/Fort_Nelson:58.8,-122.7|America/Fort_Wayne:39.8,-86.2|America/Fortaleza:-3.7,-38.5|America/Glace_Bay:46.2,-60|America/Godthab:64.2,-51.7|America/Goose_Bay:53.3,-60.4|America/Grand_Turk:21.5,-71.1|America/Grenada:12.1,-61.8|America/Guadeloupe:16.2,-61.5|America/Guatemala:14.6,-90.5|America/Guayaquil:-2.2,-79.8|America/Guyana:6.8,-58.2|America/Halifax:44.6,-63.6|America/Havana:23.1,-82.4|America/Hermosillo:29.1,-111|America/Indiana/Indianapolis:39.8,-86.2|America/Indiana/Knox:41.3,-86.6|America/Indiana/Marengo:38.4,-86.3|America/Indiana/Petersburg:38.5,-87.3|America/Indiana/Tell_City:38,-86.8|America/Indiana/Vevay:38.7,-85.1|America/Indiana/Vincennes:38.7,-87.5|America/Indiana/Winamac:41.1,-86.6|America/Indianapolis:39.8,-86.2|America/Inuvik:68.3,-133.7|America/Iqaluit:63.7,-68.5|America/Jamaica:18,-76.8|America/Jujuy:-24.2,-65.3|America/Juneau:58.3,-134.4|America/Kentucky/Louisville:38.3,-85.8|America/Kentucky/Monticello:36.8,-84.8|America/Knox_IN:41.3,-86.6|America/Kralendijk:12.2,-68.3|America/La_Paz:-16.5,-68.2|America/Lima:-12.1,-77|America/Los_Angeles:34.1,-118.2|America/Louisville:38.3,-85.8|America/Lower_Princes:18.1,-63|America/Maceio:-9.7,-35.7|America/Managua:12.2,-86.3|America/Manaus:-3.1,-60|America/Marigot:18.1,-63.1|America/Martinique:14.6,-61.1|America/Matamoros:25.8,-97.5|America/Mazatlan:23.2,-106.4|America/Mendoza:-32.9,-68.8|America/Menominee:45.1,-87.6|America/Merida:21,-89.6|America/Metlakatla:55.1,-131.6|America/Mexico_City:19.4,-99.2|America/Miquelon:47,-56.3|America/Moncton:46.1,-64.8|America/Monterrey:25.7,-100.3|America/Montevideo:-34.9,-56.2|America/Montreal:43.6,-79.4|America/Montserrat:16.7,-62.2|America/Nassau:25.1,-77.3|America/New_York:40.7,-74|America/Nipigon:43.6,-79.4|America/Nome:64.5,-165.4|America/Noronha:-3.9,-32.4|America/North_Dakota/Beulah:47.3,-101.8|America/North_Dakota/Center:47.1,-101.3|America/North_Dakota/New_Salem:46.8,-101.4|America/Nuuk:64.2,-51.7|America/Ojinaga:29.6,-104.4|America/Panama:9,-79.5|America/Pangnirtung:63.7,-68.5|America/Paramaribo:5.8,-55.2|America/Phoenix:33.4,-112.1|America/Port-au-Prince:18.5,-72.3|America/Port_of_Spain:10.7,-61.5|America/Porto_Acre:-10,-67.8|America/Porto_Velho:-8.8,-63.9|America/Puerto_Rico:18.5,-66.1|America/Punta_Arenas:-53.1,-70.9|America/Rainy_River:49.9,-97.2|America/Rankin_Inlet:62.8,-92.1|America/Recife:-8.1,-34.9|America/Regina:50.4,-104.7|America/Resolute:74.7,-94.8|America/Rio_Branco:-10,-67.8|America/Rosario:-31.4,-64.2|America/Santa_Isabel:32.5,-117|America/Santarem:-2.4,-54.9|America/Santiago:-33.5,-70.7|America/Santo_Domingo:18.5,-69.9|America/Sao_Paulo:-23.5,-46.6|America/Scoresbysund:70.5,-22|America/Shiprock:39.7,-105|America/Sitka:57.2,-135.3|America/St_Barthelemy:17.9,-62.9|America/St_Johns:47.6,-52.7|America/St_Kitts:17.3,-62.7|America/St_Lucia:14,-61|America/St_Thomas:18.4,-64.9|America/St_Vincent:13.2,-61.2|America/Swift_Current:50.3,-107.8|America/Tegucigalpa:14.1,-87.2|America/Thule:76.6,-68.8|America/Thunder_Bay:43.6,-79.4|America/Tijuana:32.5,-117|America/Toronto:43.6,-79.4|America/Tortola:18.4,-64.6|America/Vancouver:49.3,-123.1|America/Virgin:18.4,-64.9|America/Whitehorse:60.7,-135.1|America/Winnipeg:49.9,-97.2|America/Yakutat:59.5,-139.7|America/Yellowknife:53.5,-113.5|Antarctica/Casey:-66.3,110.5|Antarctica/Davis:-68.6,78|Antarctica/DumontDUrville:-66.7,140|Antarctica/Macquarie:-54.5,158.9|Antarctica/Mawson:-67.6,62.9|Antarctica/McMurdo:-77.8,166.6|Antarctica/Palmer:-64.8,-64.1|Antarctica/Rothera:-67.6,-68.1|Antarctica/South_Pole:-77.8,166.6|Antarctica/Syowa:-69,39.6|Antarctica/Troll:-72,2.5|Antarctica/Vostok:-78.4,106.9|Arctic/Longyearbyen:78,16|Asia/Aden:12.8,45.2|Asia/Almaty:43.2,77|Asia/Amman:31.9,35.9|Asia/Anadyr:64.8,177.5|Asia/Aqtau:44.5,50.3|Asia/Aqtobe:50.3,57.2|Asia/Ashgabat:38,58.4|Asia/Ashkhabad:38,58.4|Asia/Atyrau:47.1,51.9|Asia/Baghdad:33.4,44.4|Asia/Bahrain:26.4,50.6|Asia/Baku:40.4,49.9|Asia/Bangkok:13.8,100.5|Asia/Barnaul:53.4,83.8|Asia/Beirut:33.9,35.5|Asia/Bishkek:42.9,74.6|Asia/Brunei:4.9,114.9|Asia/Calcutta:22.5,88.4|Asia/Chita:52,113.5|Asia/Choibalsan:47.9,106.9|Asia/Chongqing:31.2,121.5|Asia/Chungking:31.2,121.5|Asia/Colombo:6.9,79.8|Asia/Dacca:23.7,90.4|Asia/Damascus:33.5,36.3|Asia/Dhaka:23.7,90.4|Asia/Dili:-8.6,125.6|Asia/Dubai:25.3,55.3|Asia/Dushanbe:38.6,68.8|Asia/Famagusta:35.1,34|Asia/Gaza:31.5,34.5|Asia/Harbin:31.2,121.5|Asia/Hebron:31.5,35.1|Asia/Ho_Chi_Minh:10.8,106.7|Asia/Hong_Kong:22.3,114.2|Asia/Hovd:48,91.7|Asia/Irkutsk:52.3,104.3|Asia/Istanbul:41,29|Asia/Jakarta:-6.2,106.8|Asia/Jayapura:-2.5,140.7|Asia/Jerusalem:31.8,35.2|Asia/Kabul:34.5,69.2|Asia/Kamchatka:53,158.7|Asia/Karachi:24.9,67|Asia/Kashgar:43.8,87.6|Asia/Kathmandu:27.7,85.3|Asia/Katmandu:27.7,85.3|Asia/Khandyga:62.7,135.6|Asia/Kolkata:22.5,88.4|Asia/Krasnoyarsk:56,92.8|Asia/Kuala_Lumpur:3.2,101.7|Asia/Kuching:1.6,110.3|Asia/Kuwait:29.3,48|Asia/Macao:22.2,113.5|Asia/Macau:22.2,113.5|Asia/Magadan:59.6,150.8|Asia/Makassar:-5.1,119.4|Asia/Manila:14.6,121|Asia/Muscat:23.6,58.6|Asia/Nicosia:35.2,33.4|Asia/Novokuznetsk:53.8,87.1|Asia/Novosibirsk:55,82.9|Asia/Omsk:55,73.4|Asia/Oral:51.2,51.4|Asia/Phnom_Penh:11.6,104.9|Asia/Pontianak:-0,109.3|Asia/Pyongyang:39,125.8|Asia/Qatar:25.3,51.5|Asia/Qostanay:53.2,63.6|Asia/Qyzylorda:44.8,65.5|Asia/Rangoon:16.8,96.2|Asia/Riyadh:24.6,46.7|Asia/Saigon:10.8,106.7|Asia/Sakhalin:47,142.7|Asia/Samarkand:39.7,66.8|Asia/Seoul:37.5,127|Asia/Shanghai:31.2,121.5|Asia/Singapore:1.3,103.8|Asia/Srednekolymsk:67.5,153.7|Asia/Taipei:25.1,121.5|Asia/Tashkent:41.3,69.3|Asia/Tbilisi:41.7,44.8|Asia/Tehran:35.7,51.4|Asia/Tel_Aviv:31.8,35.2|Asia/Thimbu:27.5,89.7|Asia/Thimphu:27.5,89.7|Asia/Tokyo:35.7,139.7|Asia/Tomsk:56.5,85|Asia/Ujung_Pandang:-5.1,119.4|Asia/Ulaanbaatar:47.9,106.9|Asia/Ulan_Bator:47.9,106.9|Asia/Urumqi:43.8,87.6|Asia/Ust-Nera:64.6,143.2|Asia/Vientiane:18,102.6|Asia/Vladivostok:43.2,131.9|Asia/Yakutsk:62,129.7|Asia/Yangon:16.8,96.2|Asia/Yekaterinburg:56.9,60.6|Asia/Yerevan:40.2,44.5|Atlantic/Azores:37.7,-25.7|Atlantic/Bermuda:32.3,-64.8|Atlantic/Canary:28.1,-15.4|Atlantic/Cape_Verde:14.9,-23.5|Atlantic/Faeroe:62,-6.8|Atlantic/Faroe:62,-6.8|Atlantic/Jan_Mayen:59.9,10.8|Atlantic/Madeira:32.6,-16.9|Atlantic/Reykjavik:64.2,-21.9|Atlantic/South_Georgia:-54.3,-36.5|Atlantic/St_Helena:-15.9,-5.7|Atlantic/Stanley:-51.7,-57.9|Australia/ACT:-33.9,151.2|Australia/Adelaide:-34.9,138.6|Australia/Brisbane:-27.5,153|Australia/Broken_Hill:-31.9,141.4|Australia/Canberra:-33.9,151.2|Australia/Currie:-42.9,147.3|Australia/Darwin:-12.5,130.8|Australia/Eucla:-31.7,128.9|Australia/Hobart:-42.9,147.3|Australia/LHI:-31.6,159.1|Australia/Lindeman:-20.3,149|Australia/Lord_Howe:-31.6,159.1|Australia/Melbourne:-37.8,145|Australia/NSW:-33.9,151.2|Australia/North:-12.5,130.8|Australia/Perth:-31.9,115.8|Australia/Queensland:-27.5,153|Australia/South:-34.9,138.6|Australia/Sydney:-33.9,151.2|Australia/Tasmania:-42.9,147.3|Australia/Victoria:-37.8,145|Australia/West:-31.9,115.8|Australia/Yancowinna:-31.9,141.4|Brazil/Acre:-10,-67.8|Brazil/DeNoronha:-3.9,-32.4|Brazil/East:-23.5,-46.6|Brazil/West:-3.1,-60|Canada/Atlantic:44.6,-63.6|Canada/Central:49.9,-97.2|Canada/Eastern:43.6,-79.4|Canada/Mountain:53.5,-113.5|Canada/Newfoundland:47.6,-52.7|Canada/Pacific:49.3,-123.1|Canada/Saskatchewan:50.4,-104.7|Canada/Yukon:60.7,-135.1|Chile/Continental:-33.5,-70.7|Chile/EasterIsland:-27.1,-109.4|Europe/Amsterdam:52.4,4.9|Europe/Andorra:42.5,1.5|Europe/Astrakhan:46.4,48|Europe/Athens:38,23.7|Europe/Belfast:51.5,-0.1|Europe/Belgrade:44.8,20.5|Europe/Berlin:52.5,13.4|Europe/Bratislava:48.1,17.1|Europe/Brussels:50.8,4.3|Europe/Bucharest:44.4,26.1|Europe/Budapest:47.5,19.1|Europe/Busingen:47.7,8.7|Europe/Chisinau:47,28.8|Europe/Copenhagen:55.7,12.6|Europe/Dublin:53.3,-6.2|Europe/Gibraltar:36.1,-5.3|Europe/Guernsey:49.5,-2.5|Europe/Helsinki:60.2,25|Europe/Isle_of_Man:54.1,-4.5|Europe/Istanbul:41,29|Europe/Jersey:49.2,-2.1|Europe/Kaliningrad:54.7,20.5|Europe/Kiev:50.4,30.5|Europe/Kirov:58.6,49.6|Europe/Kyiv:50.4,30.5|Europe/Lisbon:38.7,-9.1|Europe/Ljubljana:46,14.5|Europe/London:51.5,-0.1|Europe/Luxembourg:49.6,6.2|Europe/Madrid:40.4,-3.7|Europe/Malta:35.9,14.5|Europe/Mariehamn:60.1,19.9|Europe/Minsk:53.9,27.6|Europe/Monaco:43.7,7.4|Europe/Moscow:55.8,37.6|Europe/Nicosia:35.2,33.4|Europe/Oslo:59.9,10.8|Europe/Paris:48.9,2.3|Europe/Podgorica:42.4,19.3|Europe/Prague:50.1,14.4|Europe/Riga:57,24.1|Europe/Rome:41.9,12.5|Europe/Samara:53.2,50.1|Europe/San_Marino:43.9,12.5|Europe/Sarajevo:43.9,18.4|Europe/Saratov:51.6,46|Europe/Simferopol:45,34.1|Europe/Skopje:42,21.4|Europe/Sofia:42.7,23.3|Europe/Stockholm:59.3,18.1|Europe/Tallinn:59.4,24.8|Europe/Tirane:41.3,19.8|Europe/Tiraspol:47,28.8|Europe/Ulyanovsk:54.3,48.4|Europe/Uzhgorod:50.4,30.5|Europe/Vaduz:47.1,9.5|Europe/Vatican:41.9,12.5|Europe/Vienna:48.2,16.3|Europe/Vilnius:54.7,25.3|Europe/Volgograd:48.7,44.4|Europe/Warsaw:52.2,21|Europe/Zagreb:45.8,16|Europe/Zaporozhye:50.4,30.5|Europe/Zurich:47.4,8.5|Indian/Antananarivo:-18.9,47.5|Indian/Chagos:-7.3,72.4|Indian/Christmas:-10.4,105.7|Indian/Cocos:-12.2,96.9|Indian/Comoro:-11.7,43.3|Indian/Kerguelen:-49.4,70.2|Indian/Mahe:-4.7,55.5|Indian/Maldives:4.2,73.5|Indian/Mauritius:-20.2,57.5|Indian/Mayotte:-12.8,45.2|Indian/Reunion:-20.9,55.5|Mexico/BajaNorte:32.5,-117|Mexico/BajaSur:23.2,-106.4|Mexico/General:19.4,-99.2|Pacific/Apia:-13.8,-171.7|Pacific/Auckland:-36.9,174.8|Pacific/Bougainville:-6.2,155.6|Pacific/Chatham:-44,-176.6|Pacific/Chuuk:7.4,151.8|Pacific/Easter:-27.1,-109.4|Pacific/Efate:-17.7,168.4|Pacific/Enderbury:-2.8,-171.7|Pacific/Fakaofo:-9.4,-171.2|Pacific/Fiji:-18.1,178.4|Pacific/Funafuti:-8.5,179.2|Pacific/Galapagos:-0.9,-89.6|Pacific/Gambier:-23.1,-134.9|Pacific/Guadalcanal:-9.5,160.2|Pacific/Guam:13.5,144.8|Pacific/Honolulu:21.3,-157.9|Pacific/Johnston:21.3,-157.9|Pacific/Kanton:-2.8,-171.7|Pacific/Kiritimati:1.9,-157.3|Pacific/Kosrae:5.3,163|Pacific/Kwajalein:9.1,167.3|Pacific/Majuro:7.2,171.2|Pacific/Marquesas:-9,-139.5|Pacific/Midway:28.2,-177.4|Pacific/Nauru:-0.5,166.9|Pacific/Niue:-19,-169.9|Pacific/Norfolk:-29.1,168|Pacific/Noumea:-22.3,166.4|Pacific/Pago_Pago:-14.3,-170.7|Pacific/Palau:7.3,134.5|Pacific/Pitcairn:-25.1,-130.1|Pacific/Pohnpei:7,158.2|Pacific/Ponape:7,158.2|Pacific/Port_Moresby:-9.5,147.2|Pacific/Rarotonga:-21.2,-159.8|Pacific/Saipan:15.2,145.8|Pacific/Samoa:-14.3,-170.7|Pacific/Tahiti:-17.5,-149.6|Pacific/Tarawa:1.4,173|Pacific/Tongatapu:-21.1,-175.2|Pacific/Truk:7.4,151.8|Pacific/Wake:19.3,166.6|Pacific/Wallis:-13.3,-176.2|Pacific/Yap:7.4,151.8|US/Alaska:61.2,-149.9|US/Aleutian:51.9,-176.7|US/Arizona:33.4,-112.1|US/Central:41.9,-87.7|US/East-Indiana:39.8,-86.2|US/Eastern:40.7,-74|US/Hawaii:21.3,-157.9|US/Indiana-Starke:41.3,-86.6|US/Michigan:42.3,-83|US/Mountain:39.7,-105|US/Pacific:34.1,-118.2|US/Samoa:-14.3,-170.7';
+    let tzCoordsCache = null, sunTimesCache = { key: '', val: null }, lastNightState = null;
+    function getDeviceCoords() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (!tz) return null;
+        if (!tzCoordsCache) {
+          tzCoordsCache = {};
+          TZ_COORDS_RAW.split('|').forEach(e => { const i = e.indexOf(':'); const ll = e.slice(i + 1).split(','); tzCoordsCache[e.slice(0, i)] = [parseFloat(ll[0]), parseFloat(ll[1])]; });
+        }
+        const c = tzCoordsCache[tz];
+        return c && isFinite(c[0]) && isFinite(c[1]) ? { lat: c[0], lng: c[1], tz } : null;
+      } catch (e) { return null; }
+    }
+    function computeSunTimes(date, lat, lng) {
+      const rad = Math.PI / 180, dayMs = 86400000, J1970 = 2440588, J2000 = 2451545;
+      const fromJulian = j => new Date((j + 0.5 - J1970) * dayMs);
+      const noonLocal = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+      const d = noonLocal.valueOf() / dayMs - 0.5 + J1970 - J2000;
+      const lw = -lng * rad, phi = lat * rad;
+      const n = Math.round(d - 0.0009 - lw / (2 * Math.PI));
+      const ds = 0.0009 + lw / (2 * Math.PI) + n;
+      const M = rad * (357.5291 + 0.98560028 * ds);
+      const C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+      const L = M + C + rad * 102.9372 + Math.PI;
+      const dec = Math.asin(Math.sin(L) * Math.sin(rad * 23.4397));
+      const Jnoon = J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+      const at = (alt) => {
+        const cw = (Math.sin(alt * rad) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec));
+        if (!(cw >= -1 && cw <= 1)) return null;
+        const Jset = J2000 + 0.0009 + (Math.acos(cw) + lw) / (2 * Math.PI) + n + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+        return [fromJulian(Jnoon - (Jset - Jnoon)), fromJulian(Jset)];
+      };
+      const sun = at(-0.833);
+      if (!sun) return null;
+      const dawn = at(-18), dusk = at(-18);
+      const asrAlt = Math.atan(1 / (1 + Math.tan(Math.abs(phi - dec)))) / rad;
+      const asr = at(asrAlt);
+      const H = 3600000;
+      return {
+        fajr: dawn ? dawn[0] : new Date(sun[0].getTime() - 1.5 * H),
+        sunrise: sun[0], dhuhr: fromJulian(Jnoon),
+        asr: asr ? asr[1] : new Date(sun[1].getTime() - 2 * H),
+        sunset: sun[1],
+        isha: dusk ? dusk[1] : new Date(sun[1].getTime() + 1.5 * H)
+      };
+    }
+    function getTodaySunTimes() {
+      const now = new Date(), key = now.toDateString();
+      if (sunTimesCache.key === key) return sunTimesCache.val;
+      let val = null;
+      try {
+        const c = getDeviceCoords();
+        if (c) {
+          val = computeSunTimes(now, c.lat, c.lng);
+          if (val && Object.values(val).some(t => !(t instanceof Date) || isNaN(t.getTime()))) val = null;
+        }
+      } catch (e) { val = null; }
+      sunTimesCache = { key, val };
+      return val;
+    }
+    function isNightNow() {
+      const now = new Date(), t = getTodaySunTimes();
+      if (!t) { const hr = now.getHours(); return hr >= 18 || hr < 5; }
+      return now >= t.sunset || now < t.sunrise;
+    }
+    function getTimeSlotName() {
+      const now = new Date(), t = getTodaySunTimes();
+      if (!t) {
+        const hr = now.getHours();
+        if (hr >= 4 && hr < 12) return 'morning';
+        if (hr >= 15 && hr < 21) return 'evening';
+        if (hr >= 21 || hr < 4) return 'sleep';
+        return 'day';
+      }
+      if (now >= t.fajr && now < t.dhuhr) return 'morning';
+      if (now >= t.asr && now < t.isha) return 'evening';
+      if (now >= t.isha || now < t.fajr) return 'sleep';
+      return 'day';
+    }
+    function formatClock12(d) {
+      let hr = d.getHours(); const mi = String(d.getMinutes()).padStart(2, '0'), ap = hr < 12 ? 'ص' : 'م';
+      hr = hr % 12; if (hr === 0) hr = 12;
+      return hr + ':' + mi + ' ' + ap;
+    }
+    function updateSunTimesInfo() {
+      const el = document.getElementById('sunTimesInfo'); if (!el) return;
+      const t = getTodaySunTimes();
+      if (!t) { el.textContent = 'لم يتعرّف التطبيق على منطقة جهازك، فيُستخدم التوقيت الثابت (من 6 مساءً إلى 5 صباحاً).'; return; }
+      el.textContent = 'مواقيت اليوم حسب منطقة جهازك: الفجر ' + formatClock12(t.fajr) + ' • الشروق ' + formatClock12(t.sunrise) + ' • العصر ' + formatClock12(t.asr) + ' • الغروب ' + formatClock12(t.sunset) + ' • العشاء ' + formatClock12(t.isha);
+    }
     function getCurrentTimeSlotKey() {
-      const d = new Date(), hr = d.getHours();
-      const dayStr = getTodayStr();
-      if (hr >= 4 && hr < 12) return dayStr + '_morning';
-      if (hr >= 15 && hr < 21) return dayStr + '_evening';
-      if (hr >= 21 || hr < 4) return dayStr + '_sleep';
-      return dayStr + '_day';
+      return getTodayStr() + '_' + getTimeSlotName();
     }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
@@ -2036,11 +2159,11 @@
         hideTimeSuggestionBanner();
         return;
       }
-      const hr = new Date().getHours();
+      const slotName = getTimeSlotName();
       let targetDhikrId = '', label = '';
-      if (hr >= 4 && hr < 12) { targetDhikrId = 'morning_adhkar'; label = 'أذكار الصباح'; }
-      else if (hr >= 15 && hr < 21) { targetDhikrId = 'evening_adhkar'; label = 'أذكار المساء'; }
-      else if (hr >= 21 || hr < 4) { targetDhikrId = 'sleep_adhkar'; label = 'أذكار النوم'; }
+      if (slotName === 'morning') { targetDhikrId = 'morning_adhkar'; label = 'أذكار الصباح'; }
+      else if (slotName === 'evening') { targetDhikrId = 'evening_adhkar'; label = 'أذكار المساء'; }
+      else if (slotName === 'sleep') { targetDhikrId = 'sleep_adhkar'; label = 'أذكار النوم'; }
       if (!targetDhikrId) { hideTimeSuggestionBanner(); return; }
 
       const slotKey = getCurrentTimeSlotKey();
@@ -2076,6 +2199,8 @@
           applyTimeAutomations();
           applyAppearance();
         }
+        const nightNow = isNightNow();
+        if (nightNow !== lastNightState) { lastNightState = nightNow; applyAppearance(); }
       }
     }, 15000);
     function init() {
@@ -2094,8 +2219,7 @@
     function applyAppearance() {
       let activeTheme = state.theme;
       if (state.autoDarkMode) {
-        const hr = new Date().getHours();
-        const isNight = (hr >= 18 || hr < 5);
+        const isNight = isNightNow();
         const darkThemes = new Array('oled','black-gold','royal-navy-gold','twilight-marigold','raven-apricot','aubergine-cyan','outer-space-red','charcoal-orange','meringue-clementine','abyss-sand','carbon-silver','walnut-charcoal','espresso-terracotta');
         if (isNight && !darkThemes.includes(activeTheme)) activeTheme = 'oled';
         else if (!isNight && darkThemes.includes(activeTheme)) activeTheme = 'default';
@@ -2103,6 +2227,7 @@
       if (activeTheme === 'default') document.documentElement.removeAttribute('data-theme');
       else document.documentElement.setAttribute('data-theme', activeTheme);
       document.documentElement.style.setProperty('--dhikr-font-size', state.fontSize + 'px');
+      lastNightState = isNightNow(); updateSunTimesInfo();
       document.getElementById('fontSlider').value = state.fontSize; document.getElementById('fontSizeVal').textContent = state.fontSize;
       const goalInp = document.getElementById('dailyGoalInput'); if (goalInp) goalInp.value = state.dailyGoal || 0;
       const atmTgl = document.getElementById('autoTimeListToggle'); if (atmTgl) atmTgl.checked = state.autoTimeList;
@@ -3590,6 +3715,80 @@
       if (dhikr.id === 'ruqyah_shariah') return 'كتاب العلاج بالرقية الشرعية – رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي';
       if (!dhikr.userModified) return 'كتاب حصن المسلم من أذكار الكتاب والسنة للشيخ سعيد القحطاني';
       return 'ذكر مضاف بواسطة المستخدم';
+    }
+    const GUIDE_DATA = [
+      ['البداية', 'تثبيت التطبيق على الشاشة الرئيسية', '', 'يعمل التطبيق بعد تثبيته كأي تطبيق مستقل بأيقونته، وبدون شريط المتصفح.<ul><li><b>الآيفون والآيباد (Safari أو Chrome):</b> افتح الرابط، ثم اضغط زر المشاركة أسفل الشاشة، واختر «إضافة إلى الصفحة الرئيسية». وفي Chrome اضغط زر المشاركة بجانب شريط العنوان، ثم «إضافة إلى الشاشة الرئيسية».</li><li><b>الأندرويد (Chrome):</b> افتح الرابط، ثم اضغط القائمة (⋮) أعلى الشاشة، واختر «الإضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li><li><b>الكمبيوتر (Chrome أو Edge أو Safari):</b> في Chrome وEdge اضغط أيقونة التثبيت في شريط العنوان. وفي Safari على الماك افتح قائمة «ملف» واختر «إضافة إلى Dock».</li></ul>'],
+      ['البداية', 'العمل بدون إنترنت', '', 'بعد أول فتح يُحفظ التطبيق كاملاً على جهازك، فيعمل بلا إنترنت في أي وقت. الإنترنت مطلوب فقط للمزامنة بين الأجهزة، وهي اختيارية.'],
+      ['البداية', 'الحفظ والتحديث التلقائي', '', '<ul><li><b>الحفظ:</b> كل عدّ وكل تعديل يُحفظ على جهازك فوراً، بلا زر حفظ.</li><li><b>التحديث:</b> عند فتح التطبيق مع إنترنت ينزل آخر إصدار تلقائياً، بلا إعادة تثبيت.</li></ul>'],
+      ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم خمس أيقونات: الموسوعة {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، وإدارة الأذكار والقوائم {i:manage}، والإعدادات {i:settings}.</li><li><b>شريط الهدف اليومي:</b> يوضح كم سبّحت اليوم من هدفك، مثل «0 / 1000».</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وزر البحث {i:search}، ثم أسماء الأذكار للتنقل بينها.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، وأزرار البطاقة، ونص الذكر وفضله.</li><li><b>العدّاد:</b> الدائرة الكبيرة مع المؤقت وأزرار العدّ.</li><li><b>الأزرار السفلية:</b> الذكر السابق والتالي، والخطوة السابقة والتالية، والتصفير {i:reset}.</li></ol>'],
+      ['العدّاد', 'العدّ باللمس', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الدائرة الكبيرة.</p>المس الدائرة الكبيرة مرة مع كل ذكر. الرقم داخلها هو المتبقي من الخطوة، والحلقة حولها تمتلئ مع التقدم. عند اكتمال الخطوة ينتقل التطبيق للخطوة التالية تلقائياً.'],
+      ['العدّاد', 'العدّ الآلي', 'auto', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «عدّ آلي» {i:auto} فوق الدائرة.</p>يقيس سرعتك في التسبيح ثم يكمل العدّ عنك بنفس السرعة.<ol><li>المس الدائرة 3 مرات متتالية بسرعتك المعتادة، وسيظهر على الزر «قياس (باقي 2)» ثم «باقي 1».</li><li>بعد الضغطة الثالثة يصبح الزر «آلي» ومعه سرعتك بالثواني، ففعّله بالضغط عليه ليبدأ العدّ.</li><li>يظهر على الزر «إيقاف»، قم بلمسه لإيقاف العدّ الآلي، أو المس الدائرة (أو منطقة العدّاد إذا كان وضع التركيز مفعّلاً) فيتوقف أيضاً.</li></ol>يتوقف العدّ الآلي تلقائياً عند الخروج من التطبيق أو قفل الشاشة. ولا يظهر في الخطوات التي عددها 5 أو أقل.'],
+      ['العدّاد', 'التراجع', 'undo', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «تراجع» {i:undo} فوق الدائرة، بجانب زر العدّ الآلي.</p>بعد استخدام العدّ الآلي يظهر زر «تراجع» بجانبه، ويرجع آخر عدّتين. يفيد إذا سبقك العدّ الآلي قليلاً.<p class="g-note"><b>انتبه:</b> التراجع يوقف العدّ الآلي. شغّله مرة أخرى إذا أردت، أو أكمل آخر التسبيحات باللمس المعتاد.</p>'],
+      ['العدّاد', 'المؤقت', 'timer', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← فوق الدائرة {i:timer} (00:00).</p>مؤقت يحسب الوقت الذي قضيته في الذكر الحالي. المسه لإيقافه مؤقتاً، والمسه مرة أخرى لاستئنافه.'],
+      ['العدّاد', 'تحديد عدد التسبيح', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← أزرار الأعداد فوق العدّاد.</p>في أذكار التسبيح المفتوح تظهر فوق العدّاد أزرار سريعة لاختيار العدد: 33 أو 100 أو 1000 أو «∞ مفتوح» بلا حد. وفي التهليل ضمن أذكار الصباح أزرار 1 و10 و100، وفي المساء 1 و10.'],
+      ['العدّاد', 'التصفير', 'reset', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية ← «تصفير» {i:reset}.</p>اضغط «تصفير»، ثم اختر:<ul><li>تصفير الخطوة الحالية فقط.</li><li>تصفير جميع خطوات الذكر والعودة للبداية.</li></ul>'],
+      ['العدّاد', 'تبديل مكان العدّاد', 'swap', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية والجهاز بالعرض ← زر «تبديل المكان» {i:swap} فوق العدّاد، أو الإعدادات.</p>عند تدوير الجهاز بالعرض يظهر العدّاد بجانب النص. زر «تبديل المكان» ينقله يميناً أو يساراً حسب يدك. ويمكن تثبيت الاختيار من الإعدادات: «الوضع العرضي: العداد يمين».'],
+      ['العدّاد', 'إتمام الذكر', '', '<p class="g-where"><b>المكان:</b> تظهر تلقائياً في الشاشة الرئيسية.</p>عند ختم كل خطوات الذكر تظهر رسالة «تقبّل الله طاعتك» مع زرين: «إعادة الورد» للبدء من جديد، و«الحمد لله» للإغلاق.'],
+      ['التنقل والبحث', 'التنقل بين الأذكار والخطوات', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية، وبطاقة الذكر، وشريط الأذكار.</p>كل ذكر قد يتكون من عدة خطوات (مثل أذكار الصباح: آية الكرسي، ثم المعوذات…).<ul><li><b>الأزرار السفلية:</b> «خطوة» للخطوة السابقة أو التالية داخل الذكر نفسه، و«ذكر» للانتقال للذكر السابق أو التالي.</li><li><b>السحب:</b> اسحب بطاقة الذكر يميناً للانتقال للتالي، ويساراً للرجوع.</li><li><b>أسماء الخطوات</b> أعلى البطاقة: اضغط أي اسم للانتقال إليه مباشرة.</li><li><b>زر رقم الخطوة</b> (مثل «1/22 ▾»): يعرض كل خطوات الذكر لتنتقل لأي منها.</li><li><b>أسماء الأذكار</b> في الشريط العلوي: اضغط أي ذكر لفتحه.</li></ul>الشريط الملوّن أعلى النص يوضح تقدمك في الذكر كاملاً، مثل «0 / 257» أي مجموع مرات التسبيح في كل خطواته.'],
+      ['التنقل والبحث', 'إخفاء الخطوات', 'eye', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← زر رقم الخطوة (مثل «1/22 ▾»).</p>افتح قائمة الخطوات من زر رقم الخطوة، وبجانب كل خطوة زر العين {i:eye} لإخفائها إذا كنت لا تقرؤها، فتتخطاها في التنقل، ولا تُحتسب تسبيحاتها في مجموع الذكر ولا في إتمامه. لإرجاع المخفي اضغط «خطوات مخفية».'],
+      ['التنقل والبحث', 'استكمال الورد', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط يظهر أعلى الشاشة.</p>إذا خرجت من ذكر قبل إتمامه يظهر شريط «استكمال الورد». اضغطه للرجوع لنفس المكان، أو ✕ لإخفائه.'],
+      ['التنقل والبحث', 'اقتراح الأذكار حسب الوقت', 'clock', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط يظهر أعلى الشاشة. والتشغيل والإيقاف من الإعدادات.</p>يظهر شريط مثل «حان وقت أذكار الصباح • افتح الآن ←» في وقت أذكار الصباح والمساء والنوم. اضغطه لفتح الأذكار مباشرة، أو ✕ لإخفائه. يمكن إيقافه من الإعدادات: «ترشيح الأذكار تلقائياً حسب الوقت» {i:clock}.'],
+      ['التنقل والبحث', 'البحث السريع', 'search', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط الأذكار ← زر العدسة {i:search}.</p>زر العدسة بجانب «الكل ▾» يفتح بحثاً في كل الأذكار. اكتب جزءاً من النص أو العنوان، واضغط النتيجة لفتحها. البحث يشمل نصوص الخطوات داخل الأذكار الطويلة: تظهر الخطوة المطابقة في النتيجة، وعند الضغط ينتقل التطبيق إليها مباشرة. ولا يتأثر البحث بالتشكيل ولا بالهمزات.'],
+      ['التنقل والبحث', 'ذكر عشوائي', 'random', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط الأذكار بجانب العدسة. ويُفعّل من الإعدادات.</p>زر اختياري {i:random} بجانب البحث يفتح ذكراً عشوائياً. فعّله من الإعدادات: «إظهار زر ذكر عشوائي بجانب البحث».'],
+      ['القراءة والخط', 'وضع القراءة بكامل الشاشة', 'fullscreen', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← أيقونة السهمين {i:fullscreen}.</p>يكبّر مساحة النص ويخفي ما حوله، وهو مناسب للأذكار الطويلة. اضغط الأيقونة للتفعيل، واضغطها مرة أخرى للرجوع للوضع القياسي.'],
+      ['القراءة والخط', 'حجم الخط', '', '<p class="g-where"><b>المكان:</b> الإعدادات، وبطاقة الذكر في وضع القراءة.</p><ul><li><b>من الإعدادات:</b> «حجم خط الذكر» يحدد الحجم الأساسي.</li><li><b>أثناء القراءة:</b> في وضع القراءة بكامل الشاشة والعرض المتصل يظهر زرا التصغير والتكبير في البطاقة.</li></ul>يتكيّف الخط تلقائياً ليملأ البطاقة دون أن يخرج النص منها، ويُعاد ضبطه عند تدوير الشاشة.'],
+      ['القراءة والخط', 'عرض الأذكار كصفحة واحدة متصلة', 'continuous', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← أيقونة القائمة {i:continuous}، أو الإعدادات.</p>يعرض كل خطوات الذكر نصاً متصلاً تقرؤه بالتمرير، مثل الكتاب. اضغط الأيقونة للتفعيل، أو فعّله دائماً من الإعدادات: «عرض الأذكار كصفحة واحدة متصلة». مع العدّ ينتقل العرض تلقائياً للخطوة الحالية.'],
+      ['القراءة والخط', 'وضع التركيز (لمس واسع)', '', '<p class="g-where"><b>المكان:</b> الإعدادات.</p>يجعل أي لمسة في منطقة العدّاد تُحسب، وليس الدائرة فقط. فعّله من الإعدادات: «وضع التركيز (لمس واسع)».'],
+      ['القراءة والخط', 'إبقاء الشاشة مضاءة', '', '<p class="g-where"><b>المكان:</b> الإعدادات.</p>يمنع الشاشة من الانطفاء أثناء القراءة. فعّله من الإعدادات: «إبقاء الشاشة مضاءة».'],
+      ['القوائم والمفضلة', 'إضافة ذكر للمفضلة أو لقائمة', 'star', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← النجمة {i:star}.</p>تجمع في القائمة الأذكار التي تقرؤها عادة، فتنتقل بينها فقط.<ol><li>افتح الذكر واضغط النجمة {i:star} في بطاقته.</li><li>اختر «الحزمة كاملة» لإضافة الذكر بكل خطواته، أو «هذه الخطوة فقط».</li><li>اختر القائمة (المفضلة أو قائمة من قوائمك)، أو أنشئ قائمة جديدة من «+ إنشاء»، ثم اضغط «تم».</li></ol>'],
+      ['القوائم والمفضلة', 'فتح قائمة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط الأذكار ← «الكل ▾».</p>اضغط «الكل ▾» واختر القائمة، فيظهر في الشريط ما فيها فقط. لعرض كل الأذكار مرة أخرى اختر «الكل».'],
+      ['القوائم والمفضلة', 'إنشاء قائمة جديدة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «+ قائمة»، أو إدارة الأذكار والقوائم {i:manage} ← تبويب «القوائم».</p>من «الكل ▾» اضغط «+ قائمة»، واكتب اسمها. القائمة الفارغة تعرض زرين: «إضافة أذكار» و«حذف القائمة».'],
+      ['القوائم والمفضلة', 'نافذة القوائم وفهرس الأذكار', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط الأذكار ← «الكل ▾».</p>في أعلى النافذة أسماء قوائمك، وتحتها فهرس كل الأذكار:<ul><li><b>التبديل بين القوائم:</b> اضغط اسم القائمة لعرضها.</li><li><b>إضافة أذكار بسرعة:</b> اختر القائمة، ثم اضغط النجمة ☆ بجانب أي ذكر في الفهرس لإضافته إليها، أو ★ لإزالته منها. هذه أسرع طريقة لتعبئة قائمة بعدة أذكار مرة واحدة.</li><li><b>حذف قائمة:</b> اضغط ✕ بجانب اسمها. المفضلة لا تُحذف.</li><li>إذا أضفت خطوات من ذكر دون الذكر كاملاً، تظهر تحته علامة مثل «2 خطوات في القائمة».</li></ul>'],
+      ['القوائم والمفضلة', 'تعديل قائمة', 'manage', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «القوائم».</p><ol><li>افتح «إدارة الأذكار والقوائم» من الشريط العلوي، ثم تبويب «القوائم».</li><li>رتّب القوائم بالأسهم.</li><li>اضغط «تعديل» على أي قائمة لتغيير اسمها، أو ترتيب أذكارها، أو حذف ذكر منها، أو تغيير عدد تكراره داخلها دون أن يتغير في بقية التطبيق.</li></ol><b>المفضلة:</b> قائمة ثابتة موجودة دائماً، ولا يمكن حذفها مثل القوائم التي تنشئها.'],
+      ['إضافة الأذكار وإدارتها', 'إضافة ذكر جديد', 'add', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة {i:add}.</p><ol><li>اضغط {i:add} في الشريط العلوي.</li><li>اكتب عنوان الذكر، وهو الاسم الذي يظهر في شريط الأذكار.</li><li>اكتب نص كل خطوة وعدد تكرارها. اجعل العدد 0 للتسبيح المفتوح بلا حد، واضغط «+ إضافة خطوة أخرى» لإضافة خطوات.</li><li>أضف الفضل والمصدر إن أردت (اختياري)، ثم اضغط «حفظ».</li></ol>'],
+      ['إضافة الأذكار وإدارتها', 'تعديل ذكر أو حذفه أو ترتيبه', 'manage', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار».</p>بجانب كل ذكر ثلاثة أزرار: «تعديل» و«حذف» و«مشاركة». لترتيب الأذكار ثبّت إصبعك على الأيقونة ≡ ثم اسحبها للمكان الذي تريده.'],
+      ['إضافة الأذكار وإدارتها', 'إدارة القوائم', 'manage', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «القوائم».</p><ul><li><b>إنشاء قائمة:</b> اكتب اسمها في الخانة واضغط إنشاء.</li><li><b>الترتيب:</b> استخدم السهمين بجانب كل قائمة لتقديمها أو تأخيرها.</li><li><b>تعديل:</b> لتغيير اسم القائمة، وترتيب أذكارها أو حذف ذكر منها، وتغيير عدد تكرار أي ذكر داخلها.</li><li><b>حذف:</b> يحذف القائمة بعد التأكيد، ولا تُحذف الأذكار نفسها من التطبيق.</li></ul>تُضاف الأذكار للقوائم بالنجمة {i:star} في الشاشة الرئيسية.'],
+      ['إضافة الأذكار وإدارتها', 'مشاركة ذكر مع شخص آخر', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار» ← «مشاركة».</p>زر «مشاركة» بجانب الذكر ينسخ كوداً خاصاً به. أرسله للشخص، فيضيفه عنده من «استيراد كود».'],
+      ['إضافة الأذكار وإدارتها', 'النسخ الاحتياطي والاستعادة', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار».</p><ul><li><b>نسخ الكل:</b> ينسخ كوداً فيه كل الأذكار الموجودة عندك: الافتراضية والتي أضفتها أو عدّلتها، بترتيبها. لا يشمل القوائم والمفضلة والإحصائيات والإعدادات. احفظه في الملاحظات مثلاً.</li><li><b>استيراد كود:</b> الصق كود ذكر واحد ليُضاف لأذكارك، أو كود النسخة الكاملة لاسترجاعها، ثم اضغط «استيراد». استيراد النسخة الكاملة يستبدل أذكارك الحالية ويصفّر التقدم فيها.</li></ul>'],
+      ['إضافة الأذكار وإدارتها', 'استعادة الأذكار الافتراضية', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار».</p>يرجع الأذكار الأصلية كما في التطبيق. تظهر نافذة تختار فيها بالضبط ما يتغير، فلا يُحذف شيء دون اختيارك:<ul><li><b>أذكار افتراضية عدّلتها:</b> محدّدة مسبقاً، والمحدّد يرجع لأصله.</li><li><b>أذكار افتراضية حذفتها:</b> محدّدة مسبقاً، والمحدّد يرجع.</li><li><b>أذكار أضفتها بنفسك:</b> غير محدّدة، فتبقى كما هي. لا تُحذف إلا إذا حدّدتها أنت.</li><li><b>خطوات مخفية:</b> محدّدة مسبقاً، والمحدّد يظهر من جديد.</li></ul>قوائمك الشخصية والمفضلة تبقى كما هي، ويُزال منها فقط أي ذكر حذفته في هذه النافذة.<p class="g-note"><b>انتبه:</b> راجع الاختيارات بعناية قبل التأكيد. أي ذكر معدّل تركته محدّداً يرجع لأصله وتضيع تعديلاتك عليه، وأي ذكر أضفته وحدّدته يُحذف ويُزال من قوائمك. ألغِ تحديد أي شيء تريد إبقاءه كما هو.</p>'],
+      ['الإحصائيات والموسوعة والمشاركة', 'الإحصائيات والهدف اليومي', 'stats', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة الإحصائيات {i:stats}.</p><ul><li>تسبيحات اليوم، والإجمالي الكلي، وعدد الأيام المتتالية.</li><li>تقدّم الهدف اليومي.</li><li>الالتزام في آخر 7 أيام، واليوم الداكن يعني أنك أتممت الهدف فيه.</li><li>الأذكار التي قرأتها اليوم، والأذكار والخطوات التي لم تُقرأ بعد.</li></ul>حدّد هدفك من الإعدادات: «الهدف اليومي للتسبيح». اجعله 0 لإخفاء شريط الهدف.'],
+      ['الإحصائيات والموسوعة والمشاركة', 'موسوعة الفضل والمصادر', 'book', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة الكتاب {i:book}.</p>ابحث بنص الذكر أو فضله أو مصدره. تظهر لك الفضيلة والمصدر كاملين، ومكان الذكر في التطبيق مع زر للانتقال إليه.'],
+      ['الإحصائيات والموسوعة والمشاركة', 'مشاركة الذكر كصورة ستوري', 'image', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← أيقونة الصورة {i:image}.</p>يُنشئ التطبيق بطاقة بمقاس الستوري فيها اسم المجموعة والذكر ورمز QR للتطبيق. اضغط «مشاركة / حفظ» لإرسالها أو حفظها في الصور.'],
+      ['المظهر والإعدادات', 'الثيمات', 'settings', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>اختر لون الواجهة من الثيمات الفاتحة أو الغامقة.'],
+      ['المظهر والإعدادات', 'الوضع الليلي التلقائي', 'moon', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>ينتقل التطبيق لثيم غامق مع غروب الشمس ويعود للفاتح مع شروقها. يحسب التطبيق وقت الغروب والشروق تلقائياً حسب منطقة جهازك. فعّله من «الوضع الليلي التلقائي بعد الغروب» {i:moon}.'],
+      ['المظهر والإعدادات', 'ترشيح الأذكار تلقائياً حسب الوقت', 'clock', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>عند تفعيله يظهر في أعلى الشاشة الرئيسية شريط يقترح أذكار الوقت: أذكار الصباح من قبل الشروق حتى الظهر، وأذكار المساء من قبل الغروب حتى العشاء تقريباً، وأذكار النوم في الليل. يحسب التطبيق هذه الأوقات تلقائياً حسب منطقة جهازك. اضغط الشريط لفتح الأذكار، أو ✕ لإخفائه.'],
+      ['المظهر والإعدادات', 'التصفير اليومي', '', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>«تصفير خطوات الأذكار تلقائياً كل يوم» يبدأ كل الأذكار من أولها في يوم جديد. عند تفعيله يبدأ التصفير من اليوم التالي.'],
+      ['المظهر والإعدادات', 'بقية الخيارات', '', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p><ul><li>حجم خط الذكر.</li><li>عرض الأذكار كصفحة واحدة متصلة.</li><li>إظهار زر «ذكر عشوائي».</li><li>وضع التركيز (لمس واسع).</li><li>الوضع العرضي: العدّاد يمين.</li><li>إبقاء الشاشة مضاءة.</li><li>ترشيح الأذكار تلقائياً حسب الوقت.</li></ul>'],
+      ['المزامنة والمشاركة', 'المزامنة بين الأجهزة', 'sync', '<p class="g-where"><b>المكان:</b> الإعدادات ← «المزامنة بين الأجهزة» {i:sync}.</p>تربط أجهزتك (مثل الجوال والآيباد) لتتحدث أذكارك وعدّاداتك بينها تلقائياً. المزامنة اختيارية وتحتاج إنترنت.<ol><li>افتح الإعدادات ثم «المزامنة بين الأجهزة».</li><li>اكتب رمزاً سرياً خاصاً بك: 6 خانات على الأقل تجمع أحرفاً وأرقاماً ورموزاً، حتى لا يتشابه مع رموز الآخرين.</li><li>اضغط «ربط».</li><li>اكتب الرمز نفسه في أجهزتك الأخرى.</li></ol>إذا تركت الخانة فارغة تبقى بياناتك محفوظة على هذا الجهاز فقط. عند فتح التطبيق يسحب أحدث نسخة من أذكارك أولاً. وإذا عدّلت أو سبّحت وأنت بلا إنترنت، تُرفع التغييرات تلقائياً عند رجوع الاتصال.'],
+      ['المزامنة والمشاركة', 'مشاركة التطبيق', 'share', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>اضغط «مشاركة رابط التطبيق والشرح» {i:share}. يُرسل الرابط مع نبذة عن المميزات وطريقة التثبيت والمزامنة.']
+    ];
+    const GUIDE_ICONS = {"book": "<svg viewBox=\"0 0 24 24\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>", "stats": "<svg viewBox=\"0 0 24 24\"><line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"10\"/><line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"4\"/><line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"14\"/></svg>", "add": "<svg viewBox=\"0 0 24 24\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg>", "manage": "<svg viewBox=\"0 0 24 24\"><line x1=\"8\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"8\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"8\" y1=\"18\" x2=\"21\" y2=\"18\"/><line x1=\"3\" y1=\"6\" x2=\"3.01\" y2=\"6\"/><line x1=\"3\" y1=\"12\" x2=\"3.01\" y2=\"12\"/><line x1=\"3\" y1=\"18\" x2=\"3.01\" y2=\"18\"/></svg>", "settings": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z\"/></svg>", "search": "<svg viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"/></svg>", "random": "<svg viewBox=\"0 0 24 24\"><polyline points=\"16 3 21 3 21 8\"/><line x1=\"4\" y1=\"20\" x2=\"21\" y2=\"3\"/><polyline points=\"21 16 21 21 16 21\"/><line x1=\"15\" y1=\"15\" x2=\"21\" y2=\"21\"/><line x1=\"4\" y1=\"4\" x2=\"9\" y2=\"9\"/></svg>", "continuous": "<svg viewBox=\"0 0 24 24\"><line x1=\"8\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"8\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"8\" y1=\"18\" x2=\"21\" y2=\"18\"/><line x1=\"3\" y1=\"6\" x2=\"3.01\" y2=\"6\"/><line x1=\"3\" y1=\"12\" x2=\"3.01\" y2=\"12\"/><line x1=\"3\" y1=\"18\" x2=\"3.01\" y2=\"18\"/></svg>", "image": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" ry=\"2\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"/><polyline points=\"21 15 16 10 5 21\"/></svg>", "fullscreen": "<svg viewBox=\"0 0 24 24\"><polyline points=\"15 3 21 3 21 9\"/><polyline points=\"9 21 3 21 3 15\"/><line x1=\"21\" y1=\"3\" x2=\"14\" y2=\"10\"/><line x1=\"3\" y1=\"21\" x2=\"10\" y2=\"14\"/></svg>", "star": "<svg viewBox=\"0 0 24 24\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/></svg>", "swap": "<svg viewBox=\"0 0 24 24\"><polyline points=\"17 1 21 5 17 9\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/><polyline points=\"7 23 3 19 7 15\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/></svg>", "timer": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>", "auto": "<svg viewBox=\"0 0 24 24\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg>", "undo": "<svg viewBox=\"0 0 24 24\"><polyline points=\"9 14 4 9 9 4\"/><path d=\"M20 20v-7a4 4 0 0 0-4-4H4\"/></svg>", "reset": "<svg viewBox=\"0 0 24 24\"><polyline points=\"1 4 1 10 7 10\"/><path d=\"M3.51 15a9 9 0 1 0 2.13-9.36L1 10\"/></svg>", "moon": "<svg viewBox=\"0 0 24 24\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"/></svg>", "clock": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>", "eye": "<svg viewBox=\"0 0 24 24\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "sync": "<svg viewBox=\"0 0 24 24\"><path d=\"M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z\"/></svg>", "share": "<svg viewBox=\"0 0 24 24\"><circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" y1=\"13.51\" x2=\"15.42\" y2=\"17.49\"/><line x1=\"15.41\" y1=\"6.51\" x2=\"8.59\" y2=\"10.49\"/></svg>"};
+    function guideIcon(k) { return GUIDE_ICONS[k] ? '<span class="g-ico">' + GUIDE_ICONS[k] + '</span>' : ''; }
+    function renderGuideList() {
+      const list = document.getElementById('guideList'); if (!list) return;
+      const inp = document.getElementById('guideSearchInput');
+      const q = normalizeArabicForSearch(((inp && inp.value) || '').trim());
+      let html = '', cur = '', n = 0;
+      GUIDE_DATA.forEach(row => {
+        const sec = row[0], title = row[1], ico = row[2], body = row[3];
+        if (q) {
+          const plain = normalizeArabicForSearch(sec + ' ' + title + ' ' + body.replace(/\{i:[a-z]+\}/g, ' ').replace(/<[^>]+>/g, ' '));
+          if (!plain.includes(q)) return;
+        }
+        if (sec !== cur) { html += '<div class="g-sec">' + sec + '</div>'; cur = sec; }
+        n++;
+        html += '<details class="g-item"' + (q ? ' open' : '') + '><summary>' + (ico ? guideIcon(ico) : '') + '<span>' + title + '</span></summary><div class="g-body">' + body.replace(/\{i:([a-z]+)\}/g, (m, k) => guideIcon(k)) + '</div></details>';
+      });
+      if (!n) html = '<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:13.5px;">لا توجد نتائج مطابقة لبحثك</div>';
+      list.innerHTML = html;
+    }
+    function openGuideModal() {
+      closeModal('settingsModal');
+      const inp = document.getElementById('guideSearchInput'); if (inp) inp.value = '';
+      renderGuideList();
+      const m = document.getElementById('guideModal'); if (!m) return;
+      m.classList.add('open');
+      const box = m.querySelector('.modal-box'); if (box) box.scrollTop = 0;
     }
     function openVirtueLibraryModal() {
       const inp = document.getElementById('virtueSearchInput');
