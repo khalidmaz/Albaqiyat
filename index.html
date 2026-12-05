@@ -899,7 +899,6 @@
         <span class="switch-lbl"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>الوضع الليلي التلقائي بعد الغروب</span></span>
         <input type="checkbox" id="autoDarkToggle" onchange="toggleAutoDark(this.checked)" style="width:20px; height:20px; cursor:pointer;">
       </label>
-      <div id="sunTimesInfo" style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin:0 6px 10px; line-height:1.7; direction:rtl;"></div>
       <div class="sync-box">
         <button type="button" class="ctrl-btn primary" style="width:100%; padding:10px;" onclick="openGuideModal()">
           <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -1579,17 +1578,6 @@
       if (now >= t.isha || now < t.fajr) return 'sleep';
       return 'day';
     }
-    function formatClock12(d) {
-      let hr = d.getHours(); const mi = String(d.getMinutes()).padStart(2, '0'), ap = hr < 12 ? 'ص' : 'م';
-      hr = hr % 12; if (hr === 0) hr = 12;
-      return hr + ':' + mi + ' ' + ap;
-    }
-    function updateSunTimesInfo() {
-      const el = document.getElementById('sunTimesInfo'); if (!el) return;
-      const t = getTodaySunTimes();
-      if (!t) { el.textContent = 'لم يتعرّف التطبيق على منطقة جهازك، فيُستخدم التوقيت الثابت (من 6 مساءً إلى 5 صباحاً).'; return; }
-      el.textContent = 'مواقيت اليوم حسب منطقة جهازك: الفجر ' + formatClock12(t.fajr) + ' • الشروق ' + formatClock12(t.sunrise) + ' • العصر ' + formatClock12(t.asr) + ' • الغروب ' + formatClock12(t.sunset) + ' • العشاء ' + formatClock12(t.isha);
-    }
     function getCurrentTimeSlotKey() {
       return getTodayStr() + '_' + getTimeSlotName();
     }
@@ -2227,7 +2215,7 @@
       if (activeTheme === 'default') document.documentElement.removeAttribute('data-theme');
       else document.documentElement.setAttribute('data-theme', activeTheme);
       document.documentElement.style.setProperty('--dhikr-font-size', state.fontSize + 'px');
-      lastNightState = isNightNow(); updateSunTimesInfo();
+      lastNightState = isNightNow();
       document.getElementById('fontSlider').value = state.fontSize; document.getElementById('fontSizeVal').textContent = state.fontSize;
       const goalInp = document.getElementById('dailyGoalInput'); if (goalInp) goalInp.value = state.dailyGoal || 0;
       const atmTgl = document.getElementById('autoTimeListToggle'); if (atmTgl) atmTgl.checked = state.autoTimeList;
@@ -3755,8 +3743,8 @@
       ['الإحصائيات والموسوعة والمشاركة', 'موسوعة الفضل والمصادر', 'book', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة الكتاب {i:book}.</p>ابحث بنص الذكر أو فضله أو مصدره. تظهر لك الفضيلة والمصدر كاملين، ومكان الذكر في التطبيق مع زر للانتقال إليه.'],
       ['الإحصائيات والموسوعة والمشاركة', 'مشاركة الذكر كصورة ستوري', 'image', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← أيقونة الصورة {i:image}.</p>يُنشئ التطبيق بطاقة بمقاس الستوري فيها اسم المجموعة والذكر ورمز QR للتطبيق. اضغط «مشاركة / حفظ» لإرسالها أو حفظها في الصور.'],
       ['المظهر والإعدادات', 'الثيمات', 'settings', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>اختر لون الواجهة من الثيمات الفاتحة أو الغامقة.'],
-      ['المظهر والإعدادات', 'الوضع الليلي التلقائي', 'moon', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>ينتقل التطبيق لثيم غامق مع غروب الشمس ويعود للفاتح مع شروقها. يحسب التطبيق وقت الغروب والشروق تلقائياً حسب منطقة جهازك. فعّله من «الوضع الليلي التلقائي بعد الغروب» {i:moon}.'],
-      ['المظهر والإعدادات', 'ترشيح الأذكار تلقائياً حسب الوقت', 'clock', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>عند تفعيله يظهر في أعلى الشاشة الرئيسية شريط يقترح أذكار الوقت: أذكار الصباح من قبل الشروق حتى الظهر، وأذكار المساء من قبل الغروب حتى العشاء تقريباً، وأذكار النوم في الليل. يحسب التطبيق هذه الأوقات تلقائياً حسب منطقة جهازك. اضغط الشريط لفتح الأذكار، أو ✕ لإخفائه.'],
+      ['المظهر والإعدادات', 'الوضع الليلي التلقائي', 'moon', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>ينتقل التطبيق للثيم الغامق بعد غروب الشمس، ويعود للفاتح بعد شروقها، حسب الشروق والغروب في منطقتك تلقائياً. فعّله من «الوضع الليلي التلقائي بعد الغروب» {i:moon}.'],
+      ['المظهر والإعدادات', 'ترشيح الأذكار تلقائياً حسب الوقت', 'clock', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>يظهر في أعلى الشاشة الرئيسية شريط يقترح أذكار الوقت: أذكار الصباح في أول النهار، وأذكار المساء في آخره قبل الغروب، وأذكار النوم في الليل. تُضبط هذه الفترات تلقائياً حسب الشروق والغروب في منطقتك. اضغط الشريط لفتح الأذكار، أو ✕ لإخفائه. يظهر الشريط مرة واحدة في كل فترة.'],
       ['المظهر والإعدادات', 'التصفير اليومي', '', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>«تصفير خطوات الأذكار تلقائياً كل يوم» يبدأ كل الأذكار من أولها في يوم جديد. عند تفعيله يبدأ التصفير من اليوم التالي.'],
       ['المظهر والإعدادات', 'بقية الخيارات', '', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p><ul><li>حجم خط الذكر.</li><li>عرض الأذكار كصفحة واحدة متصلة.</li><li>إظهار زر «ذكر عشوائي».</li><li>وضع التركيز (لمس واسع).</li><li>الوضع العرضي: العدّاد يمين.</li><li>إبقاء الشاشة مضاءة.</li><li>ترشيح الأذكار تلقائياً حسب الوقت.</li></ul>'],
       ['المزامنة والمشاركة', 'المزامنة بين الأجهزة', 'sync', '<p class="g-where"><b>المكان:</b> الإعدادات ← «المزامنة بين الأجهزة» {i:sync}.</p>تربط أجهزتك (مثل الجوال والآيباد) لتتحدث أذكارك وعدّاداتك بينها تلقائياً. المزامنة اختيارية وتحتاج إنترنت.<ol><li>افتح الإعدادات ثم «المزامنة بين الأجهزة».</li><li>اكتب رمزاً سرياً خاصاً بك: 6 خانات على الأقل تجمع أحرفاً وأرقاماً ورموزاً، حتى لا يتشابه مع رموز الآخرين.</li><li>اضغط «ربط».</li><li>اكتب الرمز نفسه في أجهزتك الأخرى.</li></ol>إذا تركت الخانة فارغة تبقى بياناتك محفوظة على هذا الجهاز فقط. عند فتح التطبيق يسحب أحدث نسخة من أذكارك أولاً. وإذا عدّلت أو سبّحت وأنت بلا إنترنت، تُرفع التغييرات تلقائياً عند رجوع الاتصال.'],
