@@ -2724,7 +2724,20 @@
       state.progressMap[dhikr.id] = prog; render();
       if (stepFinished && document.body.classList.contains('continuous-mode') && nextStepIdx >= 0) {
         scrollContinuousToStep(nextStepIdx, 'auto');
+      } else if (!stepFinished && !fromAuto && step.target > 1 && document.body.classList.contains('continuous-mode')) {
+        scrollContinuousToRepeat(sIdx);
       }
+    }
+    function scrollContinuousToRepeat(sIdx) {
+      setTimeout(() => {
+        const body = document.querySelector('.card-body');
+        const card = document.querySelector(`.cont-step-card[data-step-idx="${sIdx}"]`);
+        if (!body || !card) return;
+        const c = body.getBoundingClientRect(), r = card.getBoundingClientRect();
+        if (r.top >= c.top - 1 && r.bottom <= c.bottom + 1) return;
+        const delta = r.top - c.top - 6;
+        if (Math.abs(delta) > 1) body.scrollBy({ top: delta, behavior: 'smooth' });
+      }, 120);
     }
 
                 function toggleContinuousMode(forceState) {
