@@ -310,6 +310,8 @@
     .manage-more-btn { flex-shrink: 0; width: 44px; height: 40px; margin: -6px -6px -6px 0; padding: 0; border: none; background: transparent; color: var(--text-muted); border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .manage-more-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: currentColor; stroke-width: 1.8; }
     .manage-more-btn:active { background: var(--primary-light); }
+    .manage-more-btn.done { color: #2e9d57; background: rgba(46, 157, 87, 0.12); }
+    .manage-more-btn.done svg { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
     .manage-menu { position: fixed; z-index: 700; min-width: 150px; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.25); padding: 5px; display: flex; flex-direction: column; direction: rtl; }
     .manage-menu button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: none; background: transparent; color: var(--text-main); font-size: 14.5px; font-weight: 700; border-radius: 10px; cursor: pointer; text-align: right; }
     .manage-menu button:active { background: var(--primary-light); }
@@ -945,7 +947,6 @@
         <h3 class="modal-title" style="margin:0;">المظهر والإعدادات</h3>
         <button type="button" onclick="closeModal('settingsModal')" style="background:var(--primary-light); color:var(--primary-color); border:1px solid var(--primary-color); border-radius:10px; padding:5px 11px; font-size:13px; font-weight:800; cursor:pointer;">✕</button>
       </div>
-      <div id="layoutDiag" style="font-size:11px; line-height:1.6; font-weight:700; color:var(--text-muted); background:var(--bg-color); border:1px dashed var(--border-color); border-radius:10px; padding:6px 9px; margin:0 0 12px; direction:ltr; text-align:left; user-select:text; -webkit-user-select:text; font-variant-numeric:tabular-nums;"></div>
       <div class="form-group">
         <label>اختر لون الواجهة</label>
         <div class="theme-group-title">ثيمات فاتحة</div>
@@ -3619,7 +3620,7 @@
         const b = ev.target.closest('button[data-act]'); if (!b) return;
         ev.stopPropagation();
         const act = b.dataset.act; closeManageItemMenu();
-        if (act === 'share') shareSingleDhikr(idx, null);
+        if (act === 'share') shareSingleDhikr(idx, null, () => flashManageCheck(btn));
         else if (act === 'edit') openEditModal(idx);
         else if (act === 'delete') openDeleteConfirm(idx);
       });
@@ -3935,7 +3936,7 @@
       ['إضافة الأذكار وإدارتها', 'إضافة ذكر جديد', 'add', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة {i:add}.</p><ol><li>اضغط {i:add} في الشريط العلوي.</li><li>اكتب عنوان الذكر، وهو الاسم الذي يظهر في شريط الأذكار.</li><li>اكتب نص كل خطوة وعدد تكرارها. اجعل العدد 0 للتسبيح المفتوح بلا حد، واضغط «+ إضافة خطوة أخرى» لإضافة خطوات.</li><li>أضف الفضل والمصدر إن أردت (اختياري)، ثم اضغط «حفظ».</li></ol>'],
       ['إضافة الأذكار وإدارتها', 'تعديل ذكر أو حذفه أو ترتيبه', 'manage', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار».</p>بجانب كل ذكر زر «⋯»، اضغطه لتظهر الخيارات: «مشاركة» و«تعديل» و«حذف». لترتيب الأذكار ثبّت إصبعك على الأيقونة ≡ ثم اسحبها للمكان الذي تريده.'],
       ['إضافة الأذكار وإدارتها', 'إدارة القوائم', 'manage', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «القوائم».</p><ul><li><b>إنشاء قائمة:</b> اكتب اسمها في الخانة واضغط إنشاء.</li><li><b>الترتيب:</b> استخدم السهمين بجانب كل قائمة لتقديمها أو تأخيرها.</li><li><b>تعديل:</b> لتغيير اسم القائمة، وترتيب أذكارها أو حذف ذكر منها، وتغيير عدد تكرار أي ذكر داخلها.</li><li><b>حذف:</b> يحذف القائمة بعد التأكيد، ولا تُحذف الأذكار نفسها من التطبيق.</li></ul>تُضاف الأذكار للقوائم بالنجمة {i:star} في الشاشة الرئيسية.'],
-      ['إضافة الأذكار وإدارتها', 'مشاركة ذكر مع شخص آخر', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار» ← «⋯» ← «مشاركة».</p>اضغط «⋯» بجانب الذكر ثم «مشاركة»، فينسخ التطبيق كوداً خاصاً به. أرسله للشخص، فيضيفه عنده من «استيراد كود».'],
+      ['إضافة الأذكار وإدارتها', 'مشاركة ذكر مع شخص آخر', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار» ← «⋯» ← «مشاركة».</p>اضغط «⋯» بجانب الذكر ثم «مشاركة»، فينسخ التطبيق كوداً خاصاً به، ويتحوّل زر «⋯» إلى علامة ✓ خضراء لثانيتين تأكيداً للنسخ. أرسله للشخص، فيضيفه عنده من «استيراد كود».'],
       ['إضافة الأذكار وإدارتها', 'النسخ الاحتياطي والاستعادة', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار».</p><ul><li><b>نسخ الكل:</b> ينسخ كوداً فيه كل الأذكار الموجودة عندك: الافتراضية والتي أضفتها أو عدّلتها، بترتيبها. لا يشمل القوائم والمفضلة والإحصائيات والإعدادات. احفظه في الملاحظات مثلاً.</li><li><b>استيراد كود:</b> الصق كود ذكر واحد ليُضاف لأذكارك، أو كود النسخة الكاملة لاسترجاعها، ثم اضغط «استيراد». استيراد النسخة الكاملة يستبدل أذكارك الحالية ويصفّر التقدم فيها.</li></ul>'],
       ['إضافة الأذكار وإدارتها', 'استعادة الأذكار الافتراضية', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار».</p>يرجع الأذكار الأصلية كما في التطبيق. تظهر نافذة تختار فيها بالضبط ما يتغير، فلا يُحذف شيء دون اختيارك:<ul><li><b>أذكار افتراضية عدّلتها:</b> محدّدة مسبقاً، والمحدّد يرجع لأصله.</li><li><b>أذكار افتراضية حذفتها:</b> محدّدة مسبقاً، والمحدّد يرجع.</li><li><b>أذكار أضفتها بنفسك:</b> غير محدّدة، فتبقى كما هي. لا تُحذف إلا إذا حدّدتها أنت.</li><li><b>خطوات مخفية:</b> محدّدة مسبقاً، والمحدّد يظهر من جديد.</li></ul>قوائمك الشخصية والمفضلة تبقى كما هي، ويُزال منها فقط أي ذكر حذفته في هذه النافذة.<p class="g-note"><b>انتبه:</b> راجع الاختيارات بعناية قبل التأكيد. أي ذكر معدّل تركته محدّداً يرجع لأصله وتضيع تعديلاتك عليه، وأي ذكر أضفته وحدّدته يُحذف ويُزال من قوائمك. ألغِ تحديد أي شيء تريد إبقاءه كما هو.</p>'],
       ['الإحصائيات والموسوعة والمشاركة', 'الإحصائيات والهدف اليومي', 'stats', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة الإحصائيات {i:stats}.</p><ul><li>تسبيحات اليوم، والإجمالي الكلي، وعدد الأيام المتتالية.</li><li>تقدّم الهدف اليومي.</li><li>الالتزام في آخر 7 أيام، واليوم الداكن يعني أنك أتممت الهدف فيه.</li><li>الأذكار التي قرأتها اليوم، والأذكار والخطوات التي لم تُقرأ بعد.</li></ul>حدّد هدفك من الإعدادات: «الهدف اليومي للتسبيح». اجعله 0 لإخفاء شريط الهدف.'],
@@ -4479,15 +4480,24 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done).catch(legacy);
       else legacy();
     }
-    function copyCodeWithFeedback(code, btn, okMsg, promptMsg) {
-      const ok = () => { flashBtn(btn, '✓ تم النسخ'); showSaveToast(okMsg); };
+    function copyCodeWithFeedback(code, btn, okMsg, promptMsg, onOk) {
+      const ok = () => { flashBtn(btn, '✓ تم النسخ'); showSaveToast(okMsg); if (typeof onOk === 'function') onOk(); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(ok).catch(() => showCopyFallback(promptMsg, code));
       else showCopyFallback(promptMsg, code);
     }
-    function shareSingleDhikr(idx, btn) {
+    function shareSingleDhikr(idx, btn, onOk) {
       const item = state.adhkar[idx]; if (!item) return;
       const code = JSON.stringify({ type: 'single_dhikr', dhikr: { title: item.title, virtue: item.virtue || '', source: item.source || '', steps: item.steps } });
-      copyCodeWithFeedback(code, btn, `تم نسخ "${item.title}"`, 'لمشاركة الذكر التالي انسخ الكود:');
+      copyCodeWithFeedback(code, btn, `تم نسخ "${item.title}"`, 'لمشاركة الذكر التالي انسخ الكود:', onOk);
+    }
+    // بعد نسخ الذكر من قائمة «⋯»: الزر نفسه يصير علامة ✓ خضراء ثانيتين ثم يرجع
+    function flashManageCheck(btn) {
+      if (!btn || !btn.isConnected) return;
+      if (!btn.dataset.orig) btn.dataset.orig = btn.innerHTML;
+      clearTimeout(btn._chkTimer);
+      btn.classList.add('done');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg>';
+      btn._chkTimer = setTimeout(() => { btn.classList.remove('done'); if (btn.dataset.orig) btn.innerHTML = btn.dataset.orig; delete btn.dataset.orig; }, 2000);
     }
     function exportAllAdhkar(btn) {
       const code = JSON.stringify({ type: 'full_backup', list: state.adhkar });
@@ -4616,28 +4626,7 @@
         showCopyFallback('انسخ الرسالة', shareText);
       }
     }
-    // تشخيص مؤقت (v200): قياس الفراغ تحت أزرار التنقل على الجهاز. يُحذف بعد الإصلاح.
-    function updateLayoutDiag() {
-      const el = document.getElementById('layoutDiag'); if (!el) return;
-      try {
-        const probe = document.createElement('div');
-        probe.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';
-        document.body.appendChild(probe);
-        const cs = getComputedStyle(probe), sTop = parseFloat(cs.paddingTop) || 0, sBot = parseFloat(cs.paddingBottom) || 0;
-        probe.remove();
-        const app = document.getElementById('app'), ctr = document.querySelector('.bottom-controls'), mainEl = document.querySelector('main');
-        const ar = app ? app.getBoundingClientRect() : null, cr = ctr ? ctr.getBoundingClientRect() : null;
-        const vv = window.visualViewport ? Math.round(window.visualViewport.height) : '-';
-        const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-        const r = n => Math.round(n);
-        el.textContent = 'diag: inner ' + window.innerWidth + 'x' + window.innerHeight + ' | vv ' + vv + ' | screen ' + screen.width + 'x' + screen.height +
-          ' | safe ' + r(sTop) + '/' + r(sBot) + ' | app ' + (ar ? r(ar.top) + '-' + r(ar.bottom) : '-') + ' pb ' + (app ? getComputedStyle(app).paddingBottom : '-') +
-          ' | nav bottom ' + (cr ? r(cr.bottom) : '-') + ' gap ' + (cr ? r(window.innerHeight - cr.bottom) : '-') +
-          ' | main pb ' + (mainEl ? getComputedStyle(mainEl).paddingBottom : '-') + ' | ' + (standalone ? 'standalone' : 'browser') + ' | dpr ' + window.devicePixelRatio;
-      } catch (e) { el.textContent = 'diag error: ' + e.message; }
-    }
     function openSettingsModal() {
-      updateLayoutDiag();
       const contTgl = document.getElementById('continuousModeToggle');
       if (contTgl) contTgl.checked = document.body.classList.contains('continuous-mode');
       const wlTgl = document.getElementById('wakeLockToggle'); if (wlTgl) wlTgl.checked = state.wakeLockEnabled;
