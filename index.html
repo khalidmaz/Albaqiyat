@@ -404,6 +404,10 @@
     .banner-x { flex-shrink: 0; width: 44px; height: 44px; margin: -11px -10px -11px -6px; padding: 0; border: none; background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .banner-x .sx-dot { width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; }
     .banner-x svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+    .inp-x-wrap { position: relative; flex: 1; min-width: 0; }
+    .inp-x-wrap > input { width: 100%; }
+    .inp-x-wrap > .search-x { display: flex; }
+    .inp-x-wrap > input:placeholder-shown + .search-x { display: none; }
     .search-x { display: none; position: absolute; left: 1px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: var(--text-main); cursor: pointer; align-items: center; justify-content: center; z-index: 2; }
     .search-x .sx-dot { width: 24px; height: 24px; border-radius: 50%; background: var(--border-color); display: flex; align-items: center; justify-content: center; }
     .search-x svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
@@ -457,13 +461,15 @@
     /* ===== v200: سطر الأدوات (أزرار البطاقة والبحث والعشوائي ونص الهدف) ===== */
     .tools-row { display: flex; align-items: center; gap: 8px; padding: 3px 16px; min-height: 40px; background: var(--bg-color); flex-shrink: 0; direction: rtl; min-width: 0; }
     .tools-row .daily-goal-label { display: none; position: static; transform: none; left: auto; right: auto; top: auto; bottom: auto; font-size: 13px; line-height: 1.2; font-weight: 800; color: var(--primary-color); white-space: nowrap; direction: rtl; flex-shrink: 0; pointer-events: none; }
-    .card-tools { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; direction: rtl; flex-shrink: 0; }
+    .card-tools { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; direction: rtl; flex-shrink: 0; }
+    .card-tools .tg { display: flex; align-items: center; gap: 5px; }
     .card-tools .fav-icon-btn { width: 36px; height: 34px; border-radius: 11px; }
     .card-tools .fav-icon-btn .ico-sm { width: 17px; height: 17px; }
     .card-tools .step-count-btn { height: 34px; padding: 0 9px; font-size: 12.5px; border-radius: 11px; }
     .card-tools .reading-font-pill { height: 34px; }
     .tools-row.tight { gap: 6px; padding-left: 12px; padding-right: 12px; }
-    .tools-row.tight .card-tools { gap: 4px; }
+    .tools-row.tight .card-tools { gap: 9px; }
+    .tools-row.tight .card-tools .tg { gap: 4px; }
     .tools-row.tight .card-tools .fav-icon-btn { width: 32px; height: 32px; }
     .tools-row.tight .card-tools .step-count-btn { height: 32px; padding: 0 7px; font-size: 12px; }
     .tools-row.tight .g-pre { display: none; }
@@ -537,34 +543,34 @@
     <div class="tools-row" id="toolsRow">
       <div class="daily-goal-label" id="goalCountdownText" aria-live="off"></div>
       <div class="card-tools" id="cardTools">
-        <button type="button" class="fav-icon-btn from-tabs" onclick="openQuickSearchModal()" title="بحث سريع في الأذكار">
-          <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </button>
-        <button type="button" class="fav-icon-btn from-tabs" id="randomDhikrBtn" onclick="pickRandomDhikr()" title="اختيار ذكر عشوائي" style="display:none;">
+        <div class="tg tg-find from-tabs" id="toolsFindGroup">
+          <button type="button" class="fav-icon-btn from-tabs" id="randomDhikrBtn" onclick="pickRandomDhikr()" title="اختيار ذكر عشوائي" style="display:none;">
           <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-        </button>
+          </button>
+        </div>
+        <div class="tg tg-dhikr">
           <button type="button" class="step-count-btn" id="stepCounterBtn" onclick="openStepsIndexModal()">1 / 1 ▾</button>
-          <div class="reading-font-pill" role="group" aria-label="حجم الخط">
-            <button type="button" onclick="adjustReadingFontSize(-2)" title="تصغير الخط">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <span class="pill-sep"></span>
-            <button type="button" onclick="adjustReadingFontSize(2)" title="تكبير الخط">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-          <button type="button" class="fav-icon-btn" id="continuousModeBtn" onclick="toggleContinuousMode()" title="عرض كصفحة واحدة متصلة">
-            <svg class="ico-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <button type="button" class="fav-icon-btn" id="favToggleBtn" onclick="toggleCurrentDhikrInActiveList()" title="إضافة للمفضلة أو القائمة الحالية">
+          <svg class="ico-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </button>
           <button type="button" class="fav-icon-btn" onclick="generateDhikrShareImage()" title="مشاركة الذكر كصورة">
-            <svg class="ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <svg class="ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           </button>
+        </div>
+        <div class="tg tg-view">
+          <div class="reading-font-pill" role="group" aria-label="حجم الخط">
+          <button type="button" onclick="adjustReadingFontSize(-2)" title="تصغير الخط">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <span class="pill-sep"></span>
+          <button type="button" onclick="adjustReadingFontSize(2)" title="تكبير الخط">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          </div>
           <button type="button" class="fav-icon-btn" id="readingModeBtn" onclick="toggleReadingMode()" title="وضع القراءة بكامل الشاشة">
-            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           </button>
-          <button type="button" class="fav-icon-btn" id="favToggleBtn" onclick="toggleCurrentDhikrInActiveList()" title="إضافة للمفضلة أو القائمة الحالية">
-            <svg class="ico-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          </button>
+        </div>
       </div>
     </div>
 
@@ -774,7 +780,7 @@
       </div>
       <div id="quickListsCheckboxes" style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px;"></div>
       <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <input type="text" id="quickNewListInput" placeholder="اسم مفضلة / قائمة جديدة..." style="padding:7px 10px; font-size:13.5px;">
+        <div class="inp-x-wrap"><input type="text" id="quickNewListInput" placeholder="اسم مفضلة / قائمة جديدة..." style="padding:7px 10px 7px 46px; font-size:13.5px;"><button type="button" class="search-x" onclick="clearInputX(this)" aria-label="مسح النص"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button></div>
         <button type="button" class="ctrl-btn primary" style="padding:7px 12px; font-size:13px;" onclick="createQuickListFromStar()">+ إنشاء</button>
       </div>
       <div class="modal-actions" style="margin-top:8px;">
@@ -808,7 +814,7 @@
       </div>
       <div class="list-chips-row" id="listsRow"></div>
       <div style="display:flex; gap:6px; margin-bottom:12px;">
-        <input type="text" id="newListNameInput" placeholder="اسم قائمة جديدة (مثل: أذكار المساء)..." style="padding:7px 10px; font-size:13.5px;">
+        <div class="inp-x-wrap"><input type="text" id="newListNameInput" placeholder="اسم قائمة جديدة (مثل: أذكار المساء)..." style="padding:7px 10px 7px 46px; font-size:13.5px;"><button type="button" class="search-x" onclick="clearInputX(this)" aria-label="مسح النص"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button></div>
         <button type="button" class="ctrl-btn primary" style="padding:7px 12px; font-size:13px;" onclick="createCustomList()">+ قائمة</button>
       </div>
       <div class="form-group" style="margin-bottom:10px; position:relative;">
@@ -856,7 +862,7 @@
         <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px; line-height:1.6;">رتّب القوائم بالأسهم، واضغط «تعديل» لترتيب أذكار القائمة أو حذفها أو تغيير تكرارها. تُضاف الأذكار للقوائم بالضغط على ☆ في الشاشة الرئيسية.</p>
         <div id="manageListsContainer"></div>
         <div style="display:flex; gap:6px; margin-top:10px;">
-          <input type="text" id="manageNewListInput" placeholder="اسم قائمة جديدة..." style="padding:7px 10px;">
+          <div class="inp-x-wrap"><input type="text" id="manageNewListInput" placeholder="اسم قائمة جديدة..." style="padding:7px 10px 7px 46px;"><button type="button" class="search-x" onclick="clearInputX(this)" aria-label="مسح النص"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button></div>
           <button type="button" class="ctrl-btn primary" style="padding:7px 12px; font-size:13px;" onclick="createManageList()">+ قائمة</button>
         </div>
       </div>
@@ -936,7 +942,7 @@
         <input type="checkbox" id="continuousModeToggle" onchange="toggleContinuousMode(this.checked)" style="width:20px; height:20px; cursor:pointer;">
       </label>
       <label class="switch-row">
-        <span class="switch-lbl"><svg class="ico-sm" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg><span>إظهار زر «ذكر عشوائي» بجانب البحث</span></span>
+        <span class="switch-lbl"><svg class="ico-sm" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg><span>إظهار زر «ذكر عشوائي»</span></span>
         <input type="checkbox" id="randomBtnToggle" onchange="toggleRandomBtnSetting(this.checked)" style="width:20px; height:20px; cursor:pointer;">
       </label>
       <label class="switch-row">
@@ -2290,7 +2296,7 @@
       const contTgl = document.getElementById('continuousModeToggle'); if (contTgl) contTgl.checked = document.body.classList.contains('continuous-mode');
       const showRandom = localStorage.getItem('tasbih_show_random_btn') === 'true';
       const randTgl = document.getElementById('randomBtnToggle'); if (randTgl) randTgl.checked = showRandom;
-      const randBtn = document.getElementById('randomDhikrBtn'); if (randBtn) { randBtn.style.display = showRandom ? 'inline-flex' : 'none'; layoutToolsRow(); }
+      const randBtn = document.getElementById('randomDhikrBtn'); if (randBtn) { randBtn.style.display = showRandom ? 'inline-flex' : 'none'; const fg = document.getElementById('toolsFindGroup'); if (fg) fg.style.display = showRandom ? '' : 'none'; layoutToolsRow(); }
       const isSwapped = localStorage.getItem('tasbih_landscape_swap') === 'true';
       const swapTgl = document.getElementById('landscapeSwapToggle'); if (swapTgl) swapTgl.checked = isSwapped;
       const mainEl = document.querySelector('main'); if (mainEl) mainEl.classList.toggle('landscape-swap', isSwapped);
@@ -3867,7 +3873,7 @@
       ['البداية', 'تثبيت التطبيق على الشاشة الرئيسية', '', 'يعمل التطبيق بعد تثبيته كأي تطبيق مستقل بأيقونته، وبدون شريط المتصفح.<ul><li><b>الآيفون والآيباد (Safari أو Chrome):</b> افتح الرابط، ثم اضغط زر المشاركة أسفل الشاشة، واختر «إضافة إلى الصفحة الرئيسية». وفي Chrome اضغط زر المشاركة بجانب شريط العنوان، ثم «إضافة إلى الشاشة الرئيسية».</li><li><b>الأندرويد (Chrome):</b> افتح الرابط، ثم اضغط القائمة (⋮) أعلى الشاشة، واختر «الإضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li><li><b>الكمبيوتر (Chrome أو Edge أو Safari):</b> في Chrome وEdge اضغط أيقونة التثبيت في شريط العنوان. وفي Safari على الماك افتح قائمة «ملف» واختر «إضافة إلى Dock».</li></ul>'],
       ['البداية', 'العمل بدون إنترنت', '', 'بعد أول فتح يُحفظ التطبيق كاملاً على جهازك، فيعمل بلا إنترنت في أي وقت. الإنترنت مطلوب فقط للمزامنة بين الأجهزة، وهي اختيارية.'],
       ['البداية', 'الحفظ والتحديث التلقائي', '', '<ul><li><b>الحفظ:</b> كل عدّ وكل تعديل يُحفظ على جهازك فوراً، بلا زر حفظ.</li><li><b>التحديث:</b> عند فتح التطبيق مع إنترنت ينزل آخر إصدار تلقائياً، بلا إعادة تثبيت.</li></ul>'],
-      ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم خمس أيقونات: الموسوعة {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، وإدارة الأذكار والقوائم {i:manage}، والإعدادات {i:settings}.</li><li><b>شريط الهدف اليومي:</b> يوضح كم سبّحت اليوم من هدفك، مثل «0 / 1000».</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وزر البحث {i:search}، ثم أسماء الأذكار للتنقل بينها.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، وأزرار البطاقة، ونص الذكر وفضله.</li><li><b>العدّاد:</b> الدائرة الكبيرة مع المؤقت وأزرار العدّ.</li><li><b>الأزرار السفلية:</b> الذكر السابق والتالي، والخطوة السابقة والتالية، والتصفير {i:reset}.</li></ol>'],
+      ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم خمس أيقونات: الموسوعة {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، وإدارة الأذكار والقوائم {i:manage}، والإعدادات {i:settings}.</li><li><b>سطر الأدوات:</b> على يمينه الهدف اليومي، مثل «اليوم: 352 من 800»، وعلى يساره أزرار الذكر الحالي: الذكر العشوائي {i:random} (إذا فعّلته)، ورقم الخطوة (مثل «1/22 ▾»)، والنجمة {i:star}، ومشاركة الذكر كصورة {i:image}، ووضع القراءة {i:fullscreen}. وفي الوضع العرضي يظهر هذا السطر داخل الشريط العلوي.</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وفيه البحث، ثم أسماء الأذكار للتنقل بينها.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، ونص الذكر وفضله.</li><li><b>العدّاد:</b> الدائرة الكبيرة مع المؤقت وأزرار العدّ.</li><li><b>الأزرار السفلية:</b> الذكر السابق والتالي، والخطوة السابقة والتالية، والتصفير {i:reset}.</li></ol>'],
       ['العدّاد', 'العدّ باللمس', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الدائرة الكبيرة.</p>المس الدائرة الكبيرة مرة مع كل ذكر. الرقم داخلها هو المتبقي من الخطوة، والحلقة حولها تمتلئ مع التقدم. عند اكتمال الخطوة ينتقل التطبيق للخطوة التالية تلقائياً.'],
       ['العدّاد', 'العدّ الآلي', 'auto', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «عدّ آلي» {i:auto} فوق الدائرة.</p>يقيس سرعتك في التسبيح ثم يكمل العدّ عنك بنفس السرعة.<ol><li>المس الدائرة 3 مرات متتالية بسرعتك المعتادة، وسيظهر على الزر «قياس (باقي 2)» ثم «باقي 1».</li><li>بعد الضغطة الثالثة يصبح الزر «آلي» ومعه سرعتك بالثواني، ففعّله بالضغط عليه ليبدأ العدّ.</li><li>يظهر على الزر «إيقاف»، قم بلمسه لإيقاف العدّ الآلي، أو المس الدائرة (أو منطقة العدّاد إذا كان وضع التركيز مفعّلاً) فيتوقف أيضاً.</li></ol>يتوقف العدّ الآلي تلقائياً عند الخروج من التطبيق أو قفل الشاشة. ولا يظهر في الخطوات التي عددها 5 أو أقل.'],
       ['العدّاد', 'التراجع', 'undo', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «تراجع» {i:undo} فوق الدائرة، بجانب زر العدّ الآلي.</p>بعد استخدام العدّ الآلي يظهر زر «تراجع» بجانبه، ويرجع آخر عدّتين. يفيد إذا سبقك العدّ الآلي قليلاً.<p class="g-note"><b>انتبه:</b> التراجع يوقف العدّ الآلي. شغّله مرة أخرى إذا أردت، أو أكمل آخر التسبيحات باللمس المعتاد.</p>'],
@@ -3876,31 +3882,31 @@
       ['العدّاد', 'التصفير', 'reset', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية ← «تصفير» {i:reset}.</p>اضغط «تصفير»، ثم اختر:<ul><li>تصفير الخطوة الحالية فقط.</li><li>تصفير جميع خطوات الذكر والعودة للبداية.</li></ul>'],
       ['العدّاد', 'تبديل مكان العدّاد', 'swap', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية والجهاز بالعرض ← زر «تبديل المكان» {i:swap} فوق العدّاد، أو الإعدادات.</p>عند تدوير الجهاز بالعرض يظهر العدّاد بجانب النص. زر «تبديل المكان» ينقله يميناً أو يساراً حسب يدك. ويمكن تثبيت الاختيار من الإعدادات: «الوضع العرضي: العداد يمين».'],
       ['العدّاد', 'إتمام الذكر', '', '<p class="g-where"><b>المكان:</b> تظهر تلقائياً في الشاشة الرئيسية.</p>عند ختم كل خطوات الذكر تظهر رسالة «تقبّل الله طاعتك» مع زرين: «إعادة الورد» للبدء من جديد، و«الحمد لله» للإغلاق.'],
-      ['التنقل والبحث', 'التنقل بين الأذكار والخطوات', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية، وبطاقة الذكر، وشريط الأذكار.</p>كل ذكر قد يتكون من عدة خطوات (مثل أذكار الصباح: آية الكرسي، ثم المعوذات…).<ul><li><b>الأزرار السفلية:</b> «خطوة» للخطوة السابقة أو التالية داخل الذكر نفسه، و«ذكر» للانتقال للذكر السابق أو التالي.</li><li><b>السحب:</b> اسحب بطاقة الذكر يميناً للانتقال للتالي، ويساراً للرجوع.</li><li><b>أسماء الخطوات</b> أعلى البطاقة: اضغط أي اسم للانتقال إليه مباشرة.</li><li><b>زر رقم الخطوة</b> (مثل «1/22 ▾»): يعرض كل خطوات الذكر لتنتقل لأي منها.</li><li><b>أسماء الأذكار</b> في الشريط العلوي: اضغط أي ذكر لفتحه.</li></ul>الشريط الملوّن أعلى النص يوضح تقدمك في الذكر كاملاً، مثل «0 / 257» أي مجموع مرات التسبيح في كل خطواته.'],
-      ['التنقل والبحث', 'إخفاء الخطوات', 'eye', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← زر رقم الخطوة (مثل «1/22 ▾»).</p>افتح قائمة الخطوات من زر رقم الخطوة، وبجانب كل خطوة زر العين {i:eye} لإخفائها إذا كنت لا تقرؤها، فتتخطاها في التنقل، ولا تُحتسب تسبيحاتها في مجموع الذكر ولا في إتمامه. لإرجاع المخفي اضغط «خطوات مخفية».'],
+      ['التنقل والبحث', 'التنقل بين الأذكار والخطوات', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية، وبطاقة الذكر، وشريط الأذكار.</p>كل ذكر قد يتكون من عدة خطوات (مثل أذكار الصباح: آية الكرسي، ثم المعوذات…).<ul><li><b>الأزرار السفلية:</b> «خطوة» للخطوة السابقة أو التالية داخل الذكر نفسه، و«ذكر» للانتقال للذكر السابق أو التالي.</li><li><b>السحب:</b> اسحب بطاقة الذكر يميناً للانتقال للتالي، ويساراً للرجوع.</li><li><b>أسماء الخطوات</b> أعلى البطاقة: اضغط أي اسم للانتقال إليه مباشرة.</li><li><b>زر رقم الخطوة</b> (مثل «1/22 ▾») في سطر الأدوات: يعرض كل خطوات الذكر لتنتقل لأي منها.</li><li><b>أسماء الأذكار</b> في الشريط العلوي: اضغط أي ذكر لفتحه.</li></ul>الشريط الملوّن أعلى النص يوضح تقدمك في الذكر كاملاً، مثل «0 / 257» أي مجموع مرات التسبيح في كل خطواته.'],
+      ['التنقل والبحث', 'إخفاء الخطوات', 'eye', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← زر رقم الخطوة (مثل «1/22 ▾»).</p>افتح قائمة الخطوات من زر رقم الخطوة، وبجانب كل خطوة زر العين {i:eye} لإخفائها إذا كنت لا تقرؤها، فتتخطاها في التنقل، ولا تُحتسب تسبيحاتها في مجموع الذكر ولا في إتمامه. لإرجاع المخفي اضغط «خطوات مخفية».'],
       ['التنقل والبحث', 'استكمال الورد', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط يظهر أعلى الشاشة.</p>إذا خرجت من ذكر قبل إتمامه يظهر شريط «استكمال الورد». اضغطه للرجوع لنفس المكان، أو ✕ لإخفائه.'],
       ['التنقل والبحث', 'اقتراح الأذكار حسب الوقت', 'clock', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط يظهر أعلى الشاشة. والتشغيل والإيقاف من الإعدادات.</p>يظهر شريط مثل «حان وقت أذكار الصباح • افتح الآن ←» في وقت أذكار الصباح والمساء والنوم. اضغطه لفتح الأذكار مباشرة، أو ✕ لإخفائه. يمكن إيقافه من الإعدادات: «ترشيح الأذكار تلقائياً حسب الوقت» {i:clock}.'],
-      ['التنقل والبحث', 'البحث السريع', 'search', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط الأذكار ← زر العدسة {i:search}.</p>زر العدسة بجانب «الكل ▾» يفتح بحثاً في كل الأذكار. اكتب جزءاً من النص أو العنوان، واضغط النتيجة لفتحها. البحث يشمل نصوص الخطوات داخل الأذكار الطويلة: تظهر الخطوة المطابقة في النتيجة، وعند الضغط ينتقل التطبيق إليها مباشرة. ولا يتأثر البحث بالتشكيل ولا بالهمزات.'],
-      ['التنقل والبحث', 'ذكر عشوائي', 'random', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط الأذكار بجانب العدسة. ويُفعّل من الإعدادات.</p>زر اختياري {i:random} بجانب البحث يفتح ذكراً عشوائياً. فعّله من الإعدادات: «إظهار زر ذكر عشوائي بجانب البحث».'],
-      ['القراءة والخط', 'وضع القراءة بكامل الشاشة', 'fullscreen', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← أيقونة السهمين {i:fullscreen}.</p>يكبّر مساحة النص ويخفي ما حوله، وهو مناسب للأذكار الطويلة. اضغط الأيقونة للتفعيل، واضغطها مرة أخرى للرجوع للوضع القياسي.'],
-      ['القراءة والخط', 'حجم الخط', '', '<p class="g-where"><b>المكان:</b> الإعدادات، وبطاقة الذكر في وضع القراءة.</p><ul><li><b>من الإعدادات:</b> «حجم خط الذكر» يحدد الحجم الأساسي.</li><li><b>أثناء القراءة:</b> في وضع القراءة بكامل الشاشة والعرض المتصل يظهر زرا التصغير والتكبير في البطاقة.</li></ul>يتكيّف الخط تلقائياً ليملأ البطاقة دون أن يخرج النص منها، ويُعاد ضبطه عند تدوير الشاشة.'],
-      ['القراءة والخط', 'عرض الأذكار كصفحة واحدة متصلة', 'continuous', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← أيقونة القائمة {i:continuous}، أو الإعدادات.</p>يعرض كل خطوات الذكر نصاً متصلاً تقرؤه بالتمرير، مثل الكتاب. اضغط الأيقونة للتفعيل، أو فعّله دائماً من الإعدادات: «عرض الأذكار كصفحة واحدة متصلة». مع العدّ ينتقل العرض تلقائياً للخطوة الحالية.'],
+      ['التنقل والبحث', 'البحث السريع', 'search', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← خانة البحث.</p>اضغط «الكل ▾»، وفي النافذة خانة «ابحث عن ذكر للانتقال الفوري» تبحث في كل الأذكار. اكتب جزءاً من النص أو العنوان، واضغط النتيجة لفتحها. البحث يشمل نصوص الخطوات داخل الأذكار الطويلة: تظهر الخطوة المطابقة في النتيجة، وعند الضغط ينتقل التطبيق إليها مباشرة. ولا يتأثر البحث بالتشكيل ولا بالهمزات. لمسح ما كتبته اضغط ✕ داخل الخانة.'],
+      ['التنقل والبحث', 'ذكر عشوائي', 'random', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات. ويُفعّل من الإعدادات.</p>زر اختياري {i:random} في سطر الأدوات يفتح ذكراً عشوائياً. فعّله من الإعدادات: «إظهار زر ذكر عشوائي».'],
+      ['القراءة والخط', 'وضع القراءة بكامل الشاشة', 'fullscreen', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة السهمين {i:fullscreen}.</p>يكبّر مساحة النص ويخفي ما حوله، وهو مناسب للأذكار الطويلة. اضغط الأيقونة للتفعيل. في وضع القراءة تنتقل الأزرار إلى أعلى بطاقة الذكر، فاضغط السهمين هناك للرجوع للوضع القياسي.'],
+      ['القراءة والخط', 'حجم الخط', '', '<p class="g-where"><b>المكان:</b> الإعدادات، وأزرار الذكر في وضع القراءة والعرض المتصل.</p><ul><li><b>من الإعدادات:</b> «حجم خط الذكر» يحدد الحجم الأساسي.</li><li><b>أثناء القراءة:</b> في وضع القراءة بكامل الشاشة والعرض المتصل يظهر زرا التصغير والتكبير بجانب أزرار الذكر.</li></ul>يتكيّف الخط تلقائياً ليملأ البطاقة دون أن يخرج النص منها، ويُعاد ضبطه عند تدوير الشاشة.'],
+      ['القراءة والخط', 'عرض الأذكار كصفحة واحدة متصلة', 'continuous', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>يعرض كل خطوات الذكر نصاً متصلاً تقرؤه بالتمرير، مثل الكتاب. فعّله أو أوقفه من الإعدادات: «عرض الأذكار كصفحة واحدة متصلة». مع العدّ ينتقل العرض تلقائياً للخطوة الحالية.'],
       ['القراءة والخط', 'وضع التركيز (لمس واسع)', '', '<p class="g-where"><b>المكان:</b> الإعدادات.</p>يجعل أي لمسة في منطقة العدّاد تُحسب، وليس الدائرة فقط. فعّله من الإعدادات: «وضع التركيز (لمس واسع)».'],
       ['القراءة والخط', 'إبقاء الشاشة مضاءة', '', '<p class="g-where"><b>المكان:</b> الإعدادات.</p>يمنع الشاشة من الانطفاء أثناء القراءة. فعّله من الإعدادات: «إبقاء الشاشة مضاءة».'],
-      ['القوائم والمفضلة', 'إضافة ذكر للمفضلة أو لقائمة', 'star', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← النجمة {i:star}.</p>تجمع في القائمة الأذكار التي تقرؤها عادة، فتنتقل بينها فقط.<ol><li>افتح الذكر واضغط النجمة {i:star} في بطاقته.</li><li>اختر «الحزمة كاملة» لإضافة الذكر بكل خطواته، أو «هذه الخطوة فقط».</li><li>اختر القائمة (المفضلة أو قائمة من قوائمك)، أو أنشئ قائمة جديدة من «+ إنشاء»، ثم اضغط «تم».</li></ol>'],
+      ['القوائم والمفضلة', 'إضافة ذكر للمفضلة أو لقائمة', 'star', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← النجمة {i:star}.</p>تجمع في القائمة الأذكار التي تقرؤها عادة، فتنتقل بينها فقط.<ol><li>افتح الذكر واضغط النجمة {i:star} في سطر الأدوات.</li><li>اختر «الحزمة كاملة» لإضافة الذكر بكل خطواته، أو «هذه الخطوة فقط».</li><li>اختر القائمة (المفضلة أو قائمة من قوائمك)، أو أنشئ قائمة جديدة من «+ إنشاء»، ثم اضغط «تم».</li></ol>'],
       ['القوائم والمفضلة', 'فتح قائمة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط الأذكار ← «الكل ▾».</p>اضغط «الكل ▾» واختر القائمة، فيظهر في الشريط ما فيها فقط. لعرض كل الأذكار مرة أخرى اختر «الكل».'],
-      ['القوائم والمفضلة', 'إنشاء قائمة جديدة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «+ قائمة»، أو إدارة الأذكار والقوائم {i:manage} ← تبويب «القوائم».</p>من «الكل ▾» اضغط «+ قائمة»، واكتب اسمها. القائمة الفارغة تعرض زرين: «إضافة أذكار» و«حذف القائمة».'],
+      ['القوائم والمفضلة', 'إنشاء قائمة جديدة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «+ قائمة»، أو إدارة الأذكار والقوائم {i:manage} ← تبويب «القوائم».</p>من «الكل ▾» اكتب اسم القائمة في خانة «اسم قائمة جديدة» ثم اضغط «+ قائمة». لمسح ما كتبته اضغط ✕ داخل الخانة. القائمة الفارغة تعرض زرين: «إضافة أذكار» و«حذف القائمة».'],
       ['القوائم والمفضلة', 'نافذة القوائم وفهرس الأذكار', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط الأذكار ← «الكل ▾».</p>في أعلى النافذة أسماء قوائمك، وتحتها فهرس كل الأذكار:<ul><li><b>التبديل بين القوائم:</b> اضغط اسم القائمة لعرضها.</li><li><b>إضافة أذكار بسرعة:</b> اختر القائمة، ثم اضغط النجمة ☆ بجانب أي ذكر في الفهرس لإضافته إليها، أو ★ لإزالته منها. هذه أسرع طريقة لتعبئة قائمة بعدة أذكار مرة واحدة.</li><li><b>حذف قائمة:</b> اضغط ✕ بجانب اسمها. المفضلة لا تُحذف.</li><li>إذا أضفت خطوات من ذكر دون الذكر كاملاً، تظهر تحته علامة مثل «2 خطوات في القائمة».</li></ul>'],
       ['القوائم والمفضلة', 'تعديل قائمة', 'manage', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «القوائم».</p><ol><li>افتح «إدارة الأذكار والقوائم» من الشريط العلوي، ثم تبويب «القوائم».</li><li>رتّب القوائم بالأسهم.</li><li>اضغط «تعديل» على أي قائمة لتغيير اسمها، أو ترتيب أذكارها، أو حذف ذكر منها، أو تغيير عدد تكراره داخلها دون أن يتغير في بقية التطبيق.</li></ol><b>المفضلة:</b> قائمة ثابتة موجودة دائماً، ولا يمكن حذفها مثل القوائم التي تنشئها.'],
       ['إضافة الأذكار وإدارتها', 'إضافة ذكر جديد', 'add', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة {i:add}.</p><ol><li>اضغط {i:add} في الشريط العلوي.</li><li>اكتب عنوان الذكر، وهو الاسم الذي يظهر في شريط الأذكار.</li><li>اكتب نص كل خطوة وعدد تكرارها. اجعل العدد 0 للتسبيح المفتوح بلا حد، واضغط «+ إضافة خطوة أخرى» لإضافة خطوات.</li><li>أضف الفضل والمصدر إن أردت (اختياري)، ثم اضغط «حفظ».</li></ol>'],
-      ['إضافة الأذكار وإدارتها', 'تعديل ذكر أو حذفه أو ترتيبه', 'manage', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار».</p>بجانب كل ذكر ثلاثة أزرار: «تعديل» و«حذف» و«مشاركة». لترتيب الأذكار ثبّت إصبعك على الأيقونة ≡ ثم اسحبها للمكان الذي تريده.'],
+      ['إضافة الأذكار وإدارتها', 'تعديل ذكر أو حذفه أو ترتيبه', 'manage', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار».</p>بجانب كل ذكر زر «⋯»، اضغطه لتظهر الخيارات: «مشاركة» و«تعديل» و«حذف». لترتيب الأذكار ثبّت إصبعك على الأيقونة ≡ ثم اسحبها للمكان الذي تريده.'],
       ['إضافة الأذكار وإدارتها', 'إدارة القوائم', 'manage', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «القوائم».</p><ul><li><b>إنشاء قائمة:</b> اكتب اسمها في الخانة واضغط إنشاء.</li><li><b>الترتيب:</b> استخدم السهمين بجانب كل قائمة لتقديمها أو تأخيرها.</li><li><b>تعديل:</b> لتغيير اسم القائمة، وترتيب أذكارها أو حذف ذكر منها، وتغيير عدد تكرار أي ذكر داخلها.</li><li><b>حذف:</b> يحذف القائمة بعد التأكيد، ولا تُحذف الأذكار نفسها من التطبيق.</li></ul>تُضاف الأذكار للقوائم بالنجمة {i:star} في الشاشة الرئيسية.'],
-      ['إضافة الأذكار وإدارتها', 'مشاركة ذكر مع شخص آخر', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار» ← «مشاركة».</p>زر «مشاركة» بجانب الذكر ينسخ كوداً خاصاً به. أرسله للشخص، فيضيفه عنده من «استيراد كود».'],
+      ['إضافة الأذكار وإدارتها', 'مشاركة ذكر مع شخص آخر', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار» ← «⋯» ← «مشاركة».</p>اضغط «⋯» بجانب الذكر ثم «مشاركة»، فينسخ التطبيق كوداً خاصاً به. أرسله للشخص، فيضيفه عنده من «استيراد كود».'],
       ['إضافة الأذكار وإدارتها', 'النسخ الاحتياطي والاستعادة', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار».</p><ul><li><b>نسخ الكل:</b> ينسخ كوداً فيه كل الأذكار الموجودة عندك: الافتراضية والتي أضفتها أو عدّلتها، بترتيبها. لا يشمل القوائم والمفضلة والإحصائيات والإعدادات. احفظه في الملاحظات مثلاً.</li><li><b>استيراد كود:</b> الصق كود ذكر واحد ليُضاف لأذكارك، أو كود النسخة الكاملة لاسترجاعها، ثم اضغط «استيراد». استيراد النسخة الكاملة يستبدل أذكارك الحالية ويصفّر التقدم فيها.</li></ul>'],
       ['إضافة الأذكار وإدارتها', 'استعادة الأذكار الافتراضية', '', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← إدارة الأذكار والقوائم {i:manage} ← تبويب «الأذكار».</p>يرجع الأذكار الأصلية كما في التطبيق. تظهر نافذة تختار فيها بالضبط ما يتغير، فلا يُحذف شيء دون اختيارك:<ul><li><b>أذكار افتراضية عدّلتها:</b> محدّدة مسبقاً، والمحدّد يرجع لأصله.</li><li><b>أذكار افتراضية حذفتها:</b> محدّدة مسبقاً، والمحدّد يرجع.</li><li><b>أذكار أضفتها بنفسك:</b> غير محدّدة، فتبقى كما هي. لا تُحذف إلا إذا حدّدتها أنت.</li><li><b>خطوات مخفية:</b> محدّدة مسبقاً، والمحدّد يظهر من جديد.</li></ul>قوائمك الشخصية والمفضلة تبقى كما هي، ويُزال منها فقط أي ذكر حذفته في هذه النافذة.<p class="g-note"><b>انتبه:</b> راجع الاختيارات بعناية قبل التأكيد. أي ذكر معدّل تركته محدّداً يرجع لأصله وتضيع تعديلاتك عليه، وأي ذكر أضفته وحدّدته يُحذف ويُزال من قوائمك. ألغِ تحديد أي شيء تريد إبقاءه كما هو.</p>'],
       ['الإحصائيات والموسوعة والمشاركة', 'الإحصائيات والهدف اليومي', 'stats', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة الإحصائيات {i:stats}.</p><ul><li>تسبيحات اليوم، والإجمالي الكلي، وعدد الأيام المتتالية.</li><li>تقدّم الهدف اليومي.</li><li>الالتزام في آخر 7 أيام، واليوم الداكن يعني أنك أتممت الهدف فيه.</li><li>الأذكار التي قرأتها اليوم، والأذكار والخطوات التي لم تُقرأ بعد.</li></ul>حدّد هدفك من الإعدادات: «الهدف اليومي للتسبيح». اجعله 0 لإخفاء شريط الهدف.'],
       ['الإحصائيات والموسوعة والمشاركة', 'موسوعة الفضل والمصادر', 'book', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة الكتاب {i:book}.</p>ابحث بنص الذكر أو فضله أو مصدره. تظهر لك الفضيلة والمصدر كاملين، ومكان الذكر في التطبيق مع زر للانتقال إليه.'],
-      ['الإحصائيات والموسوعة والمشاركة', 'مشاركة الذكر كصورة ستوري', 'image', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر ← أيقونة الصورة {i:image}.</p>يُنشئ التطبيق بطاقة بمقاس الستوري فيها اسم المجموعة والذكر ورمز QR للتطبيق. اضغط «مشاركة / حفظ» لإرسالها أو حفظها في الصور.'],
+      ['الإحصائيات والموسوعة والمشاركة', 'مشاركة الذكر كصورة ستوري', 'image', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة الصورة {i:image}.</p>يُنشئ التطبيق بطاقة بمقاس الستوري فيها اسم المجموعة والذكر ورمز QR للتطبيق. اضغط «مشاركة / حفظ» لإرسالها أو حفظها في الصور.'],
       ['المظهر والإعدادات', 'الثيمات', 'settings', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>اختر لون الواجهة من الثيمات الفاتحة أو الغامقة.'],
       ['المظهر والإعدادات', 'الوضع الليلي التلقائي', 'moon', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>ينتقل التطبيق للثيم الغامق بعد غروب الشمس، ويعود للفاتح بعد شروقها، حسب الشروق والغروب في منطقتك تلقائياً. فعّله من «الوضع الليلي التلقائي بعد الغروب» {i:moon}.'],
       ['المظهر والإعدادات', 'ترشيح الأذكار تلقائياً حسب الوقت', 'clock', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>يظهر في أعلى الشاشة الرئيسية شريط يقترح أذكار الوقت: أذكار الصباح في أول النهار، وأذكار المساء في آخره قبل الغروب، وأذكار النوم في الليل. تُضبط هذه الفترات تلقائياً حسب الشروق والغروب في منطقتك. اضغط الشريط لفتح الأذكار، أو ✕ لإخفائه. يظهر الشريط مرة واحدة في كل فترة.'],
@@ -3930,6 +3936,10 @@
       });
       if (!n) html = '<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:13.5px;">لا توجد نتائج مطابقة لبحثك</div>';
       list.innerHTML = html;
+    }
+    function clearInputX(btn) {
+      const inp = btn && btn.parentElement ? btn.parentElement.querySelector('input') : null; if (!inp) return;
+      inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus();
     }
     function clearGuideSearch() {
       const inp = document.getElementById('guideSearchInput');
