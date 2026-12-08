@@ -2301,6 +2301,7 @@
       const savedCont = localStorage.getItem('tasbih_continuous_mode') === 'true';
       document.body.classList.toggle('continuous-mode', savedCont);
       updateFontPill();
+      applyViewportGapFix();
       const contBtn = document.getElementById('continuousModeBtn');
       if (contBtn) contBtn.classList.toggle('fav-active', savedCont);
       applyAppearance(); applyWakeLock(); updateSyncUI(); render(true);
@@ -4617,6 +4618,28 @@
       }
     }
     // تشخيص مؤقت (v200): قياس الفراغ تحت أزرار التنقل على الجهاز. يُحذف بعد الإصلاح.
+    // خلل iOS في تطبيقات الشاشة الرئيسية: ارتفاع الصفحة أقصر من الشاشة بمقدار منطقة الساعة، فيبقى شريط فاضي تحت التطبيق.
+    // نمدّ #app لتحت بنفس الفرق، وبس إذا كان التطبيق مفتوح من الشاشة الرئيسية والفرق بين 20 و120 بكسل.
+    let viewportGapFix = 0;
+    function applyViewportGapFix() {
+      const app = document.getElementById('app'); if (!app) return;
+      let fix = 0;
+      try {
+        const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        if (standalone) {
+          const portrait = window.innerHeight >= window.innerWidth;
+          const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+          const diff = Math.round(sh - window.innerHeight);
+          if (diff > 20 && diff < 120) fix = diff;
+        }
+      } catch (e) { fix = 0; }
+      if (fix === viewportGapFix) return;
+      viewportGapFix = fix;
+      app.style.bottom = fix ? (-fix) + 'px' : '';
+      if (typeof fitDhikrTextToCard === 'function') requestAnimationFrame(() => fitDhikrTextToCard());
+    }
+    window.addEventListener('resize', applyViewportGapFix);
+    window.addEventListener('orientationchange', () => setTimeout(applyViewportGapFix, 300));
     function updateLayoutDiag() {
       const el = document.getElementById('layoutDiag'); if (!el) return;
       try {
@@ -4633,7 +4656,8 @@
         el.textContent = 'diag: inner ' + window.innerWidth + 'x' + window.innerHeight + ' | vv ' + vv + ' | screen ' + screen.width + 'x' + screen.height +
           ' | safe ' + r(sTop) + '/' + r(sBot) + ' | app ' + (ar ? r(ar.top) + '-' + r(ar.bottom) : '-') + ' pb ' + (app ? getComputedStyle(app).paddingBottom : '-') +
           ' | nav bottom ' + (cr ? r(cr.bottom) : '-') + ' gap ' + (cr ? r(window.innerHeight - cr.bottom) : '-') +
-          ' | main pb ' + (mainEl ? getComputedStyle(mainEl).paddingBottom : '-') + ' | ' + (standalone ? 'standalone' : 'browser') + ' | dpr ' + window.devicePixelRatio;
+          ' | main pb ' + (mainEl ? getComputedStyle(mainEl).paddingBottom : '-') + ' | ' + (standalone ? 'standalone' : 'browser') + ' | dpr ' + window.devicePixelRatio +
+          ' | fix ' + viewportGapFix + ' | nav to screen ' + (cr ? r(Math.max(screen.width, screen.height) - cr.bottom) : '-');
       } catch (e) { el.textContent = 'diag error: ' + e.message; }
     }
     function openSettingsModal() {
