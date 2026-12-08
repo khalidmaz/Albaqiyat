@@ -179,6 +179,9 @@
     .reading-font-pill button { background: transparent; border: none; color: var(--primary-color); width: 32px; height: 100%; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; touch-action: manipulation; }
     .reading-font-pill button:active { background: var(--primary-color); color: #ffffff; }
     .reading-font-pill .pill-sep { width: 1px; height: 14px; background: var(--primary-color); opacity: 0.35; }
+    .reading-font-pill .pill-val { min-width: 22px; text-align: center; font-size: 12.5px; font-weight: 800; color: var(--primary-color); font-variant-numeric: tabular-nums; pointer-events: none; }
+    .reading-font-pill button.at-limit { opacity: 0.3; }
+    .reading-font-pill button { width: 30px; }
 
     /* زر تبديل مكان العداد (يظهر في الوضع العرضي فقط) */
     .landscape-swap-btn { display: none; }
@@ -368,6 +371,8 @@
     .card-top { min-height: 36px; }
     .card-body { overscroll-behavior: contain; }
     .save-toast { position: fixed; top: calc(var(--safe-top) + 8px); left: 50%; transform: translate(-50%, -10px); max-width: min(90vw, 440px); text-align: center; font-size: 12.5px; line-height: 1.5; padding: 7px 16px; border: 1px solid var(--primary-color); border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22); pointer-events: none; z-index: 500; transition: opacity 0.25s ease, transform 0.25s ease; }
+    .save-toast.show { transform: translate(-50%, 0); }
+    .save-toast { top: auto; bottom: var(--toast-bottom, calc(env(safe-area-inset-bottom, 0px) + 80px)); transform: translate(-50%, 10px); }
     .save-toast.show { transform: translate(-50%, 0); }
     .banner-layer { position: relative; height: 0; flex-shrink: 0; z-index: 30; }
     .banner-layer .resume-banner { position: absolute; top: 4px; left: 16px; right: 16px; margin: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22); }
@@ -583,11 +588,11 @@
         </div>
         <div class="tg tg-view">
           <div class="reading-font-pill" role="group" aria-label="حجم الخط">
-          <button type="button" onclick="adjustReadingFontSize(-2)" title="تصغير الخط">
+          <button type="button" class="pill-minus" onclick="adjustReadingFontSize(-2)" title="تصغير الخط">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
-          <span class="pill-sep"></span>
-          <button type="button" onclick="adjustReadingFontSize(2)" title="تكبير الخط">
+          <span class="pill-val" aria-live="polite">24</span>
+          <button type="button" class="pill-plus" onclick="adjustReadingFontSize(2)" title="تكبير الخط">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
           </div>
@@ -1738,7 +1743,11 @@
     let cloudKeyCache = { code: '', key: '' };
     let heavySaveTimer = null;
     function showSaveToast(msg = 'تم الحفظ', duration = 1600) {
-      const toast = document.getElementById('saveToast'); toast.textContent = msg; toast.classList.add('show');
+      const toast = document.getElementById('saveToast'); toast.textContent = msg;
+      const bc = document.querySelector('.bottom-controls');
+      if (bc && bc.offsetHeight) { const top = bc.getBoundingClientRect().top; if (top > 0) toast.style.setProperty('--toast-bottom', Math.round(window.innerHeight - top + 8) + 'px'); }
+      else toast.style.removeProperty('--toast-bottom');
+      toast.classList.add('show');
       clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
     }
     async function getCloudKey() {
@@ -2128,9 +2137,7 @@
     function setDhikrTextContent(el, t) {
       if (String(t || '').includes('\n')) el.innerHTML = dhikrParasHtml(t); else el.textContent = t || '';
     }
-    // وضع القراءة: النص يبدأ مالي البطاقة، وزرّا الخط يكبّرانه أو يصغّرانه من هذا الحجم (readingFontDelta)
-    let readingFontDelta = (() => { try { const v = parseInt(localStorage.getItem('tasbih_reading_font_delta'), 10); return isNaN(v) ? 0 : Math.max(-60, Math.min(60, v)); } catch (e) { return 0; } })();
-    let lastFitBase = 0, lastFitFinal = 0;
+    try { localStorage.removeItem('tasbih_reading_font_delta'); } catch (e) {}
         function fitDhikrTextToCard() {
       const cardBody = document.querySelector('.card-body');
       const textEl = document.getElementById('dhikrText');
@@ -2160,13 +2167,6 @@
           best = Math.floor(lo * 4) / 4;
         }
       }
-      lastFitBase = best;
-      const rd = isReading ? readingFontDelta : 0;
-      if (rd) {
-        best = Math.max(16, Math.min(84, best + rd));
-        if (rd > 0) { setSize(best); lastFitFinal = best; return; }
-      }
-      lastFitFinal = best;
       setSize(best);
       if (best <= 16) return;
       let lh = minLH;
@@ -2300,6 +2300,7 @@
       if (state.activeIndex >= state.adhkar.length || state.activeIndex < 0) state.activeIndex = 0;
       const savedCont = localStorage.getItem('tasbih_continuous_mode') === 'true';
       document.body.classList.toggle('continuous-mode', savedCont);
+      updateFontPill();
       const contBtn = document.getElementById('continuousModeBtn');
       if (contBtn) contBtn.classList.toggle('fav-active', savedCont);
       applyAppearance(); applyWakeLock(); updateSyncUI(); render(true);
@@ -3922,7 +3923,7 @@
       ['التنقل والبحث', 'البحث السريع', 'search', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← خانة البحث.</p>اضغط «الكل ▾»، وفي النافذة خانة «ابحث عن ذكر للانتقال الفوري» تبحث في كل الأذكار. اكتب جزءاً من النص أو العنوان، واضغط النتيجة لفتحها. البحث يشمل نصوص الخطوات داخل الأذكار الطويلة: تظهر الخطوة المطابقة في النتيجة، وعند الضغط ينتقل التطبيق إليها مباشرة. ولا يتأثر البحث بالتشكيل ولا بالهمزات. لمسح ما كتبته اضغط ✕ داخل الخانة.'],
       ['التنقل والبحث', 'ذكر عشوائي', 'random', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات. ويُفعّل من الإعدادات.</p>زر اختياري {i:random} في سطر الأدوات يفتح ذكراً عشوائياً. فعّله من الإعدادات: «إظهار زر ذكر عشوائي».'],
       ['القراءة والخط', 'وضع القراءة بكامل الشاشة', 'fullscreen', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة السهمين {i:fullscreen}.</p>يكبّر مساحة النص ويخفي ما حوله، وهو مناسب للأذكار الطويلة. اضغط الأيقونة للتفعيل. في وضع القراءة تنتقل الأزرار إلى أعلى بطاقة الذكر، وتختفي أسماء الخطوات لتتسع الأزرار، فتنقّل بين الخطوات من زر رقم الخطوة (مثل «10/22 ▾») أو أزرار «خطوة» السفلية. اضغط السهمين في أعلى البطاقة للرجوع للوضع القياسي.'],
-      ['القراءة والخط', 'حجم الخط', '', '<p class="g-where"><b>المكان:</b> الإعدادات، وأزرار الذكر في وضع القراءة والعرض المتصل.</p><ul><li><b>من الإعدادات:</b> «حجم خط الذكر» يحدد الحجم الأساسي.</li><li><b>في العرض المتصل:</b> زرا التصغير والتكبير في سطر الأدوات يغيّران حجم الخط مباشرة.</li><li><b>في وضع القراءة بكامل الشاشة:</b> يبدأ النص مالئاً البطاقة، ثم يكبّره زر التكبير أكثر (فتمرّر داخل البطاقة لإكمال القراءة)، ويصغّره زر التصغير. ويحفظ التطبيق هذا التعديل لوضع القراءة.</li></ul>مع كل ضغطة تظهر رسالة بحجم الخط، وعند الوصول للحد تظهر «هذا أكبر حجم للخط» أو «هذا أصغر حجم للخط». وفي الوضع القياسي يتكيّف الخط تلقائياً ليملأ البطاقة دون أن يخرج النص منها، ويُعاد ضبطه عند تدوير الشاشة.'],
+      ['القراءة والخط', 'حجم الخط', '', '<p class="g-where"><b>المكان:</b> الإعدادات، وأزرار الذكر في وضع القراءة والعرض المتصل.</p><ul><li><b>من الإعدادات:</b> «حجم خط الذكر» يحدد الحجم الأساسي.</li><li><b>أثناء القراءة:</b> في وضع القراءة بكامل الشاشة والعرض المتصل يظهر زر الخط «− 24 +» بجانب أزرار الذكر، والرقم في وسطه هو حجم الخط الحالي ويتغير مع كل ضغطة. عند الوصول للحد يبهت طرف الزر وتظهر رسالة «هذا أكبر حجم للخط» أو «هذا أصغر حجم للخط».</li></ul>في الوضع القياسي ووضع القراءة يتكيّف الخط تلقائياً ليملأ البطاقة دون أن يخرج النص منها، لذلك قد لا يظهر أثر الزر في الأذكار الطويلة، ويظهر بوضوح في العرض المتصل. ويُعاد ضبط الخط عند تدوير الشاشة.'],
       ['القراءة والخط', 'عرض الأذكار كصفحة واحدة متصلة', 'continuous', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة الصفحة المتصلة {i:continuous}، أو الإعدادات {i:settings}.</p>يعرض كل خطوات الذكر نصاً متصلاً تقرؤه بالتمرير، مثل الكتاب. اضغط الأيقونة للتفعيل أو الإيقاف، أو من الإعدادات: «عرض الأذكار كصفحة واحدة متصلة». مع العدّ ينتقل العرض تلقائياً للخطوة الحالية.'],
       ['القراءة والخط', 'وضع التركيز (لمس واسع)', '', '<p class="g-where"><b>المكان:</b> الإعدادات.</p>يجعل أي لمسة في منطقة العدّاد تُحسب، وليس الدائرة فقط. فعّله من الإعدادات: «وضع التركيز (لمس واسع)».'],
       ['القراءة والخط', 'إبقاء الشاشة مضاءة', '', '<p class="g-where"><b>المكان:</b> الإعدادات.</p>يمنع الشاشة من الانطفاء أثناء القراءة. فعّله من الإعدادات: «إبقاء الشاشة مضاءة».'],
@@ -4650,6 +4651,7 @@
       if (isNaN(parsed)) return;
       state.fontSize = parsed;
       document.documentElement.style.setProperty('--dhikr-font-size', parsed + 'px');
+      updateFontPill();
       const valEl = document.getElementById('fontSizeVal');
       if (valEl) valEl.textContent = parsed;
       const sliderEl = document.getElementById('fontSlider');
@@ -4661,23 +4663,21 @@
       }, 160);
     }
     function adjustReadingFontSize(delta) {
-      if (document.body.classList.contains('reading-mode') && !document.body.classList.contains('continuous-mode')) {
-        if (!lastFitBase) fitDhikrTextToCard();
-        const nextDelta = readingFontDelta + delta, fin = lastFitBase + nextDelta;
-        if (fin < 16 || fin > 84) { showSaveToast(delta > 0 ? 'هذا أكبر حجم للخط' : 'هذا أصغر حجم للخط'); return; }
-        readingFontDelta = nextDelta;
-        lsSet('tasbih_reading_font_delta', readingFontDelta);
-        fitDhikrTextToCard();
-        showSaveToast(`حجم الخط: ${Math.round(lastFitFinal)}`);
-        return;
-      }
       const nextSize = Math.min(48, Math.max(18, state.fontSize + delta));
       if (nextSize === state.fontSize) {
         showSaveToast(delta > 0 ? 'هذا أكبر حجم للخط' : 'هذا أصغر حجم للخط');
         return;
       }
       setFontSize(nextSize);
-      showSaveToast(`حجم الخط: ${nextSize}`);
+    }
+    function updateFontPill() {
+      const v = state.fontSize;
+      document.querySelectorAll('.reading-font-pill').forEach(p => {
+        const val = p.querySelector('.pill-val'); if (val) val.textContent = v;
+        const mn = p.querySelector('.pill-minus'), mx = p.querySelector('.pill-plus');
+        if (mn) mn.classList.toggle('at-limit', v <= 18);
+        if (mx) mx.classList.toggle('at-limit', v >= 48);
+      });
     }
     function setDailyGoal(val) { const g = parseInt(val, 10); state.dailyGoal = isNaN(g) || g < 0 ? 0 : g; lsSet('tasbih_dailygoal_v63', state.dailyGoal); updateDailyGoalUI(); if (state.syncCode) pushToCloud(); showSaveToast('تم حفظ الهدف اليومي'); }
     function toggleAutoTimeList(val) { state.autoTimeList = val; lsSet('tasbih_autotime_v63', val); if (val) applyTimeAutomations(); else hideTimeSuggestionBanner(); render(); showSaveToast('تم الحفظ'); }
