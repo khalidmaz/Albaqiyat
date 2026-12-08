@@ -1746,7 +1746,17 @@
     function showSaveToast(msg = 'تم الحفظ', duration = 1600) {
       const toast = document.getElementById('saveToast'); toast.textContent = msg;
       const bc = document.querySelector('.bottom-controls');
-      if (bc && bc.offsetHeight) { const top = bc.getBoundingClientRect().top; if (top > 0) toast.style.setProperty('--toast-bottom', Math.round(window.innerHeight - top + 8) + 'px'); }
+      if (bc && bc.offsetHeight) {
+        let top = bc.getBoundingClientRect().top;
+        // وضع القراءة: العداد قريب من الأزرار، فالرسالة تطلع فوق دائرة العداد بدل ما تغطيها
+        const ring = document.body.classList.contains('reading-mode') ? document.getElementById('ringWrapper') : null;
+        if (ring && ring.offsetHeight) {
+          const rr = ring.getBoundingClientRect(), tw = toast.offsetWidth || 160, th = toast.offsetHeight || 34, cx = window.innerWidth / 2;
+          const overlapX = rr.left < cx + tw / 2 && rr.right > cx - tw / 2;
+          if (overlapX && top - 8 - th < rr.bottom && rr.top > th + 16) top = Math.min(top, rr.top);
+        }
+        if (top > 0) toast.style.setProperty('--toast-bottom', Math.round(window.innerHeight - top + 8) + 'px');
+      }
       else toast.style.removeProperty('--toast-bottom');
       toast.classList.add('show');
       clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
@@ -2426,26 +2436,34 @@
       if (target > 0) { const ratio = Math.max(0, Math.min(1, (target - current) / target)); circle.style.strokeDashoffset = circumference * (1 - ratio); }
       else { const mod = (current % 33) / 33; circle.style.strokeDashoffset = current === 0 ? circumference : circumference * (1 - mod); }
     }
-    let resumeTargetIdx = -1, resumeDismissedId = '', resumeAutoHideTimer = null, lastShownResumeKey = '';
+    // شريط «استكمال»: يظهر فقط عند فتح التطبيق أو الانتقال لذكر آخر، لا مع ضغطات العداد.
+    // زر ✕ يخفيه لكل الأذكار الناقصة حتى تنتقل لذكر آخر أو يبدأ يوم جديد.
+    let resumeTargetIdx = -1, resumeDismissedDay = '', resumeAutoHideTimer = null, lastShownResumeKey = '', resumeCtxId = null;
     function updateResumeBanner() {
       const banner = document.getElementById('resumeBanner');
       const txt = document.getElementById('resumeBannerText');
       const timeBanner = document.getElementById('timeSuggestBanner');
       if (!banner || !txt) return;
+      const currentDhikr = getCurrentDhikr();
+      const curId = currentDhikr ? currentDhikr.id : '';
+      const ctxChanged = curId !== resumeCtxId;
+      resumeCtxId = curId;
+      if (ctxChanged) resumeDismissedDay = '';
       if (timeBanner && timeBanner.classList.contains('show')) {
         banner.classList.remove('show');
         return;
       }
-      const currentDhikr = getCurrentDhikr();
-      const inProgIdx = state.adhkar.findIndex((d, idx) => idx !== state.activeIndex && d.id !== resumeDismissedId && visibleStepIdxs(d).length > 1 && hasActiveProgress(d));
+      const dismissed = resumeDismissedDay !== '' && resumeDismissedDay === getTodayStr();
+      const inProgIdx = dismissed ? -1 : state.adhkar.findIndex((d, idx) => idx !== state.activeIndex && visibleStepIdxs(d).length > 1 && hasActiveProgress(d));
       if (inProgIdx >= 0 && currentDhikr) {
         const d = state.adhkar[inProgIdx];
         const prog = getDhikrProgress(d);
         const rKey = `${d.id}_${prog.stepIndex}`;
+        if (!ctxChanged && !banner.classList.contains('show')) return;
         resumeTargetIdx = inProgIdx;
         const rVis = visibleStepIdxs(d);
         txt.textContent = `استكمال «${d.title}» (خطوة ${Math.max(0, rVis.indexOf(prog.stepIndex)) + 1} من ${rVis.length})`;
-        if (lastShownResumeKey !== rKey) {
+        if (ctxChanged && lastShownResumeKey !== rKey) {
           lastShownResumeKey = rKey;
           banner.classList.add('show');
           clearTimeout(resumeAutoHideTimer);
@@ -2470,7 +2488,7 @@
     function dismissResumeBanner(e) {
       if (e) e.stopPropagation();
       clearTimeout(resumeAutoHideTimer);
-      if (resumeTargetIdx >= 0 && state.adhkar[resumeTargetIdx]) resumeDismissedId = state.adhkar[resumeTargetIdx].id;
+      resumeDismissedDay = getTodayStr();
       document.getElementById('resumeBanner').classList.remove('show');
       if (typeof fitDhikrTextToCard === 'function') fitDhikrTextToCard();
     }
@@ -3919,7 +3937,7 @@
       ['العدّاد', 'إتمام الذكر', '', '<p class="g-where"><b>المكان:</b> تظهر تلقائياً في الشاشة الرئيسية.</p>عند ختم كل خطوات الذكر تظهر رسالة «تقبّل الله طاعتك» مع زرين: «إعادة الورد» للبدء من جديد، و«الحمد لله» للإغلاق.'],
       ['التنقل والبحث', 'التنقل بين الأذكار والخطوات', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية، وبطاقة الذكر، وشريط الأذكار.</p>كل ذكر قد يتكون من عدة خطوات (مثل أذكار الصباح: آية الكرسي، ثم المعوذات…).<ul><li><b>الأزرار السفلية:</b> «خطوة» للخطوة السابقة أو التالية داخل الذكر نفسه، و«ذكر» للانتقال للذكر السابق أو التالي.</li><li><b>السحب:</b> اسحب بطاقة الذكر يميناً للانتقال للتالي، ويساراً للرجوع.</li><li><b>أسماء الخطوات</b> أعلى البطاقة: اضغط أي اسم للانتقال إليه مباشرة.</li><li><b>زر رقم الخطوة</b> (مثل «1/22 ▾») في سطر الأدوات: يعرض كل خطوات الذكر لتنتقل لأي منها.</li><li><b>أسماء الأذكار</b> في الشريط العلوي: اضغط أي ذكر لفتحه.</li></ul>الشريط الملوّن أعلى النص يوضح تقدمك في الذكر كاملاً، مثل «0 / 257» أي مجموع مرات التسبيح في كل خطواته.'],
       ['التنقل والبحث', 'إخفاء الخطوات', 'eye', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← زر رقم الخطوة (مثل «1/22 ▾»).</p>افتح قائمة الخطوات من زر رقم الخطوة، وبجانب كل خطوة زر العين {i:eye} لإخفائها إذا كنت لا تقرؤها، فتتخطاها في التنقل، ولا تُحتسب تسبيحاتها في مجموع الذكر ولا في إتمامه. لإرجاع المخفي اضغط «خطوات مخفية».'],
-      ['التنقل والبحث', 'استكمال الورد', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط يظهر أعلى الشاشة.</p>إذا خرجت من ذكر قبل إتمامه يظهر شريط «استكمال الورد». اضغطه للرجوع لنفس المكان، أو ✕ لإخفائه.'],
+      ['التنقل والبحث', 'استكمال الورد', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط يظهر أعلى الشاشة.</p>إذا خرجت من ذكر قبل إتمامه يظهر شريط مثل «استكمال «أذكار الصباح» (خطوة 3 من 22)» عند فتح التطبيق أو الانتقال إلى ذكر آخر، ولا يظهر أثناء العدّ. اضغطه للرجوع لنفس المكان، أو ✕ لإخفائه، فلا يظهر لأي ذكر ناقص حتى تنتقل إلى ذكر آخر أو يبدأ يوم جديد.'],
       ['التنقل والبحث', 'اقتراح الأذكار حسب الوقت', 'clock', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط يظهر أعلى الشاشة. والتشغيل والإيقاف من الإعدادات.</p>يظهر شريط مثل «حان وقت أذكار الصباح • افتح الآن ←» في وقت أذكار الصباح والمساء والنوم. اضغطه لفتح الأذكار مباشرة، أو ✕ لإخفائه. يمكن إيقافه من الإعدادات: «ترشيح الأذكار تلقائياً حسب الوقت» {i:clock}.'],
       ['التنقل والبحث', 'البحث السريع', 'search', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← خانة البحث.</p>اضغط «الكل ▾»، وفي النافذة خانة «ابحث عن ذكر للانتقال الفوري» تبحث في كل الأذكار. اكتب جزءاً من النص أو العنوان، واضغط النتيجة لفتحها. البحث يشمل نصوص الخطوات داخل الأذكار الطويلة: تظهر الخطوة المطابقة في النتيجة، وعند الضغط ينتقل التطبيق إليها مباشرة. ولا يتأثر البحث بالتشكيل ولا بالهمزات. لمسح ما كتبته اضغط ✕ داخل الخانة.'],
       ['التنقل والبحث', 'ذكر عشوائي', 'random', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات. ويُفعّل من الإعدادات.</p>زر اختياري {i:random} في سطر الأدوات يفتح ذكراً عشوائياً. فعّله من الإعدادات: «إظهار زر ذكر عشوائي».'],
