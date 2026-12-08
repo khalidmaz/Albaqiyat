@@ -395,9 +395,13 @@
     /* نص الهدف اليومي يتحرك مع شريط الهدف تحت خط الهيدر */
     header.has-goal { min-height: 56px; }
     .daily-goal-label { left: auto; right: 50%; bottom: auto; top: calc(100% + 5px); transform: translateX(50%); transition: right 0.3s ease; z-index: 11; }
-    body.has-goal-label .tabs-wrapper { padding-top: 8px; }
+    body.has-goal-label .tabs-wrapper { padding-top: 18px; }
+    @media (orientation: landscape) and (min-width: 560px) {
+      header, header.has-goal { min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
+    }
     @media (orientation: landscape) and (max-height: 550px) {
-      body.has-goal-label .tabs-wrapper { padding-top: 3px; }
+      header, header.has-goal { padding-top: 3px; padding-bottom: 3px; }
+      body.has-goal-label .tabs-wrapper { padding-top: 16px; }
     }
     /* زر الإغلاق العلوي في النوافذ */
     .modal-x-btn { margin-inline-start: auto; flex-shrink: 0; background: var(--primary-light); color: var(--primary-color); border: 1px solid var(--primary-color); border-radius: 10px; padding: 5px 11px; font-size: 13px; font-weight: 800; line-height: 1.2; cursor: pointer; font-family: inherit; }
@@ -462,7 +466,10 @@
     .tools-row { display: flex; align-items: center; gap: 8px; padding: 3px 16px; min-height: 40px; background: var(--bg-color); flex-shrink: 0; direction: rtl; min-width: 0; }
     .tools-row .daily-goal-label { display: none; position: static; transform: none; left: auto; right: auto; top: auto; bottom: auto; font-size: 13px; line-height: 1.2; font-weight: 800; color: var(--primary-color); white-space: nowrap; direction: rtl; flex-shrink: 0; pointer-events: none; }
     .card-tools { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; direction: rtl; flex-shrink: 0; }
-    .card-tools .tg { display: flex; align-items: center; gap: 5px; }
+    .card-tools .tg { display: flex; align-items: center; gap: 5px; position: relative; }
+    .card-tools .tg + .tg::before { content: ""; position: absolute; right: -6.5px; top: 7px; bottom: 7px; width: 1px; background: var(--primary-color); opacity: 0.25; pointer-events: none; }
+    .card-tools .tg-find[style*="none"] + .tg::before, .card-top .card-tools .tg-dhikr::before { display: none; }
+    .tools-row.tight .card-tools .tg + .tg::before { right: -5px; }
     .card-tools .fav-icon-btn { width: 36px; height: 34px; border-radius: 11px; }
     .card-tools .fav-icon-btn .ico-sm { width: 17px; height: 17px; }
     .card-tools .step-count-btn { height: 34px; padding: 0 9px; font-size: 12.5px; border-radius: 11px; }
@@ -484,11 +491,13 @@
     .card-top .card-tools .from-tabs { display: none !important; }
     header .tools-row ~ .header-actions { flex-shrink: 0; }
     @media (orientation: portrait) {
-      header, header.has-goal { min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
-      .tools-row { min-height: 36px; padding-top: 2px; padding-bottom: 2px; }
+      header, header.has-goal { min-height: 0; padding-top: 3px; padding-bottom: 3px; }
+      .tools-row { min-height: 0; padding-top: 0; padding-bottom: 4px; justify-content: center; }
+      .tools-row:not(.in-header) .card-tools { margin: 0; }
       .card-tools .fav-icon-btn, .card-tools .step-count-btn, .card-tools .reading-font-pill { height: 32px; }
-      .tabs-wrapper { min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
-      body.has-goal-label .tabs-wrapper { padding-top: 4px; }
+      .tabs-wrapper { min-height: 0; padding-top: 6px; padding-bottom: 6px; }
+      body.has-goal-label .tabs-wrapper { padding-top: 14px; }
+      .tabs-wrapper .list-filter-btn, .tabs-bar .dhikr-chip { height: 32px; padding-top: 0; padding-bottom: 0; }
       main { padding-top: 2px; }
       .card-top { min-height: 30px; padding-bottom: 5px; margin-bottom: 2px; }
     }
@@ -539,9 +548,16 @@
         </button>
       </div>
       <div class="daily-goal-track" id="dailyGoalTrack"><div class="daily-goal-fill" id="dailyGoalFill"></div></div>
-    </header>
-    <div class="tools-row" id="toolsRow">
       <div class="daily-goal-label" id="goalCountdownText" aria-live="off"></div>
+    </header>
+<div class="tabs-wrapper">
+      <button type="button" class="list-filter-btn" id="listFilterBtn" onclick="openIndexModal()">
+        <span id="activeListLabel">الكل</span>
+        <span>▾</span>
+      </button>
+      <div class="tabs-bar" id="tabsBar"></div>
+    </div>
+    <div class="tools-row" id="toolsRow">
       <div class="card-tools" id="cardTools">
         <div class="tg tg-find from-tabs" id="toolsFindGroup">
           <button type="button" class="fav-icon-btn from-tabs" id="randomDhikrBtn" onclick="pickRandomDhikr()" title="اختيار ذكر عشوائي" style="display:none;">
@@ -567,6 +583,9 @@
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
           </div>
+          <button type="button" class="fav-icon-btn" id="continuousModeBtn" onclick="toggleContinuousMode()" title="عرض كصفحة واحدة متصلة">
+          <svg class="ico-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
           <button type="button" class="fav-icon-btn" id="readingModeBtn" onclick="toggleReadingMode()" title="وضع القراءة بكامل الشاشة">
           <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           </button>
@@ -574,13 +593,6 @@
       </div>
     </div>
 
-<div class="tabs-wrapper">
-      <button type="button" class="list-filter-btn" id="listFilterBtn" onclick="openIndexModal()">
-        <span id="activeListLabel">الكل</span>
-        <span>▾</span>
-      </button>
-      <div class="tabs-bar" id="tabsBar"></div>
-    </div>
     <div class="banner-layer">
       <div class="resume-banner" id="timeSuggestBanner" onclick="acceptTimeSuggestion()">
         <span id="timeSuggestText">حان وقت أذكار الصباح • افتح الآن ←</span>
@@ -2314,7 +2326,8 @@
     function layoutToolsRow() {
       const row = document.getElementById('toolsRow'), tools = document.getElementById('cardTools');
       const hdr = document.querySelector('header'), cardTop = document.querySelector('#dhikrCard .card-top');
-      if (!row || !tools || !hdr || !cardTop) return;
+      const tabsW = document.querySelector('.tabs-wrapper');
+      if (!row || !tools || !hdr || !cardTop || !tabsW) return;
       const reading = document.body.classList.contains('reading-mode');
       const land = window.matchMedia('(orientation: landscape) and (min-width: 560px)').matches;
       const key = reading ? 'card' : (land ? 'header' : 'row');
@@ -2327,7 +2340,7 @@
           if (row.parentElement !== hdr) hdr.insertBefore(row, acts);
           row.classList.add('in-header');
         } else {
-          if (row.parentElement === hdr || row.previousElementSibling !== hdr) hdr.after(row);
+          if (row.parentElement === hdr || row.previousElementSibling !== tabsW) tabsW.after(row);
           row.classList.remove('in-header');
         }
         row.classList.remove('tight', 'tighter');
@@ -2343,7 +2356,7 @@
     window.addEventListener('resize', () => layoutToolsRow());
     let lastGoalPct = 0;
     function positionGoalLabel(pct) {
-      if (typeof layoutToolsRow === 'function') { layoutToolsRow(); return; }
+      if (typeof layoutToolsRow === 'function') layoutToolsRow();
       const txt = document.getElementById('goalCountdownText');
       const hdr = document.querySelector('header');
       if (!txt || !hdr) return;
@@ -2378,9 +2391,9 @@
       if (txt) {
         txt.style.display = 'block';
         txt.classList.toggle('completed', rem === 0);
-        txt.innerHTML = rem > 0
-          ? `<span class="g-pre">اليوم: </span>${Math.min(todayCnt, state.dailyGoal)} من ${state.dailyGoal}`
-          : 'تم الهدف<span class="g-pre"> اليومي</span> ✓';
+        txt.textContent = rem > 0
+          ? `${Math.min(todayCnt, state.dailyGoal)} / ${state.dailyGoal}`
+          : `✓ ${state.dailyGoal} / ${state.dailyGoal}`;
         txt.title = rem > 0 ? `المتبقي للهدف: ${rem}` : 'تم الهدف اليومي';
         positionGoalLabel(pct);
       }
@@ -3873,7 +3886,7 @@
       ['البداية', 'تثبيت التطبيق على الشاشة الرئيسية', '', 'يعمل التطبيق بعد تثبيته كأي تطبيق مستقل بأيقونته، وبدون شريط المتصفح.<ul><li><b>الآيفون والآيباد (Safari أو Chrome):</b> افتح الرابط، ثم اضغط زر المشاركة أسفل الشاشة، واختر «إضافة إلى الصفحة الرئيسية». وفي Chrome اضغط زر المشاركة بجانب شريط العنوان، ثم «إضافة إلى الشاشة الرئيسية».</li><li><b>الأندرويد (Chrome):</b> افتح الرابط، ثم اضغط القائمة (⋮) أعلى الشاشة، واختر «الإضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li><li><b>الكمبيوتر (Chrome أو Edge أو Safari):</b> في Chrome وEdge اضغط أيقونة التثبيت في شريط العنوان. وفي Safari على الماك افتح قائمة «ملف» واختر «إضافة إلى Dock».</li></ul>'],
       ['البداية', 'العمل بدون إنترنت', '', 'بعد أول فتح يُحفظ التطبيق كاملاً على جهازك، فيعمل بلا إنترنت في أي وقت. الإنترنت مطلوب فقط للمزامنة بين الأجهزة، وهي اختيارية.'],
       ['البداية', 'الحفظ والتحديث التلقائي', '', '<ul><li><b>الحفظ:</b> كل عدّ وكل تعديل يُحفظ على جهازك فوراً، بلا زر حفظ.</li><li><b>التحديث:</b> عند فتح التطبيق مع إنترنت ينزل آخر إصدار تلقائياً، بلا إعادة تثبيت.</li></ul>'],
-      ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم خمس أيقونات: الموسوعة {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، وإدارة الأذكار والقوائم {i:manage}، والإعدادات {i:settings}.</li><li><b>سطر الأدوات:</b> على يمينه الهدف اليومي، مثل «اليوم: 352 من 800»، وعلى يساره أزرار الذكر الحالي: الذكر العشوائي {i:random} (إذا فعّلته)، ورقم الخطوة (مثل «1/22 ▾»)، والنجمة {i:star}، ومشاركة الذكر كصورة {i:image}، ووضع القراءة {i:fullscreen}. وفي الوضع العرضي يظهر هذا السطر داخل الشريط العلوي.</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وفيه البحث، ثم أسماء الأذكار للتنقل بينها.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، ونص الذكر وفضله.</li><li><b>العدّاد:</b> الدائرة الكبيرة مع المؤقت وأزرار العدّ.</li><li><b>الأزرار السفلية:</b> الذكر السابق والتالي، والخطوة السابقة والتالية، والتصفير {i:reset}.</li></ol>'],
+      ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم خمس أيقونات: الموسوعة {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، وإدارة الأذكار والقوائم {i:manage}، والإعدادات {i:settings}.</li><li><b>الهدف اليومي:</b> خط التقدم تحت الشريط العلوي، وتحته رقم صغير يتحرك معه، مثل «352 / 800».</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وفيه البحث، ثم أسماء الأذكار للتنقل بينها.</li><li><b>سطر الأدوات:</b> تحت شريط الأذكار، وفيه أزرار الذكر الحالي في ثلاث مجموعات: الذكر العشوائي {i:random} (إذا فعّلته)، ثم رقم الخطوة (مثل «1/22 ▾») والنجمة {i:star} ومشاركة الذكر كصورة {i:image}، ثم الصفحة المتصلة {i:continuous} ووضع القراءة {i:fullscreen}. وفي الوضع العرضي يظهر هذا السطر داخل الشريط العلوي.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، ونص الذكر وفضله.</li><li><b>العدّاد:</b> الدائرة الكبيرة مع المؤقت وأزرار العدّ.</li><li><b>الأزرار السفلية:</b> الذكر السابق والتالي، والخطوة السابقة والتالية، والتصفير {i:reset}.</li></ol>'],
       ['العدّاد', 'العدّ باللمس', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الدائرة الكبيرة.</p>المس الدائرة الكبيرة مرة مع كل ذكر. الرقم داخلها هو المتبقي من الخطوة، والحلقة حولها تمتلئ مع التقدم. عند اكتمال الخطوة ينتقل التطبيق للخطوة التالية تلقائياً.'],
       ['العدّاد', 'العدّ الآلي', 'auto', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «عدّ آلي» {i:auto} فوق الدائرة.</p>يقيس سرعتك في التسبيح ثم يكمل العدّ عنك بنفس السرعة.<ol><li>المس الدائرة 3 مرات متتالية بسرعتك المعتادة، وسيظهر على الزر «قياس (باقي 2)» ثم «باقي 1».</li><li>بعد الضغطة الثالثة يصبح الزر «آلي» ومعه سرعتك بالثواني، ففعّله بالضغط عليه ليبدأ العدّ.</li><li>يظهر على الزر «إيقاف»، قم بلمسه لإيقاف العدّ الآلي، أو المس الدائرة (أو منطقة العدّاد إذا كان وضع التركيز مفعّلاً) فيتوقف أيضاً.</li></ol>يتوقف العدّ الآلي تلقائياً عند الخروج من التطبيق أو قفل الشاشة. ولا يظهر في الخطوات التي عددها 5 أو أقل.'],
       ['العدّاد', 'التراجع', 'undo', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «تراجع» {i:undo} فوق الدائرة، بجانب زر العدّ الآلي.</p>بعد استخدام العدّ الآلي يظهر زر «تراجع» بجانبه، ويرجع آخر عدّتين. يفيد إذا سبقك العدّ الآلي قليلاً.<p class="g-note"><b>انتبه:</b> التراجع يوقف العدّ الآلي. شغّله مرة أخرى إذا أردت، أو أكمل آخر التسبيحات باللمس المعتاد.</p>'],
@@ -3890,7 +3903,7 @@
       ['التنقل والبحث', 'ذكر عشوائي', 'random', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات. ويُفعّل من الإعدادات.</p>زر اختياري {i:random} في سطر الأدوات يفتح ذكراً عشوائياً. فعّله من الإعدادات: «إظهار زر ذكر عشوائي».'],
       ['القراءة والخط', 'وضع القراءة بكامل الشاشة', 'fullscreen', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة السهمين {i:fullscreen}.</p>يكبّر مساحة النص ويخفي ما حوله، وهو مناسب للأذكار الطويلة. اضغط الأيقونة للتفعيل. في وضع القراءة تنتقل الأزرار إلى أعلى بطاقة الذكر، فاضغط السهمين هناك للرجوع للوضع القياسي.'],
       ['القراءة والخط', 'حجم الخط', '', '<p class="g-where"><b>المكان:</b> الإعدادات، وأزرار الذكر في وضع القراءة والعرض المتصل.</p><ul><li><b>من الإعدادات:</b> «حجم خط الذكر» يحدد الحجم الأساسي.</li><li><b>أثناء القراءة:</b> في وضع القراءة بكامل الشاشة والعرض المتصل يظهر زرا التصغير والتكبير بجانب أزرار الذكر.</li></ul>يتكيّف الخط تلقائياً ليملأ البطاقة دون أن يخرج النص منها، ويُعاد ضبطه عند تدوير الشاشة.'],
-      ['القراءة والخط', 'عرض الأذكار كصفحة واحدة متصلة', 'continuous', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>يعرض كل خطوات الذكر نصاً متصلاً تقرؤه بالتمرير، مثل الكتاب. فعّله أو أوقفه من الإعدادات: «عرض الأذكار كصفحة واحدة متصلة». مع العدّ ينتقل العرض تلقائياً للخطوة الحالية.'],
+      ['القراءة والخط', 'عرض الأذكار كصفحة واحدة متصلة', 'continuous', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة الصفحة المتصلة {i:continuous}، أو الإعدادات {i:settings}.</p>يعرض كل خطوات الذكر نصاً متصلاً تقرؤه بالتمرير، مثل الكتاب. اضغط الأيقونة للتفعيل أو الإيقاف، أو من الإعدادات: «عرض الأذكار كصفحة واحدة متصلة». مع العدّ ينتقل العرض تلقائياً للخطوة الحالية.'],
       ['القراءة والخط', 'وضع التركيز (لمس واسع)', '', '<p class="g-where"><b>المكان:</b> الإعدادات.</p>يجعل أي لمسة في منطقة العدّاد تُحسب، وليس الدائرة فقط. فعّله من الإعدادات: «وضع التركيز (لمس واسع)».'],
       ['القراءة والخط', 'إبقاء الشاشة مضاءة', '', '<p class="g-where"><b>المكان:</b> الإعدادات.</p>يمنع الشاشة من الانطفاء أثناء القراءة. فعّله من الإعدادات: «إبقاء الشاشة مضاءة».'],
       ['القوائم والمفضلة', 'إضافة ذكر للمفضلة أو لقائمة', 'star', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← النجمة {i:star}.</p>تجمع في القائمة الأذكار التي تقرؤها عادة، فتنتقل بينها فقط.<ol><li>افتح الذكر واضغط النجمة {i:star} في سطر الأدوات.</li><li>اختر «الحزمة كاملة» لإضافة الذكر بكل خطواته، أو «هذه الخطوة فقط».</li><li>اختر القائمة (المفضلة أو قائمة من قوائمك)، أو أنشئ قائمة جديدة من «+ إنشاء»، ثم اضغط «تم».</li></ol>'],
