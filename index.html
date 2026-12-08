@@ -155,6 +155,7 @@
     body.continuous-mode .counter-zone.focus-active,
     body.reading-mode.continuous-mode .counter-zone.focus-active { background: var(--primary-light); border: 2px dashed var(--primary-color); }
     body.continuous-mode .card-top { justify-content: space-between; width: 100%; }
+    body.continuous-mode:not(.reading-mode) .card-top { min-height: 0 !important; padding-bottom: 0 !important; margin-bottom: 7px !important; }
     body.continuous-mode .card-top .fav-icon-btn { width: 34px; height: 28px; }
     .cont-step-card { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 11px 12px; transition: border-color 0.2s, opacity 0.2s; display: flex; flex-direction: column; }
     .cont-step-card.active-cont-step { border-color: var(--primary-color); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
@@ -489,6 +490,9 @@
     body.reading-mode .tools-row { display: none !important; }
     .card-top .card-tools { margin-inline-start: 0; }
     .card-top .card-tools .from-tabs { display: none !important; }
+    body.reading-mode .card-top .steps-pills { display: none !important; }
+    body.reading-mode .card-top .card-tools { flex: 1; justify-content: space-between; }
+    body.reading-mode .card-top .card-tools .tg::before { display: none; }
     header .tools-row ~ .header-actions { flex-shrink: 0; }
     @media (orientation: portrait) {
       header, header.has-goal { min-height: 0; padding-top: 3px; padding-bottom: 3px; }
@@ -528,7 +532,6 @@
           <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="17.5" cy="8.5" r="2.2"/><circle cx="18.5" cy="15" r="2.2"/><circle cx="14.5" cy="19.5" r="2.2"/><circle cx="9.5" cy="19.5" r="2.2"/><circle cx="5.5" cy="15" r="2.2"/><circle cx="6.5" cy="8.5" r="2.2"/></svg>
           <span>الباقيات</span>
         </div>
-        <span class="save-toast" id="saveToast">تم الحفظ</span>
       </div>
       <div class="header-actions">
         <button class="icon-btn" onclick="openVirtueLibraryModal()" title="موسوعة الفضل والمصادر">
@@ -4643,7 +4646,7 @@
     function adjustReadingFontSize(delta) {
       const nextSize = Math.min(48, Math.max(18, state.fontSize + delta));
       if (nextSize === state.fontSize) {
-        showSaveToast(delta > 0 ? 'وصلت للحد الأقصى للخط' : 'وصلت للحد الأدنى للخط');
+        showSaveToast(delta > 0 ? 'هذا أكبر حجم للخط' : 'هذا أصغر حجم للخط');
         return;
       }
       setFontSize(nextSize);
@@ -4755,6 +4758,7 @@
     setTimeout(() => { const sp = document.getElementById('splashScreen'); if (sp) { sp.classList.add('hide'); sp.style.display = 'none'; } }, 950);
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
   </script>
+  <span class="save-toast" id="saveToast" role="status" aria-live="polite">تم الحفظ</span>
 </body>
 </html>
 
