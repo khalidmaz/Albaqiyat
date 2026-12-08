@@ -302,7 +302,15 @@
     .manage-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; background: var(--bg-color); border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--border-color); gap: 8px; transition: transform 0.15s, box-shadow 0.15s; }
     .manage-item.dragging { opacity: 0.75; border-color: var(--primary-color); background: var(--primary-light); box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
     .drag-handle { cursor: grab; padding: 4px 6px; color: var(--text-muted); touch-action: none; display: flex; align-items: center; justify-content: center; }
-    .manage-item-title { font-weight: 700; font-size: 13.5px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .manage-item-title { font-weight: 700; font-size: 14px; line-height: 1.5; flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+    .manage-more-btn { flex-shrink: 0; width: 44px; height: 40px; margin: -6px -6px -6px 0; padding: 0; border: none; background: transparent; color: var(--text-muted); border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .manage-more-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: currentColor; stroke-width: 1.8; }
+    .manage-more-btn:active { background: var(--primary-light); }
+    .manage-menu { position: fixed; z-index: 700; min-width: 150px; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.25); padding: 5px; display: flex; flex-direction: column; direction: rtl; }
+    .manage-menu button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: none; background: transparent; color: var(--text-main); font-size: 14.5px; font-weight: 700; border-radius: 10px; cursor: pointer; text-align: right; }
+    .manage-menu button:active { background: var(--primary-light); }
+    .manage-menu button svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .manage-menu button.danger { color: var(--danger-color); }
     .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
     .theme-option { padding: 9px; border-radius: 12px; border: 2px solid var(--border-color); text-align: center; font-size: 13px; font-weight: 700; cursor: pointer; }
     .theme-option.selected { border-color: var(--primary-color); background: var(--primary-light); }
@@ -387,12 +395,20 @@
     /* نص الهدف اليومي يتحرك مع شريط الهدف تحت خط الهيدر */
     header.has-goal { min-height: 56px; }
     .daily-goal-label { left: auto; right: 50%; bottom: auto; top: calc(100% + 5px); transform: translateX(50%); transition: right 0.3s ease; z-index: 11; }
-    body.has-goal-label .tabs-wrapper { padding-top: 19px; }
+    body.has-goal-label .tabs-wrapper { padding-top: 8px; }
     @media (orientation: landscape) and (max-height: 550px) {
-      body.has-goal-label .tabs-wrapper { padding-top: 16px; }
+      body.has-goal-label .tabs-wrapper { padding-top: 3px; }
     }
     /* زر الإغلاق العلوي في النوافذ */
     .modal-x-btn { margin-inline-start: auto; flex-shrink: 0; background: var(--primary-light); color: var(--primary-color); border: 1px solid var(--primary-color); border-radius: 10px; padding: 5px 11px; font-size: 13px; font-weight: 800; line-height: 1.2; cursor: pointer; font-family: inherit; }
+    .banner-x { flex-shrink: 0; width: 44px; height: 44px; margin: -11px -10px -11px -6px; padding: 0; border: none; background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .banner-x .sx-dot { width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; }
+    .banner-x svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+    .search-x { display: none; position: absolute; left: 1px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: var(--text-main); cursor: pointer; align-items: center; justify-content: center; z-index: 2; }
+    .search-x .sx-dot { width: 24px; height: 24px; border-radius: 50%; background: var(--border-color); display: flex; align-items: center; justify-content: center; }
+    .search-x svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+    .search-x:active .sx-dot { transform: scale(0.9); }
+    #guideSearchInput::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
     .modal-x-btn.abs { position: absolute; top: 14px; left: 14px; margin: 0; z-index: 2; }
     /* ===== v184: منطقة الساعة بلون الهيدر، أزرار الخطوات، علامات القراءة، الثيمات ===== */
     #app { background: linear-gradient(var(--surface-color), var(--surface-color)) top / 100% var(--safe-top) no-repeat, var(--bg-color); }
@@ -437,6 +453,39 @@
     .rp-group span { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
     .rp-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-top: 4px; border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer; font-weight: 600; }
     .rp-item input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--primary-color); }
+
+    /* ===== v200: سطر الأدوات (أزرار البطاقة والبحث والعشوائي ونص الهدف) ===== */
+    .tools-row { display: flex; align-items: center; gap: 8px; padding: 3px 16px; min-height: 40px; background: var(--bg-color); flex-shrink: 0; direction: rtl; min-width: 0; }
+    .tools-row .daily-goal-label { display: none; position: static; transform: none; left: auto; right: auto; top: auto; bottom: auto; font-size: 13px; line-height: 1.2; font-weight: 800; color: var(--primary-color); white-space: nowrap; direction: rtl; flex-shrink: 0; pointer-events: none; }
+    .card-tools { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; direction: rtl; flex-shrink: 0; }
+    .card-tools .fav-icon-btn { width: 36px; height: 34px; border-radius: 11px; }
+    .card-tools .fav-icon-btn .ico-sm { width: 17px; height: 17px; }
+    .card-tools .step-count-btn { height: 34px; padding: 0 9px; font-size: 12.5px; border-radius: 11px; }
+    .card-tools .reading-font-pill { height: 34px; }
+    .tools-row.tight { gap: 6px; padding-left: 12px; padding-right: 12px; }
+    .tools-row.tight .card-tools { gap: 4px; }
+    .tools-row.tight .card-tools .fav-icon-btn { width: 32px; height: 32px; }
+    .tools-row.tight .card-tools .step-count-btn { height: 32px; padding: 0 7px; font-size: 12px; }
+    .tools-row.tight .g-pre { display: none; }
+    .tools-row.tighter .card-tools .fav-icon-btn { width: 30px; height: 30px; }
+    .tools-row.tighter .card-tools .step-count-btn { height: 30px; padding: 0 5px; font-size: 11.5px; }
+    .tools-row.tighter .daily-goal-label { font-size: 11.5px; }
+    .tools-row.in-header { flex: 1; justify-content: center; background: transparent; padding: 0 10px; min-height: 0; }
+    header .tools-row.in-header { margin: 0 6px; }
+    .tools-row.in-header .card-tools { margin-inline-start: 0; }
+    body.reading-mode .tools-row { display: none !important; }
+    .card-top .card-tools { margin-inline-start: 0; }
+    .card-top .card-tools .from-tabs { display: none !important; }
+    header .tools-row ~ .header-actions { flex-shrink: 0; }
+    @media (orientation: portrait) {
+      header, header.has-goal { min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
+      .tools-row { min-height: 36px; padding-top: 2px; padding-bottom: 2px; }
+      .card-tools .fav-icon-btn, .card-tools .step-count-btn, .card-tools .reading-font-pill { height: 32px; }
+      .tabs-wrapper { min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
+      body.has-goal-label .tabs-wrapper { padding-top: 4px; }
+      main { padding-top: 2px; }
+      .card-top { min-height: 30px; padding-bottom: 5px; margin-bottom: 2px; }
+    }
   </style>
 </head>
 
@@ -483,37 +532,17 @@
           <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
-      <div class="daily-goal-label" id="goalCountdownText" aria-live="off"></div>
       <div class="daily-goal-track" id="dailyGoalTrack"><div class="daily-goal-fill" id="dailyGoalFill"></div></div>
     </header>
-
-<div class="tabs-wrapper">
-      <button type="button" class="list-filter-btn" id="listFilterBtn" onclick="openIndexModal()">
-        <span id="activeListLabel">الكل</span>
-        <span>▾</span>
-      </button>
-      <button type="button" class="fav-icon-btn" onclick="openQuickSearchModal()" title="بحث سريع في الأذكار" style="width:32px; height:32px; border-radius:16px;">
-        <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      </button>
-      <button type="button" class="fav-icon-btn" id="randomDhikrBtn" onclick="pickRandomDhikr()" title="اختيار ذكر عشوائي" style="display:none; width:32px; height:32px; border-radius:16px;">
-        <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-      </button>
-      <div class="tabs-bar" id="tabsBar"></div>
-    </div>
-    <div class="banner-layer">
-      <div class="resume-banner" id="timeSuggestBanner" onclick="acceptTimeSuggestion()">
-        <span id="timeSuggestText">حان وقت أذكار الصباح • افتح الآن ←</span>
-        <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,0.08); font-size:14px; font-weight:800; flex-shrink:0;" onclick="dismissTimeSuggestion(event)">✕</span>
-      </div>
-      <div class="resume-banner" id="resumeBanner" onclick="jumpToResumeDhikr()">
-        <span id="resumeBannerText">استكمال الورد...</span>
-        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:rgba(0,0,0,0.08); font-size:13px; font-weight:800; flex-shrink:0;" onclick="dismissResumeBanner(event)">✕</span>
-      </div>
-    </div>
-    <main>
-      <div class="card" id="dhikrCard">
-        <div class="card-top">
-          <div class="steps-pills" id="stepsPills"></div>
+    <div class="tools-row" id="toolsRow">
+      <div class="daily-goal-label" id="goalCountdownText" aria-live="off"></div>
+      <div class="card-tools" id="cardTools">
+        <button type="button" class="fav-icon-btn from-tabs" onclick="openQuickSearchModal()" title="بحث سريع في الأذكار">
+          <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button type="button" class="fav-icon-btn from-tabs" id="randomDhikrBtn" onclick="pickRandomDhikr()" title="اختيار ذكر عشوائي" style="display:none;">
+          <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        </button>
           <button type="button" class="step-count-btn" id="stepCounterBtn" onclick="openStepsIndexModal()">1 / 1 ▾</button>
           <div class="reading-font-pill" role="group" aria-label="حجم الخط">
             <button type="button" onclick="adjustReadingFontSize(-2)" title="تصغير الخط">
@@ -536,6 +565,30 @@
           <button type="button" class="fav-icon-btn" id="favToggleBtn" onclick="toggleCurrentDhikrInActiveList()" title="إضافة للمفضلة أو القائمة الحالية">
             <svg class="ico-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </button>
+      </div>
+    </div>
+
+<div class="tabs-wrapper">
+      <button type="button" class="list-filter-btn" id="listFilterBtn" onclick="openIndexModal()">
+        <span id="activeListLabel">الكل</span>
+        <span>▾</span>
+      </button>
+      <div class="tabs-bar" id="tabsBar"></div>
+    </div>
+    <div class="banner-layer">
+      <div class="resume-banner" id="timeSuggestBanner" onclick="acceptTimeSuggestion()">
+        <span id="timeSuggestText">حان وقت أذكار الصباح • افتح الآن ←</span>
+        <button type="button" class="banner-x" onclick="dismissTimeSuggestion(event)" aria-label="إخفاء"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button>
+      </div>
+      <div class="resume-banner" id="resumeBanner" onclick="jumpToResumeDhikr()">
+        <span id="resumeBannerText">استكمال الورد...</span>
+        <button type="button" class="banner-x" onclick="dismissResumeBanner(event)" aria-label="إخفاء"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button>
+      </div>
+    </div>
+    <main>
+      <div class="card" id="dhikrCard">
+        <div class="card-top">
+          <div class="steps-pills" id="stepsPills"></div>
           <div class="card-progress-track"><div class="card-progress-fill" id="cardProgressFill"></div></div>
           <div class="card-progress-label" id="cardProgressLabel" aria-live="off"></div>
         </div>
@@ -740,8 +793,8 @@
       </div>
       <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px; line-height:1.5;">ابحث بنص الذكر، أو فضله، أو مصدره لعرض التقرير الكامل وموقعه في التطبيق:</p>
       <div class="form-group" style="margin-bottom:10px; position:relative;">
-        <input type="text" id="virtueSearchInput" placeholder="ابحث في الذكر أو الفضل أو المصدر..." oninput="renderVirtueLibraryList()" style="padding:8px 11px 8px 34px; font-size:14px;">
-        <button type="button" id="clearVirtueSearchBtn" onclick="clearVirtueSearch()" style="display:none; position:absolute; left:8px; top:50%; transform:translateY(-50%); background:var(--border-color); color:var(--text-main); border:none; border-radius:50%; width:22px; height:22px; font-size:12px; font-weight:800; cursor:pointer; align-items:center; justify-content:center;">✕</button>
+        <input type="text" id="virtueSearchInput" placeholder="ابحث في الذكر أو الفضل أو المصدر..." oninput="renderVirtueLibraryList()" style="padding:8px 11px 8px 46px; font-size:14px;">
+        <button type="button" id="clearVirtueSearchBtn" class="search-x" onclick="clearVirtueSearch()" aria-label="مسح البحث"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button>
       </div>
       <div id="virtueLibraryList"></div>
       <div class="modal-actions"><button class="ctrl-btn primary" style="flex:1;" onclick="closeModal('virtueLibraryModal')">إغلاق</button></div>
@@ -759,8 +812,8 @@
         <button type="button" class="ctrl-btn primary" style="padding:7px 12px; font-size:13px;" onclick="createCustomList()">+ قائمة</button>
       </div>
       <div class="form-group" style="margin-bottom:10px; position:relative;">
-        <input type="text" id="dhikrSearchInput" placeholder="ابحث عن ذكر للانتقال الفوري..." oninput="renderIndexModalList()" style="padding:8px 11px 8px 34px; font-size:14px;">
-        <button type="button" id="clearSearchBtn" onclick="clearDhikrSearch()" style="display:none; position:absolute; left:8px; top:50%; transform:translateY(-50%); background:var(--border-color); color:var(--text-main); border:none; border-radius:50%; width:22px; height:22px; font-size:12px; font-weight:800; cursor:pointer; align-items:center; justify-content:center;">✕</button>
+        <input type="text" id="dhikrSearchInput" placeholder="ابحث عن ذكر للانتقال الفوري..." oninput="renderIndexModalList()" style="padding:8px 11px 8px 46px; font-size:14px;">
+        <button type="button" id="clearSearchBtn" class="search-x" onclick="clearDhikrSearch()" aria-label="مسح البحث"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button>
       </div>
       <div id="indexDhikrList"></div>
       <div class="modal-actions"><button class="ctrl-btn primary" style="flex:1;" onclick="closeModal('indexModal')">إغلاق</button></div>
@@ -822,6 +875,17 @@
       <div class="modal-actions"><button type="button" class="ctrl-btn primary" style="flex:1;" onclick="closeListEditor()">تم</button></div>
     </div>
   </div>
+  <div class="modal-backdrop" id="copyTextModal" onclick="closeModal('copyTextModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 class="modal-title" id="copyTextTitle">انسخ النص</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin:0 0 10px; line-height:1.6;">تعذّر النسخ تلقائياً. اضغط «نسخ»، أو حدّد النص وانسخه يدوياً.</p>
+      <textarea id="copyTextArea" rows="6" readonly style="user-select:text; -webkit-user-select:text; direction:auto;"></textarea>
+      <div class="modal-actions">
+        <button class="ctrl-btn" style="flex:1;" onclick="closeModal('copyTextModal')">إغلاق</button>
+        <button class="ctrl-btn primary" style="flex:1;" id="copyTextBtn" onclick="copyFromCopyModal()">نسخ</button>
+      </div>
+    </div>
+  </div>
   <div class="modal-backdrop" id="importModal">
     <div class="modal-box">
       <h3 class="modal-title">استيراد ذكر أو نسخة احتياطية</h3>
@@ -850,6 +914,7 @@
         <h3 class="modal-title" style="margin:0;">المظهر والإعدادات</h3>
         <button type="button" onclick="closeModal('settingsModal')" style="background:var(--primary-light); color:var(--primary-color); border:1px solid var(--primary-color); border-radius:10px; padding:5px 11px; font-size:13px; font-weight:800; cursor:pointer;">✕</button>
       </div>
+      <div id="layoutDiag" style="font-size:11px; line-height:1.6; font-weight:700; color:var(--text-muted); background:var(--bg-color); border:1px dashed var(--border-color); border-radius:10px; padding:6px 9px; margin:0 0 12px; direction:ltr; text-align:left; user-select:text; -webkit-user-select:text; font-variant-numeric:tabular-nums;"></div>
       <div class="form-group">
         <label>اختر لون الواجهة</label>
         <div class="theme-group-title">ثيمات فاتحة</div>
@@ -938,8 +1003,9 @@
         <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span>دليل الاستخدام</span>
       </h3>
-      <div class="form-group" style="margin-bottom:8px;">
-        <input type="search" id="guideSearchInput" placeholder="ابحث عن ميزة (مثل: ثيم، عدّ آلي، قائمة)..." oninput="renderGuideList()" style="width:100%; box-sizing:border-box; padding:8px 11px; font-size:16px;">
+      <div class="form-group" style="margin-bottom:8px; position:relative;">
+        <input type="search" id="guideSearchInput" placeholder="ابحث عن ميزة (مثل: ثيم، عدّ آلي، قائمة)..." oninput="renderGuideList()" style="width:100%; box-sizing:border-box; padding:8px 11px 8px 46px; font-size:16px;">
+        <button type="button" id="clearGuideSearchBtn" class="search-x" onclick="clearGuideSearch()" aria-label="مسح البحث"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button>
       </div>
       <div class="guide-list" id="guideList"></div>
       <div class="modal-actions"><button class="ctrl-btn primary" style="flex:1;" onclick="closeModal('guideModal')">إغلاق</button></div>
@@ -1278,7 +1344,7 @@
       autoTimeList: localStorage.getItem('tasbih_autotime_v63') === 'true',
       autoDarkMode: localStorage.getItem('tasbih_autodark_v63') === 'true',
       wakeLockEnabled: localStorage.getItem('tasbih_wakelock_v14') === 'true',
-      dailyGoal: safeInt('tasbih_dailygoal_v63', 1000, 0, 1000000),
+      dailyGoal: safeInt('tasbih_dailygoal_v63', (localStorage.getItem('tasbih_adhkar_v14') !== null ? 1000 : 0), 0, 1000000),
       stats: safeJSON('tasbih_stats_v14', { todayCount: 0, totalCount: 0, streak: 0, lastDate: '', dailyDetails: {}, history: {} }, isPlainObj),
       syncCode: localStorage.getItem('tasbih_sync_code_v15') || '',
       editingIndex: -1,
@@ -2224,7 +2290,7 @@
       const contTgl = document.getElementById('continuousModeToggle'); if (contTgl) contTgl.checked = document.body.classList.contains('continuous-mode');
       const showRandom = localStorage.getItem('tasbih_show_random_btn') === 'true';
       const randTgl = document.getElementById('randomBtnToggle'); if (randTgl) randTgl.checked = showRandom;
-      const randBtn = document.getElementById('randomDhikrBtn'); if (randBtn) randBtn.style.display = showRandom ? 'inline-flex' : 'none';
+      const randBtn = document.getElementById('randomDhikrBtn'); if (randBtn) { randBtn.style.display = showRandom ? 'inline-flex' : 'none'; layoutToolsRow(); }
       const isSwapped = localStorage.getItem('tasbih_landscape_swap') === 'true';
       const swapTgl = document.getElementById('landscapeSwapToggle'); if (swapTgl) swapTgl.checked = isSwapped;
       const mainEl = document.querySelector('main'); if (mainEl) mainEl.classList.toggle('landscape-swap', isSwapped);
@@ -2238,8 +2304,40 @@
       fitDhikrTextToCard();
     }
 
+    let toolsLayoutKey = '';
+    function layoutToolsRow() {
+      const row = document.getElementById('toolsRow'), tools = document.getElementById('cardTools');
+      const hdr = document.querySelector('header'), cardTop = document.querySelector('#dhikrCard .card-top');
+      if (!row || !tools || !hdr || !cardTop) return;
+      const reading = document.body.classList.contains('reading-mode');
+      const land = window.matchMedia('(orientation: landscape) and (min-width: 560px)').matches;
+      const key = reading ? 'card' : (land ? 'header' : 'row');
+      if (key === 'card') {
+        if (tools.parentElement !== cardTop) cardTop.insertBefore(tools, cardTop.querySelector('.card-progress-track'));
+      } else {
+        if (tools.parentElement !== row) row.appendChild(tools);
+        if (key === 'header') {
+          const acts = hdr.querySelector('.header-actions');
+          if (row.parentElement !== hdr) hdr.insertBefore(row, acts);
+          row.classList.add('in-header');
+        } else {
+          if (row.parentElement === hdr || row.previousElementSibling !== hdr) hdr.after(row);
+          row.classList.remove('in-header');
+        }
+        row.classList.remove('tight', 'tighter');
+        if (row.scrollWidth > row.clientWidth + 1) row.classList.add('tight');
+        if (row.scrollWidth > row.clientWidth + 1) row.classList.add('tighter');
+      }
+      if (key !== toolsLayoutKey) {
+        toolsLayoutKey = key;
+        if (typeof fitDhikrTextToCard === 'function') requestAnimationFrame(() => fitDhikrTextToCard());
+      }
+    }
+    new MutationObserver(() => layoutToolsRow()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('resize', () => layoutToolsRow());
     let lastGoalPct = 0;
     function positionGoalLabel(pct) {
+      if (typeof layoutToolsRow === 'function') { layoutToolsRow(); return; }
       const txt = document.getElementById('goalCountdownText');
       const hdr = document.querySelector('header');
       if (!txt || !hdr) return;
@@ -2263,6 +2361,7 @@
       if (!goalOn) {
         track.style.display = 'none';
         if (txt) txt.style.display = 'none';
+        layoutToolsRow();
         return;
       }
       track.style.display = 'block';
@@ -2273,9 +2372,9 @@
       if (txt) {
         txt.style.display = 'block';
         txt.classList.toggle('completed', rem === 0);
-        txt.textContent = rem > 0
-          ? `${Math.min(todayCnt, state.dailyGoal)} / ${state.dailyGoal}`
-          : `✓ ${state.dailyGoal} / ${state.dailyGoal}`;
+        txt.innerHTML = rem > 0
+          ? `<span class="g-pre">اليوم: </span>${Math.min(todayCnt, state.dailyGoal)} من ${state.dailyGoal}`
+          : 'تم الهدف<span class="g-pre"> اليومي</span> ✓';
         txt.title = rem > 0 ? `المتبقي للهدف: ${rem}` : 'تم الهدف اليومي';
         positionGoalLabel(pct);
       }
@@ -2460,7 +2559,7 @@
         const pos = Math.max(0, visIdxs.indexOf(prog.stepIndex));
         const hiddenCnt = dhikr.steps.length - visIdxs.length;
         const html = (hiddenCnt > 0 ? '<svg class="eye-off-ico" viewBox="0 0 24 24" aria-label="خطوات مخفية"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '') + `<span>${pos + 1}/${visIdxs.length} ▾</span>`;
-        if (stepCountBtn.innerHTML !== html) stepCountBtn.innerHTML = html;
+        if (stepCountBtn.innerHTML !== html) { stepCountBtn.innerHTML = html; layoutToolsRow(); }
       }
 
       const cardFill = document.getElementById('cardProgressFill');
@@ -3441,15 +3540,62 @@
     function renderManageAdhkarRows() {
       const hint = document.querySelector('#manageAdhkarPane > p');
       if (hint) hint.textContent = 'ثبّت إصبعك على ≡ لحظة ثم اسحب لإعادة الترتيب (Esc للإلغاء)';
+      closeManageItemMenu();
       const list = document.getElementById('manageList'); list.innerHTML = '';
       state.adhkar.forEach((item, idx) => {
         const row = document.createElement('div'); row.className = 'manage-item'; row.dataset.id = item.id;
-        row.innerHTML = `<div class="drag-handle" title="ثبّت ثم اسحب لإعادة الترتيب"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg></div><span class="manage-item-title">${escapeHtml(item.title)}</span><div style="display:flex; gap:4px;"><button class="tool-btn" onclick="shareSingleDhikr(${idx}, this)">مشاركة</button><button class="tool-btn" onclick="openEditModal(${idx})">تعديل</button><button class="tool-btn delete" onclick="openDeleteConfirm(${idx})">حذف</button></div>`;
+        row.innerHTML = `<div class="drag-handle" title="ثبّت ثم اسحب لإعادة الترتيب"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg></div><span class="manage-item-title">${escapeHtml(item.title)}</span><button type="button" class="manage-more-btn" aria-label="خيارات" title="خيارات" onclick="openManageItemMenu(event, ${idx})"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>`;
         const handle = row.querySelector('.drag-handle');
         handle.addEventListener('pointerdown', (e) => startRowDrag(e, row));
         handle.addEventListener('contextmenu', (e) => e.preventDefault());
         list.appendChild(row);
       });
+    }
+    function closeManageItemMenu() {
+      const m = document.getElementById('manageItemMenu'); if (m) m.remove();
+      document.removeEventListener('pointerdown', manageMenuOutside, true);
+      const box = document.querySelector('#manageModal .modal-box'); if (box) box.removeEventListener('scroll', closeManageItemMenu);
+      window.removeEventListener('resize', closeManageItemMenu);
+    }
+    function manageMenuOutside(e) {
+      const m = document.getElementById('manageItemMenu');
+      if (m && !m.contains(e.target) && !(e.target.closest && e.target.closest('.manage-more-btn'))) closeManageItemMenu();
+    }
+    function openManageItemMenu(e, idx) {
+      if (e) e.stopPropagation();
+      const was = document.getElementById('manageItemMenu');
+      const sameBtn = was && was.dataset.idx === String(idx);
+      closeManageItemMenu();
+      if (sameBtn || !state.adhkar[idx]) return;
+      const btn = e && e.currentTarget;
+      const menu = document.createElement('div');
+      menu.id = 'manageItemMenu'; menu.className = 'manage-menu'; menu.dataset.idx = String(idx);
+      const ico = (body) => '<svg viewBox="0 0 24 24">' + body + '</svg>';
+      menu.innerHTML =
+        '<button type="button" data-act="share">' + ico('<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>') + '<span>مشاركة</span></button>' +
+        '<button type="button" data-act="edit">' + ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>') + '<span>تعديل</span></button>' +
+        '<button type="button" data-act="delete" class="danger">' + ico('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>') + '<span>حذف</span></button>';
+      menu.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-act]'); if (!b) return;
+        ev.stopPropagation();
+        const act = b.dataset.act; closeManageItemMenu();
+        if (act === 'share') shareSingleDhikr(idx, null);
+        else if (act === 'edit') openEditModal(idx);
+        else if (act === 'delete') openDeleteConfirm(idx);
+      });
+      document.body.appendChild(menu);
+      const r = btn ? btn.getBoundingClientRect() : { left: 20, right: 60, top: 100, bottom: 140 };
+      const mw = menu.offsetWidth, mh = menu.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+      let left = Math.min(Math.max(8, r.left), vw - mw - 8);
+      let top = r.bottom + 4;
+      if (top + mh > vh - 8) top = Math.max(8, r.top - mh - 4);
+      top = Math.min(Math.max(8, top), Math.max(8, vh - mh - 8));
+      menu.style.left = left + 'px'; menu.style.top = top + 'px';
+      setTimeout(() => {
+        document.addEventListener('pointerdown', manageMenuOutside, true);
+        const box = document.querySelector('#manageModal .modal-box'); if (box) box.addEventListener('scroll', closeManageItemMenu, { passive: true });
+        window.addEventListener('resize', closeManageItemMenu);
+      }, 0);
     }
     function applyAdhkarOrder(idList) {
       const activeId = state.adhkar[state.activeIndex]?.id;
@@ -3673,9 +3819,9 @@
         .toLowerCase();
     }
     function highlightArabicText(originalText, rawQuery) {
-      const text = originalText || '';
+      const text = String(originalText || '');
       const qNorm = normalizeArabicForSearch(rawQuery);
-      if (!qNorm || !text) return text;
+      if (!qNorm || !text) return escapeHtml(text);
       const normChars = new Array();
       const origIndices = new Array();
       for (let i = 0; i < text.length; i++) {
@@ -3701,15 +3847,15 @@
         ranges.push({ start: startOrig, end: endOrig });
         pos += qNorm.length;
       }
-      if (ranges.length === 0) return text;
+      if (ranges.length === 0) return escapeHtml(text);
       let out = '', lastIdx = 0;
       ranges.forEach(r => {
         if (r.start >= lastIdx) {
-          out += text.slice(lastIdx, r.start) + '<mark class="search-hl">' + text.slice(r.start, r.end) + '</mark>';
+          out += escapeHtml(text.slice(lastIdx, r.start)) + '<mark class="search-hl">' + escapeHtml(text.slice(r.start, r.end)) + '</mark>';
           lastIdx = r.end;
         }
       });
-      return out + text.slice(lastIdx);
+      return out + escapeHtml(text.slice(lastIdx));
     }
     function getDhikrResolvedSource(dhikr) {
       if (dhikr.source && dhikr.source.trim()) return dhikr.source.trim();
@@ -3769,6 +3915,8 @@
       const list = document.getElementById('guideList'); if (!list) return;
       const inp = document.getElementById('guideSearchInput');
       const q = normalizeArabicForSearch(((inp && inp.value) || '').trim());
+      const gClr = document.getElementById('clearGuideSearchBtn');
+      if (gClr) gClr.style.display = (inp && inp.value.length > 0) ? 'flex' : 'none';
       let html = '', cur = '', n = 0;
       GUIDE_DATA.forEach(row => {
         const sec = row[0], title = row[1], ico = row[2], body = row[3];
@@ -3782,6 +3930,11 @@
       });
       if (!n) html = '<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:13.5px;">لا توجد نتائج مطابقة لبحثك</div>';
       list.innerHTML = html;
+    }
+    function clearGuideSearch() {
+      const inp = document.getElementById('guideSearchInput');
+      if (inp) { inp.value = ''; inp.focus(); }
+      renderGuideList();
     }
     function openGuideModal() {
       closeModal('settingsModal');
@@ -4264,10 +4417,28 @@
       clearTimeout(btn._flashT);
       btn._flashT = setTimeout(() => { btn.innerHTML = btn.dataset.orig; delete btn.dataset.orig; btn.classList.remove('btn-flash'); }, 1800);
     }
+    function showCopyFallback(title, text) {
+      const m = document.getElementById('copyTextModal'); if (!m) return;
+      document.getElementById('copyTextTitle').textContent = String(title || 'انسخ النص').replace(/[:：]\s*$/, '');
+      const ta = document.getElementById('copyTextArea'); ta.value = text || '';
+      m.classList.add('open');
+      setTimeout(() => { try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {} }, 80);
+    }
+    function copyFromCopyModal() {
+      const ta = document.getElementById('copyTextArea'), btn = document.getElementById('copyTextBtn');
+      const done = () => { flashBtn(btn, '✓ تم النسخ'); showSaveToast('تم النسخ'); };
+      const legacy = () => {
+        let okCopy = false;
+        try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); okCopy = document.execCommand('copy'); } catch (e) { okCopy = false; }
+        if (okCopy) done(); else showSaveToast('حدّد النص وانسخه يدوياً', 2400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done).catch(legacy);
+      else legacy();
+    }
     function copyCodeWithFeedback(code, btn, okMsg, promptMsg) {
       const ok = () => { flashBtn(btn, '✓ تم النسخ'); showSaveToast(okMsg); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(ok).catch(() => prompt(promptMsg, code));
-      else prompt(promptMsg, code);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(ok).catch(() => showCopyFallback(promptMsg, code));
+      else showCopyFallback(promptMsg, code);
     }
     function shareSingleDhikr(idx, btn) {
       const item = state.adhkar[idx]; if (!item) return;
@@ -4398,10 +4569,31 @@
       } else if (navigator.clipboard && navigator.clipboard.writeText) {
         showSaveToast('تم نسخ الرابط والشرح كاملاً');
       } else {
-        prompt('انسخ الرسالة:', shareText);
+        showCopyFallback('انسخ الرسالة', shareText);
       }
     }
+    // تشخيص مؤقت (v200): قياس الفراغ تحت أزرار التنقل على الجهاز. يُحذف بعد الإصلاح.
+    function updateLayoutDiag() {
+      const el = document.getElementById('layoutDiag'); if (!el) return;
+      try {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';
+        document.body.appendChild(probe);
+        const cs = getComputedStyle(probe), sTop = parseFloat(cs.paddingTop) || 0, sBot = parseFloat(cs.paddingBottom) || 0;
+        probe.remove();
+        const app = document.getElementById('app'), ctr = document.querySelector('.bottom-controls'), mainEl = document.querySelector('main');
+        const ar = app ? app.getBoundingClientRect() : null, cr = ctr ? ctr.getBoundingClientRect() : null;
+        const vv = window.visualViewport ? Math.round(window.visualViewport.height) : '-';
+        const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        const r = n => Math.round(n);
+        el.textContent = 'diag: inner ' + window.innerWidth + 'x' + window.innerHeight + ' | vv ' + vv + ' | screen ' + screen.width + 'x' + screen.height +
+          ' | safe ' + r(sTop) + '/' + r(sBot) + ' | app ' + (ar ? r(ar.top) + '-' + r(ar.bottom) : '-') + ' pb ' + (app ? getComputedStyle(app).paddingBottom : '-') +
+          ' | nav bottom ' + (cr ? r(cr.bottom) : '-') + ' gap ' + (cr ? r(window.innerHeight - cr.bottom) : '-') +
+          ' | main pb ' + (mainEl ? getComputedStyle(mainEl).paddingBottom : '-') + ' | ' + (standalone ? 'standalone' : 'browser') + ' | dpr ' + window.devicePixelRatio;
+      } catch (e) { el.textContent = 'diag error: ' + e.message; }
+    }
     function openSettingsModal() {
+      updateLayoutDiag();
       const contTgl = document.getElementById('continuousModeToggle');
       if (contTgl) contTgl.checked = document.body.classList.contains('continuous-mode');
       const wlTgl = document.getElementById('wakeLockToggle'); if (wlTgl) wlTgl.checked = state.wakeLockEnabled;
@@ -4509,6 +4701,7 @@
       closeModal('manageModal');
     }
     function closeModal(id) {
+      if (typeof closeManageItemMenu === 'function') closeManageItemMenu();
       document.getElementById(id).classList.remove('open');
       if (id === 'deleteModal') { const cb = document.getElementById('confirmActionBtn'); if (cb) cb.style.display = ''; }
       if (manageReturn && (id === 'formModal' || id === 'deleteModal' || id === 'importModal')) {
@@ -4534,6 +4727,8 @@
     }, true);
     document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t && t.getAttribute && t.getAttribute('inputmode') === 'numeric') t.blur(); }, true);
     init();
+    layoutToolsRow();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layoutToolsRow()).catch(() => {});
     setTimeout(() => { const sp = document.getElementById('splashScreen'); if (sp) { sp.classList.add('hide'); sp.style.display = 'none'; } }, 950);
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
   </script>
