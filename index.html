@@ -3927,6 +3927,7 @@
       ['البداية', 'العمل بدون إنترنت', '', 'بعد أول فتح يُحفظ التطبيق كاملاً على جهازك، فيعمل بلا إنترنت في أي وقت. الإنترنت مطلوب فقط للمزامنة بين الأجهزة، وهي اختيارية.'],
       ['البداية', 'الحفظ والتحديث التلقائي', '', '<ul><li><b>الحفظ:</b> كل عدّ وكل تعديل يُحفظ على جهازك فوراً، بلا زر حفظ.</li><li><b>التحديث:</b> عند فتح التطبيق مع إنترنت ينزل آخر إصدار تلقائياً، بلا إعادة تثبيت.</li></ul>'],
       ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم خمس أيقونات: الموسوعة {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، وإدارة الأذكار والقوائم {i:manage}، والإعدادات {i:settings}.</li><li><b>الهدف اليومي:</b> خط التقدم تحت الشريط العلوي، وتحته رقم صغير يتحرك معه، مثل «352 / 800».</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وفيه البحث، ثم أسماء الأذكار للتنقل بينها.</li><li><b>سطر الأدوات:</b> تحت شريط الأذكار، وفيه أزرار الذكر الحالي في ثلاث مجموعات: الذكر العشوائي {i:random} (إذا فعّلته)، ثم رقم الخطوة (مثل «1/22 ▾») والنجمة {i:star} ومشاركة الذكر كصورة {i:image}، ثم الصفحة المتصلة {i:continuous} ووضع القراءة {i:fullscreen}. وفي الوضع العرضي يظهر هذا السطر داخل الشريط العلوي.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، ونص الذكر وفضله.</li><li><b>العدّاد:</b> الدائرة الكبيرة مع المؤقت وأزرار العدّ.</li><li><b>الأزرار السفلية:</b> الذكر السابق والتالي، والخطوة السابقة والتالية، والتصفير {i:reset}.</li></ol>'],
+      ['البداية', 'الرجوع وإغلاق النوافذ', '', 'زر «إغلاق» أو ✕ في أي نافذة يرجعك خطوة واحدة إلى المكان الذي فتحتها منه. مثلاً: إغلاق «دليل الاستخدام» يرجعك إلى الإعدادات، لا إلى الشاشة الرئيسية.<br>وفي الأندرويد، زر الرجوع في الجهاز يغلق النافذة المفتوحة بدل الخروج من التطبيق.'],
       ['العدّاد', 'العدّ باللمس', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الدائرة الكبيرة.</p>المس الدائرة الكبيرة مرة مع كل ذكر. الرقم داخلها هو المتبقي من الخطوة، والحلقة حولها تمتلئ مع التقدم. عند اكتمال الخطوة ينتقل التطبيق للخطوة التالية تلقائياً.'],
       ['العدّاد', 'العدّ الآلي', 'auto', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «عدّ آلي» {i:auto} فوق الدائرة.</p>يقيس سرعتك في التسبيح ثم يكمل العدّ عنك بنفس السرعة.<ol><li>المس الدائرة 3 مرات متتالية بسرعتك المعتادة، وسيظهر على الزر «قياس (باقي 2)» ثم «باقي 1».</li><li>بعد الضغطة الثالثة يصبح الزر «آلي» ومعه سرعتك بالثواني، ففعّله بالضغط عليه ليبدأ العدّ.</li><li>يظهر على الزر «إيقاف»، قم بلمسه لإيقاف العدّ الآلي، أو المس الدائرة (أو منطقة العدّاد إذا كان وضع التركيز مفعّلاً) فيتوقف أيضاً.</li></ol>يتوقف العدّ الآلي تلقائياً عند الخروج من التطبيق أو قفل الشاشة. ولا يظهر في الخطوات التي عددها 5 أو أقل.'],
       ['العدّاد', 'التراجع', 'undo', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «تراجع» {i:undo} فوق الدائرة، بجانب زر العدّ الآلي.</p>بعد استخدام العدّ الآلي يظهر زر «تراجع» بجانبه، ويرجع آخر عدّتين. يفيد إذا سبقك العدّ الآلي قليلاً.<p class="g-note"><b>انتبه:</b> التراجع يوقف العدّ الآلي. شغّله مرة أخرى إذا أردت، أو أكمل آخر التسبيحات باللمس المعتاد.</p>'],
@@ -4000,7 +4001,7 @@
       renderGuideList();
     }
     function openGuideModal() {
-      closeModal('settingsModal');
+      closeParentForChild('settingsModal', 'guideModal');
       const inp = document.getElementById('guideSearchInput'); if (inp) inp.value = '';
       renderGuideList();
       const m = document.getElementById('guideModal'); if (!m) return;
@@ -4760,9 +4761,27 @@
       }
       closeModal('manageModal');
     }
+    const modalReturns = {};
+    function closeParentForChild(parentId, childId) {
+      const m = document.getElementById(parentId);
+      if (m && m.classList.contains('open')) {
+        const box = m.querySelector('.modal-box');
+        modalReturns[childId] = { parent: parentId, scroll: box ? box.scrollTop : 0 };
+      } else {
+        delete modalReturns[childId];
+      }
+      closeModal(parentId);
+    }
+    function reopenParentModal(r) {
+      if (r.parent === 'settingsModal') openSettingsModal();
+      else { const p = document.getElementById(r.parent); if (p) p.classList.add('open'); }
+      const box = document.querySelector('#' + r.parent + ' .modal-box');
+      if (box) { box.scrollTop = r.scroll; requestAnimationFrame(() => { box.scrollTop = r.scroll; }); }
+    }
     function closeModal(id) {
       if (typeof closeManageItemMenu === 'function') closeManageItemMenu();
       document.getElementById(id).classList.remove('open');
+      if (modalReturns[id]) { const r = modalReturns[id]; delete modalReturns[id]; reopenParentModal(r); }
       if (id === 'deleteModal') { const cb = document.getElementById('confirmActionBtn'); if (cb) cb.style.display = ''; }
       if (manageReturn && (id === 'formModal' || id === 'deleteModal' || id === 'importModal')) {
         const r = manageReturn; manageReturn = null;
@@ -4786,7 +4805,38 @@
       if (t._numFixed && !t._numChanged) { t._numFixed = false; t.dispatchEvent(new Event('change', { bubbles: true })); }
     }, true);
     document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t && t.getAttribute && t.getAttribute('inputmode') === 'numeric') t.blur(); }, true);
+    const modalHist = { pushed: false, ignorePop: 0 };
+    function openModalsTopLast() {
+      const open = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+      return open.map((el, i) => ({ el, i, z: parseInt(getComputedStyle(el).zIndex, 10) || 0 }))
+        .sort((a, b) => (a.z - b.z) || (a.i - b.i)).map(o => o.el);
+    }
+    function syncModalHistory() {
+      const n = document.querySelectorAll('.modal-backdrop.open').length;
+      if (n > 0 && !modalHist.pushed) {
+        try { history.pushState({ tasbihModal: 1 }, ''); modalHist.pushed = true; } catch (e) {}
+      } else if (n === 0 && modalHist.pushed) {
+        modalHist.pushed = false; modalHist.ignorePop++;
+        try { history.back(); } catch (e) { modalHist.ignorePop--; }
+      }
+    }
+    function setupModalBackButton() {
+      let queued = false;
+      const mo = new MutationObserver(() => {
+        if (queued) return; queued = true;
+        Promise.resolve().then(() => { queued = false; syncModalHistory(); });
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bd => mo.observe(bd, { attributes: true, attributeFilter: ['class'] }));
+      window.addEventListener('popstate', () => {
+        if (modalHist.ignorePop > 0) { modalHist.ignorePop--; return; }
+        if (!modalHist.pushed) return;
+        modalHist.pushed = false;
+        const list = openModalsTopLast(); const top = list[list.length - 1];
+        if (top) { if (top.id === 'listEditModal') closeListEditor(); else closeModal(top.id); }
+      });
+    }
     init();
+    setupModalBackButton();
     layoutToolsRow();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layoutToolsRow()).catch(() => {});
     setTimeout(() => { const sp = document.getElementById('splashScreen'); if (sp) { sp.classList.add('hide'); sp.style.display = 'none'; } }, 950);
