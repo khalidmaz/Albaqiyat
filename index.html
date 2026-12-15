@@ -3695,7 +3695,7 @@
       clearTimeout(undoBarTimer); undoAction = null;
       const bar = document.getElementById('undoBar'); if (bar) bar.classList.remove('show');
     }
-    function showUndoBar(msg, action) {
+    function showUndoBar(msg, action, label = '↶ تراجع') {
       let bar = document.getElementById('undoBar');
       if (!bar) {
         bar = document.createElement('div'); bar.id = 'undoBar'; bar.className = 'undo-bar';
@@ -3703,7 +3703,7 @@
         document.body.appendChild(bar);
         document.getElementById('undoBarBtn').onclick = () => { const fn = undoAction; hideUndoBar(); if (fn) fn(); };
       }
-      document.getElementById('undoBarMsg').textContent = msg;
+      document.getElementById('undoBarMsg').textContent = msg; document.getElementById('undoBarBtn').textContent = label;
       undoAction = action; bar.classList.add('show');
       clearTimeout(undoBarTimer); undoBarTimer = setTimeout(hideUndoBar, 7000);
     }
@@ -4126,7 +4126,7 @@
       ['القوائم والمفضلة', 'إضافة ذكر للمفضلة أو لقائمة', 'star', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← النجمة {i:star}.</p>تجمع في القائمة الأذكار التي تقرؤها عادة، فتنتقل بينها فقط.<ol><li>افتح الذكر واضغط النجمة {i:star} في سطر الأدوات.</li><li>اختر «الحزمة كاملة» لإضافة الذكر بكل خطواته، أو «هذه الخطوة فقط».</li><li>اختر القائمة (المفضلة أو قائمة من قوائمك)، أو أنشئ قائمة جديدة من «+ إنشاء»، ثم اضغط «تم».</li></ol>لإضافة عدة أذكار أو خطوات مرة واحدة، استخدم النجوم في نافذة «الكل ▾».'],
       ['القوائم والمفضلة', 'فتح قائمة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط الأذكار ← «الكل ▾».</p>اضغط «الكل ▾» واختر القائمة، فيظهر في الشريط ما فيها فقط. لعرض كل الأذكار مرة أخرى اختر «الكل».'],
       ['القوائم والمفضلة', 'إنشاء قائمة جديدة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «+ قائمة».</p><ol><li>اضغط «الكل ▾»، ثم «+ قائمة» في آخر أسماء القوائم.</li><li>اكتب اسم القائمة واضغط «إنشاء»، فتصبح هي المختارة.</li><li>اضغط النجمة ☆ بجانب الأذكار التي تريدها فيها.</li></ol>لمسح ما كتبته اضغط ✕ داخل الخانة. القائمة الفارغة تعرض في الشاشة الرئيسية زرين: «إضافة أذكار» و«حذف القائمة».'],
-      ['القوائم والمفضلة', 'نافذة الأذكار والقوائم', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾».</p>في أعلى النافذة أسماء قوائمك، وتحتها فهرس كل الأذكار:<ul><li><b>التبديل بين القوائم:</b> اضغط اسم القائمة لعرضها.</li><li><b>عرض محتوى القائمة:</b> اختر القائمة، ثم اضغط «ما في القائمة فقط» تحت خانة البحث، فتظهر أذكارها وخطواتها وحدها بترتيبها. اضغط الزر مرة أخرى لعرض كل الأذكار.</li><li><b>إضافة ذكر كامل:</b> اختر القائمة، ثم اضغط النجمة ☆ بجانب أي ذكر لإضافته إليها، أو ★ لإزالته منها. إذا كان «الكل» هو المختار تُضاف الأذكار إلى المفضلة.</li><li><b>إضافة خطوات محددة:</b> اضغط عدد الخطوات بجانب الذكر (مثل «22 خطوة»)، فتظهر خطواته تحته، ولكل خطوة نجمتها. والضغط على اسم الخطوة ينقلك إليها.</li><li>إذا أضفت خطوات من ذكر دون الذكر كاملاً، تظهر تحته علامة مثل «2 خطوات في القائمة».</li><li><b>الإدارة:</b> زر «تعديل» في أعلى النافذة يظهر أدوات الترتيب والتعديل والحذف، وزر «تم» يرجعك إلى الفهرس.</li></ul>'],
+      ['القوائم والمفضلة', 'نافذة الأذكار والقوائم', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾».</p>في أعلى النافذة أسماء قوائمك، وتحتها فهرس كل الأذكار:<ul><li><b>التبديل بين القوائم:</b> اضغط اسم القائمة لعرضها.</li><li><b>عرض محتوى القائمة:</b> اختر القائمة، ثم اضغط «ما في القائمة فقط» تحت خانة البحث، فتظهر أذكارها وخطواتها وحدها بترتيبها. اضغط الزر مرة أخرى لعرض كل الأذكار.</li><li><b>إضافة ذكر كامل:</b> اختر القائمة، ثم اضغط النجمة ☆ بجانب أي ذكر لإضافته إليها، أو ★ لإزالته منها. إذا كان «الكل» هو المختار تُضاف الأذكار إلى المفضلة.</li><li><b>إضافة خطوات محددة:</b> اضغط عدد الخطوات بجانب الذكر (مثل «22 خطوة»)، فتظهر خطواته تحته، ولكل خطوة نجمتها. والضغط على اسم الخطوة ينقلك إليها.</li><li>إذا أضفت خطوات من ذكر دون الذكر كاملاً، تظهر تحته علامة مثل «خطوتان في القائمة».</li><li><b>الذكر المكرر:</b> إذا أضفت خطوة نصها موجود في القائمة من ذكر آخر (مثل آية الكرسي في أذكار الصباح والمساء)، يظهر شريط ينبهك. اضغط «إضافة على أي حال» إن أردت تكرارها. إضافة الذكر كاملاً بكل خطواته لا تعرض هذا التنبيه.</li><li><b>الإدارة:</b> زر «تعديل» في أعلى النافذة يظهر أدوات الترتيب والتعديل والحذف، وزر «تم» يرجعك إلى الفهرس.</li></ul>'],
       ['القوائم والمفضلة', 'تعديل قائمة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← اسم القائمة ← «تعديل».</p><ol><li>اضغط «الكل ▾»، واختر القائمة، ثم اضغط «تعديل».</li><li>غيّر اسمها من خانة «اسم القائمة».</li><li>رتّب أذكارها: ثبّت إصبعك على الأيقونة ≡ ثم اسحب.</li><li>غيّر عدد تكرار الذكر أو الخطوة داخلها بزرّي − و+، أو اكتب العدد، دون أن يتغير في بقية التطبيق.</li><li>اضغط ✕ بجانب الذكر لإزالته من القائمة فقط، ويبقى في التطبيق.</li><li>اضغط «⋯» بجانب الذكر لاختيار «تعديل الذكر» (نصه وخطواته، ويظهر التعديل في كل التطبيق) أو «الذهاب إلى الذكر في «الكل»».</li><li>اضغط «تم» عند الانتهاء.</li></ol>'],
       ['إضافة الأذكار وإدارتها', 'إضافة ذكر جديد', 'add', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة {i:add}.</p><ol><li>اضغط {i:add} في الشريط العلوي.</li><li>اكتب عنوان الذكر، وهو الاسم الذي يظهر في شريط الأذكار.</li><li>اكتب نص كل خطوة وعدد تكرارها. اجعل العدد 0 للتسبيح المفتوح بلا حد، واضغط «+ إضافة خطوة أخرى» لإضافة خطوات.</li><li>أضف الفضل والمصدر إن أردت (اختياري)، ثم اضغط «حفظ».</li></ol>'],
       ['إضافة الأذكار وإدارتها', 'تعديل ذكر أو حذفه أو ترتيبه', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «الكل» ← «تعديل».</p>بجانب كل ذكر زر «⋯»، اضغطه لتظهر الخيارات: «مشاركة» و«تعديل» و«حذف». لترتيب الأذكار ثبّت إصبعك على الأيقونة ≡ ثم اسحبها للمكان الذي تريده. اضغط «تم» عند الانتهاء.<br>ويمكنك تعديل الذكر من داخل أي قائمة أيضاً: اختر القائمة ← «تعديل» ← «⋯» ← «تعديل الذكر».'],
@@ -4381,7 +4381,26 @@
       };
       document.getElementById('deleteModal').classList.add('open');
     }
-    function toggleDhikrInList(dhikrId, listId, e) {
+    // نص الخطوة للمقارنة: حروف فقط، بلا استعاذة ولا بسملة في أوله
+    function stepCompareText(step) {
+      return normalizeArabicForSearch(step && step.text).replace(/[^\u0621-\u064A]/g, '')
+        .replace(/^اعوذباللهمنالشيطانالرجيم/, '').replace(/^بسماللهالرحمنالرحيم(?=.)/, '');
+    }
+    /* إضافة خطوة واحدة (أو ذكر من خطوة واحدة) نصها موجود في القائمة: يرجع رسالة التنبيه، وإلا نصاً فارغاً.
+       الذكر الكامل متعدد الخطوات لا ينبّه، فالتكرار فيه مقصود */
+    function duplicateInListMsg(list, key) {
+      const t = findListEntryTarget(key); if (!t) return '';
+      const item = state.adhkar[t.idx];
+      if (t.si < 0 && item.steps.length > 1) return '';
+      const text = stepCompareText(item.steps[Math.max(0, t.si)]); if (!text) return '';
+      for (const k of list.ids) {
+        const o = findListEntryTarget(k); if (!o) continue;
+        const d = state.adhkar[o.idx], whole = o.si < 0 && d.steps.length > 1;
+        if ((o.si >= 0 ? [d.steps[o.si]] : d.steps).some(s => stepCompareText(s) === text)) return whole ? `موجود ضمن «${d.title}»` : `موجود في القائمة من «${d.title}»`;
+      }
+      return '';
+    }
+    function toggleDhikrInList(dhikrId, listId, e, allowDuplicate = false) {
       if (e) e.stopPropagation();
       const list = state.lists.find(l => l.id === listId); if (!list) return;
       if (!Array.isArray(list.ids)) list.ids = new Array();
@@ -4394,6 +4413,15 @@
         if (state.activeListId === list.id && state.activeListEntryKey === dhikrId) state.activeListEntryKey = '';
         showSaveToast(`أُزيل من ${list.name}`);
       } else {
+        const dupMsg = allowDuplicate ? '' : duplicateInListMsg(list, dhikrId);
+        if (dupMsg) {
+          showUndoBar(dupMsg, () => {
+            const l = state.lists.find(x => x.id === listId);
+            if (l && Array.isArray(l.ids) && !l.ids.includes(dhikrId)) toggleDhikrInList(dhikrId, listId, null, true);
+          }, 'إضافة على أي حال');
+          if (document.getElementById('quickListsModal')?.classList.contains('open')) renderQuickListsCheckboxes();
+          return;
+        }
         list.ids.push(dhikrId);
         showSaveToast(`أُضيف إلى ${list.name}`);
       }
@@ -4664,7 +4692,7 @@
         const isStarred = listKeys.length > 0;
         const stepOnlyCount = listKeys.includes(item.id) ? 0 : listKeys.length;
         const stepBadge = (q && matchedStepIdx >= 0 && item.steps[matchedStepIdx].title) ? ` • ${escapeHtml(item.steps[matchedStepIdx].title)}` : '';
-        const inListBadge = stepOnlyCount > 0 ? `<span style="display:block; font-size:11px; color:var(--accent-color); font-weight:700;">${stepOnlyCount} ${stepOnlyCount === 1 ? 'خطوة' : 'خطوات'} في القائمة</span>` : '';
+        const inListBadge = stepOnlyCount > 0 ? `<span style="display:block; font-size:11px; color:var(--accent-color); font-weight:700;">${stepsCountLabel(stepOnlyCount)} في القائمة</span>` : '';
         row.innerHTML = `<span class="index-item-title">${escapeHtml(item.title)}<span style="font-size:11.5px; color:var(--primary-color);">${stepBadge}</span>${inListBadge}</span>${item.steps.length > 1 && !(only && stepOnlyCount > 0) ? `<button type="button" class="index-steps-btn${indexExpandedId === item.id ? ' open' : ''}" aria-expanded="${indexExpandedId === item.id}" onclick="toggleIndexSteps('${item.id}', event)"><span>${stepsCountLabel(item.steps.length)}</span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>` : ''}<button type="button" class="star-toggle-btn ${isStarred ? 'starred' : ''}" onclick="toggleDhikrPackInList('${item.id}', '${targetList.id}', event)">${isStarred ? '★' : '☆'}</button>`;
         container.appendChild(row);
         if (only && stepOnlyCount > 0) container.appendChild(buildIndexSteps(item, idx, targetList, true));
@@ -5176,7 +5204,7 @@
     }
     function openInstallFromSettings() { closeParentForChild('settingsModal', 'installModal'); openInstallScreen(); }
     // رقم الإصدار = رقم الكاش في sw.js (tasbih-app-vN)، ويُرفع معه في كل تسليم
-    const APP_VERSION = '215';
+    const APP_VERSION = '216';
     (function () { const el = document.getElementById('appVersionLine'); if (el) el.textContent = 'الباقيات · الإصدار ' + APP_VERSION; })();
     function closeInstallScreen() { lsSet('tasbih_install_seen', '1'); closeModal('installModal'); }
     function installNext() { if (instPos < instSteps.length - 1) { instPos++; renderInstallStep(); } else closeInstallScreen(); }
