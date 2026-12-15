@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tasbih-app-v216';
+const CACHE_NAME = 'tasbih-app-v217';
 const FONT_CACHE = 'tasbih-fonts-v1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 const OPTIONAL_ASSETS = ['./icon-192.png', './icon-512.png',
@@ -8,7 +8,7 @@ const OPTIONAL_ASSETS = ['./icon-192.png', './icon-512.png',
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).then(() =>
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS.map((u) => new Request(u, { cache: 'no-cache' }))).then(() =>
     Promise.all(OPTIONAL_ASSETS.map((u) => cache.add(u).catch(() => {})))
   )));
 });
@@ -40,8 +40,12 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
 
+  // فحص الإصدار الجديد (?u=...) يروح للشبكة دائماً
+  if (url.searchParams.has('u')) return;
+
   if (req.mode === 'navigate') {
-    const network = fetch(req).then((res) => {
+    // no-cache: يتجاوز نسخة المتصفح (GitHub يحفظها 10 دقائق) ليصل التحديث مباشرة
+    const network = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then((res) => {
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy)); }
       return res;
     });
