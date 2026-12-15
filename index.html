@@ -370,6 +370,12 @@
     .idx-x-btn { width: 44px; padding: 0; }
     .idx-head button:active, #indexModal .list-chip:active, #indexModal .tool-btn:active, .index-steps-btn:active, .idx-remove:active { transform: scale(0.96); filter: brightness(0.93); }
     #indexModal .list-chip { min-height: 38px; }
+    #indexModal .list-chips-row { margin-top: 16px; }
+    .idx-only-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-bottom: 10px; padding: 6px 12px; border-radius: 12px; border: 1.5px solid var(--primary-color); background: transparent; color: var(--primary-color); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .idx-only-btn svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .idx-only-btn[aria-pressed="true"] { background: var(--primary-color); color: var(--surface-color); }
+    .idx-only-btn:active { transform: scale(0.97); filter: brightness(0.93); }
+    #indexModal.editing .idx-only-btn, .idx-only-btn[hidden] { display: none; }
     .list-chip.add { border-style: dashed; border-color: var(--primary-color); color: var(--primary-color); background: transparent; }
     #indexModal.editing .idx-search { display: none; }
     .index-steps-btn { flex-shrink: 0; min-height: 44px; margin: -10px 0; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; border: none; background: transparent; color: var(--primary-color); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -395,6 +401,8 @@
     .idx-count { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; white-space: nowrap; margin-top: 6px; font-size: 12.5px; color: var(--text-muted); }
     .idx-count input[type="text"] { width: 64px; min-height: 40px; padding: 4px; text-align: center; font-weight: 800; background: var(--surface-color); }
     .idx-count .tool-btn { width: 40px; min-height: 40px; padding: 0; font-size: 18px; background: var(--surface-color); color: var(--text-main); }
+    .manage-item.has-count { flex-wrap: wrap; }
+    .has-count > .idx-count { flex: 0 0 100%; margin: -2px 0 0; padding-inline-start: 46px; }
     .idx-remove { flex-shrink: 0; width: 44px; height: 44px; margin: -4px -6px -4px 0; padding: 0; border: none; background: transparent; color: var(--danger-color); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .idx-remove svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
@@ -921,6 +929,7 @@
         <input type="text" id="dhikrSearchInput" placeholder="ابحث عن ذكر للانتقال الفوري..." oninput="renderIndexModalList()" style="padding:8px 11px 8px 46px; font-size:14px;">
         <button type="button" id="clearSearchBtn" class="search-x" onclick="clearDhikrSearch()" aria-label="مسح البحث"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button>
       </div>
+      <button type="button" class="idx-only-btn" id="idxOnlyBtn" aria-pressed="false" onclick="toggleOnlyInList()" hidden><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5Z"/></svg><span>ما في القائمة فقط</span></button>
       <div id="indexDhikrList"></div>
       <div class="modal-actions"><button class="ctrl-btn primary" id="indexBottomBtn" style="flex:1;" onclick="indexBottomAction()">إغلاق</button></div>
     </div>
@@ -3115,7 +3124,7 @@
       showSaveToast(isActive ? 'وضع القراءة الكاملة' : 'الوضع القياسي');
     }
     function openQuickSearchModal() {
-      modalSelectedListId = 'all'; indexExpandedId = ''; toggleNewListRow(false);
+      modalSelectedListId = 'all'; indexExpandedId = ''; onlyInListId = ''; toggleNewListRow(false);
       captureModalSnapshot();
       document.getElementById('dhikrSearchInput').value = '';
       renderIndexModalList();
@@ -3675,7 +3684,7 @@
       const st = document.createElement('style'); st.id = 'dragExtraStyles';
       st.textContent = '.drag-handle { -webkit-touch-callout: none; user-select: none; padding: 8px 10px; }'
         + '.manage-item.drag-armed { border-color: var(--primary-color); background: var(--primary-light); }'
-        + '.manage-item.dragging { opacity: 1; transform: scale(1.02); border-color: var(--primary-color); background: var(--primary-light); box-shadow: 0 10px 24px rgba(0,0,0,0.28); position: relative; z-index: 5; transition: none; }'
+        + '.manage-item.dragging { opacity: 1; transform: scale(1.02); border-color: var(--primary-color); background: linear-gradient(var(--primary-light), var(--primary-light)), var(--surface-color); box-shadow: 0 10px 24px rgba(0,0,0,0.28); position: relative; z-index: 5; transition: none; }'
         + '.undo-bar { position: fixed; left: 16px; right: 16px; max-width: 420px; margin-inline: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); z-index: 600; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 14px; background: var(--surface-color); color: var(--text-main); border: 1.5px solid var(--primary-color); box-shadow: 0 8px 24px rgba(0,0,0,0.3); font-size: 13.5px; font-weight: 700; opacity: 0; transform: translateY(20px); pointer-events: none; transition: opacity 0.2s, transform 0.2s; }'
         + '.undo-bar.show { opacity: 1; transform: none; pointer-events: auto; }'
         + '.undo-bar button { background: var(--primary-color); color: var(--bg-color); border: none; border-radius: 10px; padding: 7px 13px; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }';
@@ -3699,7 +3708,7 @@
       clearTimeout(undoBarTimer); undoBarTimer = setTimeout(hideUndoBar, 7000);
     }
     /* ===== v214: إدارة الأذكار والقوائم داخل نافذة «الكل» (زر «تعديل») ===== */
-    let indexEdit = false, indexExpandedId = '';
+    let indexEdit = false, indexExpandedId = '', onlyInListId = '';
     const DRAG_HANDLE_HTML = '<div class="drag-handle" title="ثبّت ثم اسحب لإعادة الترتيب"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg></div>';
     function bindDragHandle(row) {
       const handle = row.querySelector('.drag-handle');
@@ -3771,7 +3780,8 @@
         const info = getListEntryInfo(key);
         const target = (l.customTargets && typeof l.customTargets[key] === 'number') ? l.customTargets[key] : info.def;
         const row = document.createElement('div'); row.className = 'manage-item'; row.dataset.id = key;
-        row.innerHTML = `${DRAG_HANDLE_HTML}<div class="manage-item-title"><span>${escapeHtml(info.label)}</span>${info.canCount ? `<div class="idx-count"><span>التكرار:</span><button type="button" class="tool-btn" data-d="-1" aria-label="إنقاص التكرار">−</button><input type="text" inputmode="numeric" autocomplete="off" aria-label="التكرار في هذه القائمة" value="${Number(target) || 0}"><button type="button" class="tool-btn" data-d="1" aria-label="زيادة التكرار">+</button></div>` : ''}</div><button type="button" class="idx-remove" aria-label="إزالة من القائمة" title="إزالة من القائمة"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>`;
+        if (info.canCount) row.classList.add('has-count');
+        row.innerHTML = `${DRAG_HANDLE_HTML}<div class="manage-item-title"><span>${escapeHtml(info.label)}</span></div>${findListEntryTarget(key) ? '<button type="button" class="manage-more-btn" aria-label="خيارات" title="خيارات"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>' : ''}<button type="button" class="idx-remove" aria-label="إزالة من القائمة" title="إزالة من القائمة"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>${info.canCount ? `<div class="idx-count"><span>التكرار:</span><button type="button" class="tool-btn" data-d="-1" aria-label="إنقاص التكرار">−</button><input type="text" inputmode="numeric" autocomplete="off" aria-label="التكرار في هذه القائمة" value="${Number(target) || 0}"><button type="button" class="tool-btn" data-d="1" aria-label="زيادة التكرار">+</button></div>` : ''}`;
         const cnt = row.querySelector('.idx-count input');
         if (cnt) {
           cnt.addEventListener('change', () => updateListEntryTarget(l.id, key, cnt));
@@ -3780,6 +3790,8 @@
             updateListEntryTarget(l.id, key, cnt);
           }));
         }
+        const more = row.querySelector('.manage-more-btn');
+        if (more) more.addEventListener('click', (e) => openManageItemMenu(e, findListEntryTarget(key).idx, key));
         row.querySelector('.idx-remove').addEventListener('click', () => removeListEntry(l.id, key));
         bindDragHandle(row); rows.appendChild(row);
       });
@@ -3795,19 +3807,39 @@
       const m = document.getElementById('manageItemMenu');
       if (m && !m.contains(e.target) && !(e.target.closest && e.target.closest('.manage-more-btn'))) closeManageItemMenu();
     }
-    function openManageItemMenu(e, idx) {
+    /* الذكر (والخطوة) الذي يشير إليه مدخل في قائمة، أو null إذا حُذف */
+    function findListEntryTarget(key) {
+      const sep = key.indexOf('::'), baseId = sep > 0 ? key.slice(0, sep) : key;
+      const idx = state.adhkar.findIndex(d => d.id === baseId); if (idx < 0) return null;
+      const si = sep > 0 ? parseInt(key.slice(sep + 2), 10) : -1;
+      return (sep > 0 && !state.adhkar[idx].steps[si]) ? null : { idx, si };
+    }
+    function openListEntryInAll(key) {
+      const t = findListEntryTarget(key); if (!t) return;
+      const item = state.adhkar[t.idx], hidden = t.si >= 0 && getHiddenSet(item).has(t.si);
+      state.activeListId = 'all'; selectDhikr(t.idx, item.id);
+      if (t.si >= 0 && !hidden) jumpToStep(t.si);
+      modalSelectedListId = 'all';
+      closeModal('indexModal');
+      if (hidden) showSaveToast('هذه الخطوة مخفية في «الكل»', 2600);
+    }
+    // entryKey: مدخل في قائمة (خياراته: تعديل الذكر، والذهاب إليه في «الكل»)
+    function openManageItemMenu(e, idx, entryKey = '') {
       if (e) e.stopPropagation();
       const was = document.getElementById('manageItemMenu');
-      const sameBtn = was && was.dataset.idx === String(idx);
+      const menuKey = entryKey || String(idx), sameBtn = was && was.dataset.idx === menuKey;
       closeManageItemMenu();
       if (sameBtn || !state.adhkar[idx]) return;
       const btn = e && e.currentTarget;
       const menu = document.createElement('div');
-      menu.id = 'manageItemMenu'; menu.className = 'manage-menu'; menu.dataset.idx = String(idx);
+      menu.id = 'manageItemMenu'; menu.className = 'manage-menu'; menu.dataset.idx = menuKey;
       const ico = (body) => '<svg viewBox="0 0 24 24">' + body + '</svg>';
-      menu.innerHTML =
+      const editIco = ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>');
+      menu.innerHTML = entryKey ?
+        '<button type="button" data-act="edit">' + editIco + '<span>تعديل الذكر</span></button>' +
+        '<button type="button" data-act="goto">' + ico('<path d="M15 4h5v16h-5"/><path d="M14 12H4"/><polyline points="8 8 4 12 8 16"/>') + '<span>الذهاب إلى الذكر في «الكل»</span></button>' :
         '<button type="button" data-act="share">' + ico('<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>') + '<span>مشاركة</span></button>' +
-        '<button type="button" data-act="edit">' + ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>') + '<span>تعديل</span></button>' +
+        '<button type="button" data-act="edit">' + editIco + '<span>تعديل</span></button>' +
         '<button type="button" data-act="delete" class="danger">' + ico('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>') + '<span>حذف</span></button>';
       menu.addEventListener('click', (ev) => {
         const b = ev.target.closest('button[data-act]'); if (!b) return;
@@ -3815,6 +3847,7 @@
         const act = b.dataset.act; closeManageItemMenu();
         if (act === 'share') shareSingleDhikr(idx, null, () => flashManageCheck(btn));
         else if (act === 'edit') openEditModal(idx);
+        else if (act === 'goto') openListEntryInAll(entryKey);
         else if (act === 'delete') openDeleteConfirm(idx);
       });
       document.body.appendChild(menu);
@@ -3843,6 +3876,15 @@
       return true;
     }
     let dragState = null;
+    /* ينقل الصف بنعومة من مكانه الظاهر السابق (fromTop) إلى مكانه الحالي */
+    function slideRowFrom(el, fromTop) {
+      el.style.transition = 'none'; el.style.transform = '';
+      const d = fromTop - el.getBoundingClientRect().top;
+      if (Math.abs(d) < 1 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { el.style.transition = ''; return; }
+      el.style.transform = `translateY(${d}px)`;
+      void el.offsetHeight;
+      el.style.transition = 'transform 0.16s ease-out'; el.style.transform = '';
+    }
     function startRowDrag(e, row) {
       if (dragState) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -3853,14 +3895,17 @@
       row.classList.add('drag-armed');
       try { handle.setPointerCapture(e.pointerId); } catch (err) {}
       st.timer = setTimeout(() => armDrag(st), e.pointerType === 'mouse' ? 120 : 300);
-      document.addEventListener('pointermove', onDragMove);
-      document.addEventListener('pointerup', onDragEnd);
-      document.addEventListener('pointercancel', onDragCancel);
-      document.addEventListener('keydown', onDragKey);
+      // على window: نقل الصف داخل الصفحة يلغي التقاط المؤشر (pointer capture)
+      window.addEventListener('pointermove', onDragMove, { capture: true, passive: false });
+      window.addEventListener('pointerup', onDragEnd, true);
+      window.addEventListener('pointercancel', onDragCancel, true);
+      window.addEventListener('keydown', onDragKey, true);
     }
     function armDrag(st) {
       if (dragState !== st) return;
       st.armed = true; st.row.classList.remove('drag-armed'); st.row.classList.add('dragging');
+      st.baseY = st.lastY; st.baseScroll = st.box.scrollTop; st.baseTop = st.row.offsetTop;
+      followDraggedRow(st);
       if (navigator.vibrate) { try { navigator.vibrate(15); } catch (err) {} }
       showSaveToast('اسحب لتغيير الترتيب', 1500);
       dragTick();
@@ -3878,15 +3923,26 @@
     function onDragEnd(ev) { if (dragState && ev.pointerId === dragState.pointerId) endDrag(true); }
     function onDragCancel(ev) { if (dragState && ev.pointerId === dragState.pointerId) endDrag(false); }
     function onDragKey(ev) { if (ev.key === 'Escape') { ev.stopPropagation(); endDrag(false); } }
+    /* مكان الصف المسحوب = مكانه الأصلي + حركة الإصبع + تمرير النافذة، ضمن حدود القائمة */
+    function draggedRowTop(st) {
+      const min = st.list.firstElementChild.offsetTop, last = st.list.lastElementChild;
+      const max = last.offsetTop + last.offsetHeight - st.row.offsetHeight;
+      return Math.min(max, Math.max(min, st.baseTop + (st.lastY - st.baseY) + (st.box.scrollTop - st.baseScroll)));
+    }
+    function followDraggedRow(st) { st.row.style.transform = `translateY(${draggedRowTop(st) - st.row.offsetTop}px) scale(1.02)`; }
     function placeDraggedRow(st) {
-      const rows = Array.from(st.list.querySelectorAll('.manage-item')).filter(r => r !== st.row);
-      let target = null;
-      for (const r of rows) {
-        const rect = r.getBoundingClientRect();
-        if (st.lastY < rect.top + rect.height / 2) { target = r; break; }
+      const rows = Array.from(st.list.children), pos = rows.indexOf(st.row);
+      const top = draggedRowTop(st), bottom = top + st.row.offsetHeight;
+      const mid = r => r.offsetTop + r.offsetHeight / 2;
+      let to = pos;
+      while (to > 0 && top < mid(rows[to - 1])) to--;
+      if (to === pos) while (to < rows.length - 1 && bottom > mid(rows[to + 1])) to++;
+      if (to !== pos) {
+        const others = rows.filter(r => r !== st.row), tops = others.map(r => r.getBoundingClientRect().top);
+        st.list.insertBefore(st.row, to < pos ? rows[to] : rows[to].nextSibling);
+        others.forEach((r, i) => slideRowFrom(r, tops[i]));
       }
-      if (target) { if (st.row.nextSibling !== target) st.list.insertBefore(st.row, target); }
-      else if (st.list.lastElementChild !== st.row) st.list.appendChild(st.row);
+      followDraggedRow(st);
     }
     function dragTick() {
       const st = dragState; if (!st || !st.armed) return;
@@ -3894,19 +3950,26 @@
       let dy = 0;
       if (st.lastY < rect.top + topEdge) dy = -Math.min(18, Math.ceil((rect.top + topEdge - st.lastY) / 5));
       else if (st.lastY > rect.bottom - edge) dy = Math.min(18, Math.ceil((st.lastY - (rect.bottom - edge)) / 5));
-      if (dy) { st.box.scrollTop += dy; placeDraggedRow(st); }
+      if (dy) { const was = st.box.scrollTop; st.box.scrollTop += dy; if (st.box.scrollTop !== was) placeDraggedRow(st); }
       st.raf = requestAnimationFrame(dragTick);
     }
     function endDrag(commit) {
       const st = dragState; if (!st) return;
       dragState = null;
       clearTimeout(st.timer); cancelAnimationFrame(st.raf);
-      document.removeEventListener('pointermove', onDragMove);
-      document.removeEventListener('pointerup', onDragEnd);
-      document.removeEventListener('pointercancel', onDragCancel);
-      document.removeEventListener('keydown', onDragKey);
+      window.removeEventListener('pointermove', onDragMove, true);
+      window.removeEventListener('pointerup', onDragEnd, true);
+      window.removeEventListener('pointercancel', onDragCancel, true);
+      window.removeEventListener('keydown', onDragKey, true);
       try { st.handle.releasePointerCapture(st.pointerId); } catch (err) {}
-      st.row.classList.remove('drag-armed', 'dragging');
+      const dropTop = st.row.getBoundingClientRect().top;
+      st.row.classList.remove('drag-armed', 'dragging'); st.row.style.transform = '';
+      const redraw = () => {
+        renderIndexModalList();
+        if (!st.armed) return;
+        const el = Array.from(document.querySelectorAll('#indexDhikrList .manage-item')).find(r => r.dataset.id === st.row.dataset.id);
+        if (el) slideRowFrom(el, dropTop);
+      };
       if (commit && st.armed) {
         const after = Array.from(st.list.querySelectorAll('.manage-item')).map(r => r.dataset.id);
         const changed = after.length === st.before.length && after.some((id, i) => id !== st.before[i]);
@@ -3914,14 +3977,14 @@
         if (changed && applyOrder(after)) {
           const movedId = st.row.dataset.id, moved = state.adhkar.find(d => d.id === movedId);
           const name = st.listId === 'all' ? (moved ? moved.title : '') : getListEntryInfo(movedId).label;
-          renderIndexModalList(); render();
+          redraw(); render();
           showUndoBar(`تم نقل «${name}»`, () => {
             if (applyOrder(st.before)) { renderIndexModalList(); render(); showSaveToast('تم التراجع'); }
           });
           return;
         }
       }
-      renderIndexModalList();
+      redraw();
     }
     function moveListPos(listId, dir) {
       const i = state.lists.findIndex(x => x.id === listId), j = i + dir;
@@ -4063,10 +4126,10 @@
       ['القوائم والمفضلة', 'إضافة ذكر للمفضلة أو لقائمة', 'star', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← النجمة {i:star}.</p>تجمع في القائمة الأذكار التي تقرؤها عادة، فتنتقل بينها فقط.<ol><li>افتح الذكر واضغط النجمة {i:star} في سطر الأدوات.</li><li>اختر «الحزمة كاملة» لإضافة الذكر بكل خطواته، أو «هذه الخطوة فقط».</li><li>اختر القائمة (المفضلة أو قائمة من قوائمك)، أو أنشئ قائمة جديدة من «+ إنشاء»، ثم اضغط «تم».</li></ol>لإضافة عدة أذكار أو خطوات مرة واحدة، استخدم النجوم في نافذة «الكل ▾».'],
       ['القوائم والمفضلة', 'فتح قائمة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط الأذكار ← «الكل ▾».</p>اضغط «الكل ▾» واختر القائمة، فيظهر في الشريط ما فيها فقط. لعرض كل الأذكار مرة أخرى اختر «الكل».'],
       ['القوائم والمفضلة', 'إنشاء قائمة جديدة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «+ قائمة».</p><ol><li>اضغط «الكل ▾»، ثم «+ قائمة» في آخر أسماء القوائم.</li><li>اكتب اسم القائمة واضغط «إنشاء»، فتصبح هي المختارة.</li><li>اضغط النجمة ☆ بجانب الأذكار التي تريدها فيها.</li></ol>لمسح ما كتبته اضغط ✕ داخل الخانة. القائمة الفارغة تعرض في الشاشة الرئيسية زرين: «إضافة أذكار» و«حذف القائمة».'],
-      ['القوائم والمفضلة', 'نافذة الأذكار والقوائم', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾».</p>في أعلى النافذة أسماء قوائمك، وتحتها فهرس كل الأذكار:<ul><li><b>التبديل بين القوائم:</b> اضغط اسم القائمة لعرضها.</li><li><b>إضافة ذكر كامل:</b> اختر القائمة، ثم اضغط النجمة ☆ بجانب أي ذكر لإضافته إليها، أو ★ لإزالته منها. إذا كان «الكل» هو المختار تُضاف الأذكار إلى المفضلة.</li><li><b>إضافة خطوات محددة:</b> اضغط عدد الخطوات بجانب الذكر (مثل «22 خطوة»)، فتظهر خطواته تحته، ولكل خطوة نجمتها. والضغط على اسم الخطوة ينقلك إليها.</li><li>إذا أضفت خطوات من ذكر دون الذكر كاملاً، تظهر تحته علامة مثل «2 خطوات في القائمة».</li><li><b>الإدارة:</b> زر «تعديل» في أعلى النافذة يظهر أدوات الترتيب والتعديل والحذف، وزر «تم» يرجعك إلى الفهرس.</li></ul>'],
-      ['القوائم والمفضلة', 'تعديل قائمة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← اسم القائمة ← «تعديل».</p><ol><li>اضغط «الكل ▾»، واختر القائمة، ثم اضغط «تعديل».</li><li>غيّر اسمها من خانة «اسم القائمة».</li><li>رتّب أذكارها: ثبّت إصبعك على الأيقونة ≡ ثم اسحب.</li><li>غيّر عدد تكرار الذكر أو الخطوة داخلها بزرّي − و+، أو اكتب العدد، دون أن يتغير في بقية التطبيق.</li><li>اضغط ✕ بجانب الذكر لإزالته من القائمة فقط، ويبقى في التطبيق.</li><li>اضغط «تم» عند الانتهاء.</li></ol>'],
+      ['القوائم والمفضلة', 'نافذة الأذكار والقوائم', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾».</p>في أعلى النافذة أسماء قوائمك، وتحتها فهرس كل الأذكار:<ul><li><b>التبديل بين القوائم:</b> اضغط اسم القائمة لعرضها.</li><li><b>عرض محتوى القائمة:</b> اختر القائمة، ثم اضغط «ما في القائمة فقط» تحت خانة البحث، فتظهر أذكارها وخطواتها وحدها بترتيبها. اضغط الزر مرة أخرى لعرض كل الأذكار.</li><li><b>إضافة ذكر كامل:</b> اختر القائمة، ثم اضغط النجمة ☆ بجانب أي ذكر لإضافته إليها، أو ★ لإزالته منها. إذا كان «الكل» هو المختار تُضاف الأذكار إلى المفضلة.</li><li><b>إضافة خطوات محددة:</b> اضغط عدد الخطوات بجانب الذكر (مثل «22 خطوة»)، فتظهر خطواته تحته، ولكل خطوة نجمتها. والضغط على اسم الخطوة ينقلك إليها.</li><li>إذا أضفت خطوات من ذكر دون الذكر كاملاً، تظهر تحته علامة مثل «2 خطوات في القائمة».</li><li><b>الإدارة:</b> زر «تعديل» في أعلى النافذة يظهر أدوات الترتيب والتعديل والحذف، وزر «تم» يرجعك إلى الفهرس.</li></ul>'],
+      ['القوائم والمفضلة', 'تعديل قائمة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← اسم القائمة ← «تعديل».</p><ol><li>اضغط «الكل ▾»، واختر القائمة، ثم اضغط «تعديل».</li><li>غيّر اسمها من خانة «اسم القائمة».</li><li>رتّب أذكارها: ثبّت إصبعك على الأيقونة ≡ ثم اسحب.</li><li>غيّر عدد تكرار الذكر أو الخطوة داخلها بزرّي − و+، أو اكتب العدد، دون أن يتغير في بقية التطبيق.</li><li>اضغط ✕ بجانب الذكر لإزالته من القائمة فقط، ويبقى في التطبيق.</li><li>اضغط «⋯» بجانب الذكر لاختيار «تعديل الذكر» (نصه وخطواته، ويظهر التعديل في كل التطبيق) أو «الذهاب إلى الذكر في «الكل»».</li><li>اضغط «تم» عند الانتهاء.</li></ol>'],
       ['إضافة الأذكار وإدارتها', 'إضافة ذكر جديد', 'add', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة {i:add}.</p><ol><li>اضغط {i:add} في الشريط العلوي.</li><li>اكتب عنوان الذكر، وهو الاسم الذي يظهر في شريط الأذكار.</li><li>اكتب نص كل خطوة وعدد تكرارها. اجعل العدد 0 للتسبيح المفتوح بلا حد، واضغط «+ إضافة خطوة أخرى» لإضافة خطوات.</li><li>أضف الفضل والمصدر إن أردت (اختياري)، ثم اضغط «حفظ».</li></ol>'],
-      ['إضافة الأذكار وإدارتها', 'تعديل ذكر أو حذفه أو ترتيبه', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «الكل» ← «تعديل».</p>بجانب كل ذكر زر «⋯»، اضغطه لتظهر الخيارات: «مشاركة» و«تعديل» و«حذف». لترتيب الأذكار ثبّت إصبعك على الأيقونة ≡ ثم اسحبها للمكان الذي تريده. اضغط «تم» عند الانتهاء.'],
+      ['إضافة الأذكار وإدارتها', 'تعديل ذكر أو حذفه أو ترتيبه', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «الكل» ← «تعديل».</p>بجانب كل ذكر زر «⋯»، اضغطه لتظهر الخيارات: «مشاركة» و«تعديل» و«حذف». لترتيب الأذكار ثبّت إصبعك على الأيقونة ≡ ثم اسحبها للمكان الذي تريده. اضغط «تم» عند الانتهاء.<br>ويمكنك تعديل الذكر من داخل أي قائمة أيضاً: اختر القائمة ← «تعديل» ← «⋯» ← «تعديل الذكر».'],
       ['إضافة الأذكار وإدارتها', 'إدارة القوائم', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← اسم القائمة ← «تعديل».</p><ul><li><b>الترتيب:</b> زرّا «تقديم القائمة» و«تأخير القائمة» يغيّران مكانها بين القوائم.</li><li><b>الحذف:</b> زر «حذف القائمة» يحذفها بعد التأكيد، ولا تُحذف الأذكار نفسها من التطبيق.</li></ul><b>المفضلة:</b> قائمة ثابتة موجودة دائماً، يمكن ترتيبها، ولا يمكن حذفها أو تغيير اسمها.'],
       ['إضافة الأذكار وإدارتها', 'مشاركة ذكر مع شخص آخر', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «الكل» ← «تعديل» ← «⋯» ← «مشاركة».</p>اضغط «⋯» بجانب الذكر ثم «مشاركة»، فينسخ التطبيق كوداً خاصاً به، ويتحوّل زر «⋯» إلى علامة ✓ خضراء لثانيتين تأكيداً للنسخ. أرسله للشخص، فيضيفه عنده من «استيراد كود».'],
       ['إضافة الأذكار وإدارتها', 'النسخ الاحتياطي والاستعادة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «الكل» ← «تعديل» ← آخر النافذة.</p><ul><li><b>نسخ الكل:</b> ينسخ كوداً فيه كل الأذكار الموجودة عندك: الافتراضية والتي أضفتها أو عدّلتها، بترتيبها. لا يشمل القوائم والمفضلة والإحصائيات والإعدادات. احفظه في الملاحظات مثلاً.</li><li><b>استيراد كود:</b> الصق كود ذكر واحد ليُضاف لأذكارك، أو كود النسخة الكاملة لاسترجاعها، ثم اضغط «استيراد». استيراد النسخة الكاملة يستبدل أذكارك الحالية ويصفّر التقدم فيها.</li></ul>'],
@@ -4238,7 +4301,7 @@
       renderIndexModalList();
     }
     function openIndexModal() {
-      modalSelectedListId = state.activeListId; indexExpandedId = ''; captureModalSnapshot(); toggleNewListRow(false);
+      modalSelectedListId = state.activeListId; indexExpandedId = ''; onlyInListId = ''; captureModalSnapshot(); toggleNewListRow(false);
       document.getElementById('dhikrSearchInput').value = '';
       renderIndexModalList(); document.getElementById('indexModal').classList.add('open');
     }
@@ -4259,7 +4322,7 @@
     }
     function switchActiveList(listId) {
       blurIndexField(); closeManageItemMenu();
-      modalSelectedListId = listId;
+      modalSelectedListId = listId; onlyInListId = '';
       if (listId === 'all') {
         state.activeListId = 'all';
         state.activeListEntryKey = '';
@@ -4500,6 +4563,10 @@
       add.setAttribute('aria-expanded', String(document.getElementById('newListRow').style.display !== 'none'));
       add.onclick = () => toggleNewListRow(); listsRow.appendChild(add);
     }
+    function toggleOnlyInList() {
+      onlyInListId = onlyInListId === modalSelectedListId ? '' : modalSelectedListId;
+      renderIndexModalList();
+    }
     function toggleIndexSteps(dhikrId, e) {
       if (e) e.stopPropagation();
       indexExpandedId = indexExpandedId === dhikrId ? '' : dhikrId;
@@ -4523,13 +4590,13 @@
       modalSelectedListId = state.activeListId; // حتى لا تُفعَّل القائمة المعروضة بعد الانتقال
       closeModal('indexModal');
     }
-    function buildIndexSteps(item, idx, targetList) {
+    function buildIndexSteps(item, idx, targetList, onlyStarred = false) {
       const wrap = document.createElement('div'); wrap.className = 'index-steps';
       const ids = Array.isArray(targetList.ids) ? targetList.ids : [];
       const hidden = getHiddenSet(item), full = ids.includes(item.id);
       item.steps.forEach((s, si) => {
         const inList = ids.includes(`${item.id}::${si}`);
-        if (hidden.has(si) && !inList) return;
+        if ((hidden.has(si) || onlyStarred) && !inList) return;
         const name = (s.title && s.title.trim()) ? s.title.trim() : `خطوة ${si + 1}`;
         const on = full || inList;
         const row = document.createElement('div'); row.className = 'index-step';
@@ -4553,11 +4620,17 @@
       const defaultFav = state.lists.find(l => l.id === 'fav') || state.lists.at(0);
       const targetList = modalSelectedListId === 'all' ? defaultFav : (state.lists.find(l => l.id === modalSelectedListId) || defaultFav);
       if (!targetList) return;
+      const onlyBtn = document.getElementById('idxOnlyBtn'), only = modalSelectedListId !== 'all' && onlyInListId === modalSelectedListId;
+      onlyBtn.hidden = modalSelectedListId === 'all'; onlyBtn.setAttribute('aria-pressed', String(only));
       const hint = document.createElement('div');
       hint.style.cssText = 'font-size:12px; font-weight:700; color:var(--primary-color); margin-bottom:8px;';
       hint.textContent = `تضيف وتزيل من: ${targetList.name} (اضغط النجمة ☆ / ★)`; container.appendChild(hint);
       let foundCount = 0;
-      state.adhkar.forEach((item, idx) => {
+      const listOrder = only && Array.isArray(targetList.ids) ? targetList.ids.map(k => String(k).split('::')[0]) : [];
+      // «ما في القائمة فقط»: أذكار القائمة بترتيبها، وإلا كل الأذكار
+      const shown = state.adhkar.map((item, idx) => ({ item, idx }));
+      const visible = only ? shown.filter(x => listOrder.includes(x.item.id)).sort((a, b) => listOrder.indexOf(a.item.id) - listOrder.indexOf(b.item.id)) : shown;
+      visible.forEach(({ item, idx }) => {
         const titleNorm = normalizeArabicForSearch(item.title);
         const matchedStepIdx = q ? item.steps.findIndex(s => normalizeArabicForSearch(s.title).includes(q) || normalizeArabicForSearch(s.text).includes(q)) : -1;
         if (q && !titleNorm.includes(q) && matchedStepIdx === -1) return;
@@ -4592,12 +4665,14 @@
         const stepOnlyCount = listKeys.includes(item.id) ? 0 : listKeys.length;
         const stepBadge = (q && matchedStepIdx >= 0 && item.steps[matchedStepIdx].title) ? ` • ${escapeHtml(item.steps[matchedStepIdx].title)}` : '';
         const inListBadge = stepOnlyCount > 0 ? `<span style="display:block; font-size:11px; color:var(--accent-color); font-weight:700;">${stepOnlyCount} ${stepOnlyCount === 1 ? 'خطوة' : 'خطوات'} في القائمة</span>` : '';
-        row.innerHTML = `<span class="index-item-title">${escapeHtml(item.title)}<span style="font-size:11.5px; color:var(--primary-color);">${stepBadge}</span>${inListBadge}</span>${item.steps.length > 1 ? `<button type="button" class="index-steps-btn${indexExpandedId === item.id ? ' open' : ''}" aria-expanded="${indexExpandedId === item.id}" onclick="toggleIndexSteps('${item.id}', event)"><span>${stepsCountLabel(item.steps.length)}</span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>` : ''}<button type="button" class="star-toggle-btn ${isStarred ? 'starred' : ''}" onclick="toggleDhikrPackInList('${item.id}', '${targetList.id}', event)">${isStarred ? '★' : '☆'}</button>`;
+        row.innerHTML = `<span class="index-item-title">${escapeHtml(item.title)}<span style="font-size:11.5px; color:var(--primary-color);">${stepBadge}</span>${inListBadge}</span>${item.steps.length > 1 && !(only && stepOnlyCount > 0) ? `<button type="button" class="index-steps-btn${indexExpandedId === item.id ? ' open' : ''}" aria-expanded="${indexExpandedId === item.id}" onclick="toggleIndexSteps('${item.id}', event)"><span>${stepsCountLabel(item.steps.length)}</span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>` : ''}<button type="button" class="star-toggle-btn ${isStarred ? 'starred' : ''}" onclick="toggleDhikrPackInList('${item.id}', '${targetList.id}', event)">${isStarred ? '★' : '☆'}</button>`;
         container.appendChild(row);
-        if (indexExpandedId === item.id && item.steps.length > 1) container.appendChild(buildIndexSteps(item, idx, targetList));
+        if (only && stepOnlyCount > 0) container.appendChild(buildIndexSteps(item, idx, targetList, true));
+        else if (indexExpandedId === item.id && item.steps.length > 1) container.appendChild(buildIndexSteps(item, idx, targetList));
       });
-      if (q && foundCount === 0) {
-        container.innerHTML += '<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:13.5px;">لا توجد نتائج مطابقة لبحثك</div>';
+      if ((q || only) && foundCount === 0) {
+        const msg = !only ? 'لا توجد نتائج مطابقة لبحثك' : q ? 'لا توجد نتائج مطابقة لبحثك في هذه القائمة' : 'القائمة فارغة. اضغط «ما في القائمة فقط» لعرض كل الأذكار، ثم النجمة ☆ لإضافتها';
+        container.innerHTML += `<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:13.5px;">${msg}</div>`;
       }
     }
 
@@ -5101,7 +5176,7 @@
     }
     function openInstallFromSettings() { closeParentForChild('settingsModal', 'installModal'); openInstallScreen(); }
     // رقم الإصدار = رقم الكاش في sw.js (tasbih-app-vN)، ويُرفع معه في كل تسليم
-    const APP_VERSION = '214';
+    const APP_VERSION = '215';
     (function () { const el = document.getElementById('appVersionLine'); if (el) el.textContent = 'الباقيات · الإصدار ' + APP_VERSION; })();
     function closeInstallScreen() { lsSet('tasbih_install_seen', '1'); closeModal('installModal'); }
     function installNext() { if (instPos < instSteps.length - 1) { instPos++; renderInstallStep(); } else closeInstallScreen(); }
