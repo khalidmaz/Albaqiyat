@@ -456,6 +456,12 @@
     }
     /* زر الإغلاق العلوي في النوافذ */
     .modal-x-btn { margin-inline-start: auto; flex-shrink: 0; background: var(--primary-light); color: var(--primary-color); border: 1px solid var(--primary-color); border-radius: 10px; padding: 5px 11px; font-size: 13px; font-weight: 800; line-height: 1.2; cursor: pointer; font-family: inherit; }
+    .banner-layer #updateBanner { cursor: default; font-size: 14px; min-height: 56px; padding: 6px 12px; }
+    #updateBanner > span { flex: 1; min-width: 0; }
+    #updateBanner.show ~ .resume-banner { top: 68px; }
+    .update-btn { flex-shrink: 0; min-width: 84px; min-height: 44px; padding: 0 14px; border: none; border-radius: 12px; background: var(--primary-color); color: var(--surface-color); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .update-btn:active { transform: scale(0.97); filter: brightness(0.9); }
+    .update-btn:disabled { opacity: 0.7; }
     .banner-x { flex-shrink: 0; width: 44px; height: 44px; margin: -11px -10px -11px -6px; padding: 0; border: none; background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .banner-x .sx-dot { width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; }
     .banner-x svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
@@ -690,6 +696,11 @@
     </div>
 
     <div class="banner-layer">
+      <div class="resume-banner" id="updateBanner" role="status">
+        <span>يتوفر إصدار جديد</span>
+        <button type="button" class="update-btn" id="updateBtn" onclick="applyAppUpdate()">تحديث</button>
+        <button type="button" class="banner-x" onclick="hideUpdateBanner()" aria-label="إخفاء"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button>
+      </div>
       <div class="resume-banner" id="timeSuggestBanner" onclick="acceptTimeSuggestion()">
         <span id="timeSuggestText">حان وقت أذكار الصباح • افتح الآن ←</span>
         <button type="button" class="banner-x" onclick="dismissTimeSuggestion(event)" aria-label="إخفاء"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button>
@@ -4101,7 +4112,7 @@
     const GUIDE_DATA = [
       ['البداية', 'تثبيت التطبيق على الشاشة الرئيسية', '', '<p class="g-where"><b>المكان:</b> تظهر تلقائياً عند أول فتح من المتصفح، وفي أي وقت من الإعدادات {i:settings} ← «طريقة تثبيت التطبيق».</p>يعمل التطبيق بعد تثبيته كأي تطبيق مستقل بأيقونته، وبدون شريط المتصفح. صفحة التثبيت تعرض خطوات جهازك فقط، خطوة في كل شاشة مع رسمة، وتنتقل بينها بزر «التالي» أو بالسحب. زر «لاحقاً» يغلقها ولا تظهر بعده تلقائياً.<ul><li><b>الآيفون (Safari):</b> اضغط زر الخطوط الثلاثة (≡) بجانب الرابط في الأسفل، ثم «مشاركة» (Share)، ثم «إضافة إلى الشاشة الرئيسية» (Add to Home Screen)، ثم «إضافة» (Add). وفي الإصدارات الأقدم يظهر زر المشاركة مباشرة في الأسفل.</li><li><b>الآيباد (Safari):</b> زر المشاركة في أعلى الشاشة، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».</li><li><b>رابط مفتوح من داخل واتساب أو إنستغرام:</b> افتحه أولاً في Safari (أو Chrome في الأندرويد)، أو انسخه بزر «نسخ الرابط».</li><li><b>الأندرويد (Chrome):</b> اضغط زر «تثبيت التطبيق» في صفحة التثبيت، وإذا لم يظهر فاضغط القائمة (⋮) أعلى الشاشة، واختر «تثبيت التطبيق» (Install app) أو «الإضافة إلى الشاشة الرئيسية».</li><li><b>الكمبيوتر (Chrome أو Edge أو Safari):</b> في Chrome وEdge اضغط أيقونة التثبيت في شريط العنوان. وفي Safari على الماك افتح قائمة «ملف» واختر «إضافة إلى Dock».</li></ul>'],
       ['البداية', 'العمل بدون إنترنت', '', 'بعد أول فتح يُحفظ التطبيق كاملاً على جهازك، فيعمل بلا إنترنت في أي وقت. الإنترنت مطلوب فقط للمزامنة بين الأجهزة، وهي اختيارية.'],
-      ['البداية', 'الحفظ والتحديث التلقائي', '', '<ul><li><b>الحفظ:</b> كل عدّ وكل تعديل يُحفظ على جهازك فوراً، بلا زر حفظ.</li><li><b>التحديث:</b> عند فتح التطبيق مع إنترنت ينزل آخر إصدار تلقائياً، بلا إعادة تثبيت.</li><li><b>رقم الإصدار:</b> يظهر في أسفل الإعدادات {i:settings}، فتعرف منه إن كان التحديث قد وصل.</li></ul>'],
+      ['البداية', 'الحفظ والتحديث التلقائي', '', '<ul><li><b>الحفظ:</b> كل عدّ وكل تعديل يُحفظ على جهازك فوراً، بلا زر حفظ.</li><li><b>التحديث:</b> عند فتح التطبيق مع إنترنت ينزل آخر إصدار تلقائياً، بلا إعادة تثبيت. وإذا صدر إصدار جديد والتطبيق مفتوح يظهر أعلى الشاشة شريط «يتوفر إصدار جديد»: اضغط «تحديث» ليصلك فوراً مع بقاء عدّك وقوائمك، أو ✕ لتأجيله.</li><li><b>رقم الإصدار:</b> يظهر في أسفل الإعدادات {i:settings}، فتعرف منه إن كان التحديث قد وصل.</li></ul>'],
       ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم أربع أيقونات: الموسوعة {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، والإعدادات {i:settings}.</li><li><b>الهدف اليومي:</b> خط التقدم تحت الشريط العلوي، وتحته رقم صغير يتحرك معه، مثل «352 / 800».</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وفيه البحث والقوائم وإدارة الأذكار، ثم أسماء الأذكار للتنقل بينها.</li><li><b>سطر الأدوات:</b> تحت شريط الأذكار، وفيه أزرار الذكر الحالي في ثلاث مجموعات: الذكر العشوائي {i:random} (إذا فعّلته)، ثم رقم الخطوة (مثل «1/22 ▾») والنجمة {i:star} ومشاركة الذكر كصورة {i:image}، ثم الصفحة المتصلة {i:continuous} ووضع القراءة {i:fullscreen}. وفي الوضع العرضي يظهر هذا السطر داخل الشريط العلوي.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، ونص الذكر وفضله.</li><li><b>العدّاد:</b> الدائرة الكبيرة مع المؤقت وأزرار العدّ.</li><li><b>الأزرار السفلية:</b> الذكر السابق والتالي، والخطوة السابقة والتالية، والتصفير {i:reset}.</li></ol>'],
       ['البداية', 'الرجوع وإغلاق النوافذ', '', 'زر «إغلاق» أو ✕ في أي نافذة يرجعك خطوة واحدة إلى المكان الذي فتحتها منه. مثلاً: إغلاق «دليل الاستخدام» يرجعك إلى الإعدادات، لا إلى الشاشة الرئيسية.<br>وفي الأندرويد، زر الرجوع في الجهاز يغلق النافذة المفتوحة بدل الخروج من التطبيق.'],
       ['العدّاد', 'العدّ باللمس', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الدائرة الكبيرة.</p>المس الدائرة الكبيرة مرة مع كل ذكر. الرقم داخلها هو المتبقي من الخطوة، والحلقة حولها تمتلئ مع التقدم. عند اكتمال الخطوة ينتقل التطبيق للخطوة التالية تلقائياً.'],
@@ -5204,7 +5215,7 @@
     }
     function openInstallFromSettings() { closeParentForChild('settingsModal', 'installModal'); openInstallScreen(); }
     // رقم الإصدار = رقم الكاش في sw.js (tasbih-app-vN)، ويُرفع معه في كل تسليم
-    const APP_VERSION = '216';
+    const APP_VERSION = '217';
     (function () { const el = document.getElementById('appVersionLine'); if (el) el.textContent = 'الباقيات · الإصدار ' + APP_VERSION; })();
     function closeInstallScreen() { lsSet('tasbih_install_seen', '1'); closeModal('installModal'); }
     function installNext() { if (instPos < instSteps.length - 1) { instPos++; renderInstallStep(); } else closeInstallScreen(); }
@@ -5244,6 +5255,56 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layoutToolsRow()).catch(() => {});
     setTimeout(() => { const sp = document.getElementById('splashScreen'); if (sp) { sp.classList.add('hide'); sp.style.display = 'none'; } }, 950);
     setTimeout(maybeShowInstallScreen, 1000);
+    /* ===== v217: شريط «يتوفر إصدار جديد» =====
+       يقرأ رقم الإصدار من sw.js في الموقع (ملف صغير، ورقمه مثل APP_VERSION دائماً) عند الفتح والرجوع وكل نصف ساعة */
+    let updateCheckAt = 0, updateLastTouch = 0, updateShowTimer = null, updateVersion = 0;
+    document.addEventListener('pointerdown', () => { updateLastTouch = Date.now(); }, { capture: true, passive: true });
+    async function checkAppUpdate(fromTimer = false) {
+      if (!navigator.onLine || !/^http/.test(location.protocol)) return;
+      if (Date.now() - updateCheckAt < 5 * 60000) return;
+      updateCheckAt = Date.now();
+      try {
+        const res = await fetch('./sw.js?u=' + Date.now(), { cache: 'no-store' }); if (!res.ok) return;
+        const m = (await res.text()).match(/tasbih-app-v(\d+)/);
+        if (m && Number(m[1]) > Number(APP_VERSION)) { updateVersion = Number(m[1]); showUpdateBanner(fromTimer); }
+      } catch (e) { updateCheckAt = 0; }
+    }
+    // فحص نصف الساعة لا يقاطع التسبيح: ينتظر حتى تمر 30 ثانية بلا لمس
+    function showUpdateBanner(waitIdle) {
+      clearTimeout(updateShowTimer);
+      if (waitIdle && (activeTimerStart || Date.now() - updateLastTouch < 30000)) { updateShowTimer = setTimeout(() => showUpdateBanner(true), 10000); return; }
+      document.getElementById('updateBanner').classList.add('show');
+    }
+    function hideUpdateBanner() { clearTimeout(updateShowTimer); document.getElementById('updateBanner').classList.remove('show'); }
+    async function applyAppUpdate() {
+      const btn = document.getElementById('updateBtn'); if (btn.disabled) return;
+      btn.disabled = true; btn.textContent = 'جارٍ التحديث…';
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 20000);
+      try {
+        // ينزّل الصفحة الجديدة كاملة ويتأكد من رقمها قبل إعادة التحميل، فلا تضيع النسخة الحالية إذا انقطع الاتصال
+        const res = await fetch('./index.html?u=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+        const html = res.ok ? await res.text() : '';
+        const m = html.match(/APP_VERSION = '(\d+)'/);
+        if (!m || Number(m[1]) < updateVersion) throw new Error('not ready');
+        if (window.caches) {
+          for (const k of (await caches.keys()).filter(k => k.startsWith('tasbih-app-'))) {
+            const c = await caches.open(k);
+            for (const u of ['./index.html', './']) await c.put(u, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+          }
+        }
+        if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+        pauseDhikrTimer(); saveState(false, '', true); flushHeavySave();
+        location.reload();
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'تحديث';
+        showSaveToast('تعذّر التحديث الآن، تحقق من الاتصال وحاول مرة أخرى', 3000);
+      } finally { clearTimeout(timer); }
+    }
+    setTimeout(() => checkAppUpdate(), 1500);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAppUpdate(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) checkAppUpdate(); });
+    setInterval(() => { if (document.visibilityState === 'visible') checkAppUpdate(true); }, 30 * 60000);
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
   </script>
   <span class="save-toast" id="saveToast" role="status" aria-live="polite">تم الحفظ</span>
