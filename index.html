@@ -352,6 +352,11 @@
     .g-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--primary-light); color: var(--primary-color); vertical-align: middle; margin: 0 2px; flex-shrink: 0; }
     .g-ico svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .sync-box { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px; margin-top: 12px; }
+    .sync-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .sync-dot.ok { background: #3F9D5B; }
+    .sync-dot.busy { background: #E88A00; }
+    .sync-dot.busy.on-dark { background: #FFB020; }
+    .sync-dot.off { background: var(--danger-color); }
     .sync-status { font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
     .list-chips-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .list-chip { padding: 6px 12px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
@@ -636,7 +641,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" onclick="openVirtueLibraryModal()" title="موسوعة الفضل والمصادر">
+        <button class="icon-btn" onclick="openVirtueLibraryModal()" title="الفضل والمصدر">
           <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         </button>
         <button class="icon-btn" onclick="openStatsModal()" title="الإحصائيات">
@@ -697,7 +702,7 @@
 
     <div class="banner-layer">
       <div class="resume-banner" id="updateBanner" role="status">
-        <span>يتوفر إصدار جديد</span>
+        <span id="updateBannerText">يتوفر إصدار جديد</span>
         <button type="button" class="update-btn" id="updateBtn" onclick="applyAppUpdate()">تحديث</button>
         <button type="button" class="banner-x" onclick="hideUpdateBanner()" aria-label="إخفاء"><span class="sx-dot"><svg viewBox="0 0 24 24"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg></span></button>
       </div>
@@ -911,7 +916,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h3 class="modal-title" style="margin:0;">
           <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          <span>موسوعة الفضل والمصادر</span>
+          <span>الفضل والمصدر</span>
         </h3>
         <button type="button" onclick="closeModal('virtueLibraryModal')" style="background:var(--primary-light); color:var(--primary-color); border:1px solid var(--primary-color); border-radius:10px; padding:5px 11px; font-size:13px; font-weight:800; cursor:pointer;">✕</button>
       </div>
@@ -1920,9 +1925,10 @@
       setLastCloudStamp(stamp);
       const body = JSON.stringify(payload);
       const canKeepAlive = new Blob([body]).size < 60000;
+      syncSending++; updateSyncStatus();
       fetch(`${FIREBASE_DB_URL}/users/${cleanCode}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body, keepalive: canKeepAlive })
-        .then(res => { if (!res.ok) cloudPushPending = true; })
-        .catch(() => { cloudPushPending = true; });
+        .then(res => { if (!res.ok) cloudPushPending = true; syncSending--; setSyncNet(res.ok); })
+        .catch(() => { cloudPushPending = true; syncSending--; setSyncNet(false); });
     }
     function pushToCloud() {
       if (!state.syncCode) return;
@@ -1931,7 +1937,7 @@
       cloudPushPending = true;
       clearTimeout(cloudPushTimer);
       if (!navigator.onLine || !cloudInitDone) return;
-      cloudPushTimer = setTimeout(doCloudPush, 1200);
+      cloudPushTimer = setTimeout(doCloudPush, 1200); updateSyncStatus();
     }
     function reorderByIds(list, order) {
       const pos = new Map(); order.forEach((id, i) => { if (typeof id === 'string' && !pos.has(id)) pos.set(id, i); });
@@ -1988,13 +1994,13 @@
         const cleanCode = await getCloudKey();
         if (!cleanCode) return;
         const res = await fetch(`${FIREBASE_DB_URL}/users/${cleanCode}.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) { setSyncNet(false); return; }
         const data = await res.json();
         const remoteOk = data && Array.isArray(data.adhkar) && data.adhkar.length > 0;
-        cloudInitDone = true;
+        cloudInitDone = true; setSyncNet(true);
         if (remoteOk && (data.updatedAt || 0) >= getLocalEditStamp()) applyCloudData(data);
         else { pushToCloud(); }
-      } catch (e) {} finally { isPullingCloud = false; }
+      } catch (e) { setSyncNet(false); } finally { isPullingCloud = false; }
     }
     async function pullFromCloud(notify = false) {
       if (!state.syncCode || !navigator.onLine || isPullingCloud) return;
@@ -2006,24 +2012,29 @@
         if (!cleanCode) return;
         if (!notify) {
           const stampRes = await fetch(`${FIREBASE_DB_URL}/users/${cleanCode}/updatedAt.json?t=${Date.now()}`, { cache: 'no-store' });
+          setSyncNet(stampRes.ok);
           if (!stampRes.ok) return;
           const remoteStamp = await stampRes.json();
           if (!remoteStamp || remoteStamp <= lastCloudStamp) return;
         }
         const res = await fetch(`${FIREBASE_DB_URL}/users/${cleanCode}.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) { setSyncNet(false); return; }
         const data = await res.json();
         if (data && Array.isArray(data.adhkar) && data.adhkar.length > 0) {
+          if (!notify) setSyncNet(true);
           if (!notify && data.updatedAt && data.updatedAt <= lastCloudStamp) return;
           if (!notify && (cloudPushPending || Date.now() - lastTapTime < 3000)) return;
           cloudInitDone = true;
           applyCloudData(data);
+          setSyncNet(true);
           if (notify) showSaveToast('تمت المزامنة السحابية');
-        } else if (notify) { cloudInitDone = true; pushToCloud(); showSaveToast('تم ربط الجهاز ورفع بياناتك'); }
-      } catch (e) {} finally { isPullingCloud = false; }
+        } else if (notify) { cloudInitDone = true; setSyncNet(true); pushToCloud(); showSaveToast('تم ربط الجهاز ورفع بياناتك'); }
+      } catch (e) { setSyncNet(false); } finally { isPullingCloud = false; }
     }
+    window.addEventListener('offline', () => { syncNet = ''; updateSyncStatus(); });
     window.addEventListener('online', () => {
       if (!state.syncCode) return;
+      syncNet = ''; updateSyncStatus();
       if (!cloudInitDone) initialCloudSync();
       else if (cloudPushPending) doCloudPush();
     });
@@ -2042,19 +2053,42 @@
       const hasSymbol = /[^a-zA-Z0-9\u0600-\u06FF\s]/.test(val);
       if (val.length < 6 || !hasLetter || !hasNumber || !hasSymbol) {
         const errMsg = 'تنبيه: يجب أن يتكون الرمز من 6 خانات على الأقل ويحتوي على حرف ورقم ورمز (مثل: Kh#2026@ts)';
-        if (st) { st.textContent = errMsg; st.style.color = 'var(--danger-color)'; }
+        if (st) { syncMsgHold = true; st.dataset.html = ''; st.textContent = errMsg; st.style.color = 'var(--danger-color)'; }
         showSaveToast('الرمز ضعيف: أدخل 6 خانات (حرف + رقم + رمز)', 3200);
         return;
       }
       const codeChanged = state.syncCode !== val;
       state.syncCode = val; lsSet('tasbih_sync_code_v15', val); updateSyncUI();
       if (codeChanged) { cloudInitDone = false; setLastCloudStamp(0); }
+      syncNet = ''; updateSyncStatus();
       pullFromCloud(true);
     }
     function updateSyncUI() {
       const inp = document.getElementById('syncCodeInput'), st = document.getElementById('syncStatusText');
       if (inp) inp.value = state.syncCode;
-      if (st) { st.textContent = state.syncCode ? `الحالة: متصل بالمزامنة (${state.syncCode})` : 'الحالة: تخزين محلي على هذا الجهاز فقط'; st.style.color = state.syncCode ? 'var(--primary-color)' : 'var(--text-muted)'; }
+      syncMsgHold = false; updateSyncStatus();
+    }
+    /* v219: حالة المزامنة الفعلية. «متزامن» لا تظهر إلا بعد رد ناجح حديث من السحابة */
+    let syncNet = '', syncOkAt = 0, syncSending = 0, syncMsgHold = false;
+    function setSyncNet(ok) { syncNet = ok ? 'ok' : 'fail'; if (ok) syncOkAt = Date.now(); updateSyncStatus(); }
+    function getSyncState() {
+      if (!state.syncCode) return 'local';
+      if (!navigator.onLine || syncNet === 'fail') return 'off';
+      if (cloudInitDone && (cloudPushPending || syncSending > 0)) return 'sending';
+      return (cloudInitDone && syncNet === 'ok' && Date.now() - syncOkAt < 25000) ? 'ok' : 'connecting';
+    }
+    function isDarkSurface() {
+      const m = getComputedStyle(document.documentElement).getPropertyValue('--surface-color').trim().match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+      return Boolean(m) && (parseInt(m[1], 16) * 299 + parseInt(m[2], 16) * 587 + parseInt(m[3], 16) * 114) / 1000 < 128;
+    }
+    function updateSyncStatus() {
+      const st = document.getElementById('syncStatusText'); if (!st || syncMsgHold) return;
+      const s = getSyncState();
+      const label = { local: 'تخزين محلي على هذا الجهاز فقط', ok: 'متزامن', sending: 'جارٍ الإرسال…', connecting: 'جارٍ الاتصال…', off: 'بدون اتصال' }[s];
+      const dot = { ok: 'ok', sending: 'busy', connecting: 'busy', off: 'off' }[s];
+      const html = (dot ? `<span class="sync-dot ${dot}${isDarkSurface() ? ' on-dark' : ''}"></span>` : '') + `<span>الحالة: ${label}${s === 'local' ? '' : ` (<bdi>${escapeHtml(state.syncCode)}</bdi>)`}</span>`;
+      st.style.color = s === 'local' ? 'var(--text-muted)' : 'var(--text-main)';
+      if (st.dataset.html !== html) { st.dataset.html = html; st.innerHTML = html; }
     }
     function flushHeavySave() {
       clearTimeout(heavySaveTimer); heavySaveTimer = null;
@@ -2089,7 +2123,13 @@
       flushHeavySave();
       if (cloudPushPending) { clearTimeout(cloudPushTimer); doCloudPush(); }
     });
-    setInterval(() => { if (state.syncCode && document.visibilityState === 'visible') pullFromCloud(false); }, 6000);
+    setInterval(() => {
+      if (!state.syncCode || document.visibilityState !== 'visible') return;
+      updateSyncStatus();
+      // تعديل فشل إرساله: يُعاد إرساله تلقائياً بدل انتظار لمسة جديدة
+      if (syncNet === 'fail' && cloudInitDone && cloudPushPending && !syncSending && Date.now() - lastTapTime > 3000) { doCloudPush(); return; }
+      pullFromCloud(false);
+    }, 6000);
 
                         function buildActiveAdhkarList() {
       const allEntries = () => state.adhkar.map((item, idx) => ({ item, idx, entryKey: item.id }));
@@ -4112,8 +4152,8 @@
     const GUIDE_DATA = [
       ['البداية', 'تثبيت التطبيق على الشاشة الرئيسية', '', '<p class="g-where"><b>المكان:</b> تظهر تلقائياً عند أول فتح من المتصفح، وفي أي وقت من الإعدادات {i:settings} ← «طريقة تثبيت التطبيق».</p>يعمل التطبيق بعد تثبيته كأي تطبيق مستقل بأيقونته، وبدون شريط المتصفح. صفحة التثبيت تعرض خطوات جهازك فقط، خطوة في كل شاشة مع رسمة، وتنتقل بينها بزر «التالي» أو بالسحب. زر «لاحقاً» يغلقها ولا تظهر بعده تلقائياً.<ul><li><b>الآيفون (Safari):</b> اضغط زر الخطوط الثلاثة (≡) بجانب الرابط في الأسفل، ثم «مشاركة» (Share)، ثم «إضافة إلى الشاشة الرئيسية» (Add to Home Screen)، ثم «إضافة» (Add). وفي الإصدارات الأقدم يظهر زر المشاركة مباشرة في الأسفل.</li><li><b>الآيباد (Safari):</b> زر المشاركة في أعلى الشاشة، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».</li><li><b>رابط مفتوح من داخل واتساب أو إنستغرام:</b> افتحه أولاً في Safari (أو Chrome في الأندرويد)، أو انسخه بزر «نسخ الرابط».</li><li><b>الأندرويد (Chrome):</b> اضغط زر «تثبيت التطبيق» في صفحة التثبيت، وإذا لم يظهر فاضغط القائمة (⋮) أعلى الشاشة، واختر «تثبيت التطبيق» (Install app) أو «الإضافة إلى الشاشة الرئيسية».</li><li><b>الكمبيوتر (Chrome أو Edge أو Safari):</b> في Chrome وEdge اضغط أيقونة التثبيت في شريط العنوان. وفي Safari على الماك افتح قائمة «ملف» واختر «إضافة إلى Dock».</li></ul>'],
       ['البداية', 'العمل بدون إنترنت', '', 'بعد أول فتح يُحفظ التطبيق كاملاً على جهازك، فيعمل بلا إنترنت في أي وقت. الإنترنت مطلوب فقط للمزامنة بين الأجهزة، وهي اختيارية.'],
-      ['البداية', 'الحفظ والتحديث التلقائي', '', '<ul><li><b>الحفظ:</b> كل عدّ وكل تعديل يُحفظ على جهازك فوراً، بلا زر حفظ.</li><li><b>التحديث:</b> عند فتح التطبيق مع إنترنت ينزل آخر إصدار تلقائياً، بلا إعادة تثبيت. وإذا صدر إصدار جديد والتطبيق مفتوح يظهر أعلى الشاشة شريط «يتوفر إصدار جديد»: اضغط «تحديث» ليصلك فوراً مع بقاء عدّك وقوائمك، أو ✕ لتأجيله.</li><li><b>رقم الإصدار:</b> يظهر في أسفل الإعدادات {i:settings}، فتعرف منه إن كان التحديث قد وصل.</li></ul>'],
-      ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم أربع أيقونات: الموسوعة {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، والإعدادات {i:settings}.</li><li><b>الهدف اليومي:</b> خط التقدم تحت الشريط العلوي، وتحته رقم صغير يتحرك معه، مثل «352 / 800».</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وفيه البحث والقوائم وإدارة الأذكار، ثم أسماء الأذكار للتنقل بينها.</li><li><b>سطر الأدوات:</b> تحت شريط الأذكار، وفيه أزرار الذكر الحالي في ثلاث مجموعات: الذكر العشوائي {i:random} (إذا فعّلته)، ثم رقم الخطوة (مثل «1/22 ▾») والنجمة {i:star} ومشاركة الذكر كصورة {i:image}، ثم الصفحة المتصلة {i:continuous} ووضع القراءة {i:fullscreen}. وفي الوضع العرضي يظهر هذا السطر داخل الشريط العلوي.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، ونص الذكر وفضله.</li><li><b>العدّاد:</b> الدائرة الكبيرة مع المؤقت وأزرار العدّ.</li><li><b>الأزرار السفلية:</b> الذكر السابق والتالي، والخطوة السابقة والتالية، والتصفير {i:reset}.</li></ol>'],
+      ['البداية', 'الحفظ والتحديث التلقائي', '', '<ul><li><b>الحفظ:</b> كل عدّ وكل تعديل يُحفظ على جهازك فوراً، بلا زر حفظ.</li><li><b>التحديث:</b> عند فتح التطبيق مع إنترنت ينزل آخر إصدار تلقائياً، بلا إعادة تثبيت. وإذا صدر إصدار جديد والتطبيق مفتوح يظهر أعلى الشاشة شريط «يتوفر إصدار جديد» وبجانبه رقم الإصدار: اضغط «تحديث» ليصلك فوراً مع بقاء عدّك وقوائمك، أو ✕ لتأجيله.</li><li><b>رقم الإصدار:</b> يظهر في أسفل الإعدادات {i:settings}، فتعرف منه إن كان التحديث قد وصل.</li></ul>'],
+      ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم أربع أيقونات: الفضل والمصدر {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، والإعدادات {i:settings}.</li><li><b>الهدف اليومي:</b> خط التقدم تحت الشريط العلوي، وتحته رقم صغير يتحرك معه، مثل «352 / 800».</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وفيه البحث والقوائم وإدارة الأذكار، ثم أسماء الأذكار للتنقل بينها.</li><li><b>سطر الأدوات:</b> تحت شريط الأذكار، وفيه أزرار الذكر الحالي في ثلاث مجموعات: الذكر العشوائي {i:random} (إذا فعّلته)، ثم رقم الخطوة (مثل «1/22 ▾») والنجمة {i:star} ومشاركة الذكر كصورة {i:image}، ثم الصفحة المتصلة {i:continuous} ووضع القراءة {i:fullscreen}. وفي الوضع العرضي يظهر هذا السطر داخل الشريط العلوي.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، ونص الذكر وفضله.</li><li><b>العدّاد:</b> الدائرة الكبيرة مع المؤقت وأزرار العدّ.</li><li><b>الأزرار السفلية:</b> الذكر السابق والتالي، والخطوة السابقة والتالية، والتصفير {i:reset}.</li></ol>'],
       ['البداية', 'الرجوع وإغلاق النوافذ', '', 'زر «إغلاق» أو ✕ في أي نافذة يرجعك خطوة واحدة إلى المكان الذي فتحتها منه. مثلاً: إغلاق «دليل الاستخدام» يرجعك إلى الإعدادات، لا إلى الشاشة الرئيسية.<br>وفي الأندرويد، زر الرجوع في الجهاز يغلق النافذة المفتوحة بدل الخروج من التطبيق.'],
       ['العدّاد', 'العدّ باللمس', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الدائرة الكبيرة.</p>المس الدائرة الكبيرة مرة مع كل ذكر. الرقم داخلها هو المتبقي من الخطوة، والحلقة حولها تمتلئ مع التقدم. عند اكتمال الخطوة ينتقل التطبيق للخطوة التالية تلقائياً.'],
       ['العدّاد', 'العدّ الآلي', 'auto', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «عدّ آلي» {i:auto} فوق الدائرة.</p>يقيس سرعتك في التسبيح ثم يكمل العدّ عنك بنفس السرعة.<ol><li>المس الدائرة 3 مرات متتالية بسرعتك المعتادة، وسيظهر على الزر «قياس (باقي 2)» ثم «باقي 1».</li><li>بعد الضغطة الثالثة يصبح الزر «آلي» ومعه سرعتك بالثواني، ففعّله بالضغط عليه ليبدأ العدّ.</li><li>يظهر على الزر «إيقاف»، قم بلمسه لإيقاف العدّ الآلي، أو المس الدائرة (أو منطقة العدّاد إذا كان وضع التركيز مفعّلاً) فيتوقف أيضاً.</li></ol>يتوقف العدّ الآلي تلقائياً عند الخروج من التطبيق أو قفل الشاشة. ولا يظهر في الخطوات التي عددها 5 أو أقل.'],
@@ -4145,15 +4185,15 @@
       ['إضافة الأذكار وإدارتها', 'مشاركة ذكر مع شخص آخر', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «الكل» ← «تعديل» ← «⋯» ← «مشاركة».</p>اضغط «⋯» بجانب الذكر ثم «مشاركة»، فينسخ التطبيق كوداً خاصاً به، ويتحوّل زر «⋯» إلى علامة ✓ خضراء لثانيتين تأكيداً للنسخ. أرسله للشخص، فيضيفه عنده من «استيراد كود».'],
       ['إضافة الأذكار وإدارتها', 'النسخ الاحتياطي والاستعادة', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «الكل» ← «تعديل» ← آخر النافذة.</p><ul><li><b>نسخ الكل:</b> ينسخ كوداً فيه كل الأذكار الموجودة عندك: الافتراضية والتي أضفتها أو عدّلتها، بترتيبها. لا يشمل القوائم والمفضلة والإحصائيات والإعدادات. احفظه في الملاحظات مثلاً.</li><li><b>استيراد كود:</b> الصق كود ذكر واحد ليُضاف لأذكارك، أو كود النسخة الكاملة لاسترجاعها، ثم اضغط «استيراد». استيراد النسخة الكاملة يستبدل أذكارك الحالية ويصفّر التقدم فيها.</li></ul>'],
       ['إضافة الأذكار وإدارتها', 'استعادة الأذكار الافتراضية', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← «الكل» ← «تعديل» ← آخر النافذة.</p>يرجع الأذكار الأصلية كما في التطبيق. تظهر نافذة تختار فيها بالضبط ما يتغير، فلا يُحذف شيء دون اختيارك:<ul><li><b>أذكار افتراضية عدّلتها:</b> محدّدة مسبقاً، والمحدّد يرجع لأصله.</li><li><b>أذكار افتراضية حذفتها:</b> محدّدة مسبقاً، والمحدّد يرجع.</li><li><b>أذكار أضفتها بنفسك:</b> غير محدّدة، فتبقى كما هي. لا تُحذف إلا إذا حدّدتها أنت.</li><li><b>خطوات مخفية:</b> محدّدة مسبقاً، والمحدّد يظهر من جديد.</li></ul>قوائمك الشخصية والمفضلة تبقى كما هي، ويُزال منها فقط أي ذكر حذفته في هذه النافذة.<p class="g-note"><b>انتبه:</b> راجع الاختيارات بعناية قبل التأكيد. أي ذكر معدّل تركته محدّداً يرجع لأصله وتضيع تعديلاتك عليه، وأي ذكر أضفته وحدّدته يُحذف ويُزال من قوائمك. ألغِ تحديد أي شيء تريد إبقاءه كما هو.</p>'],
-      ['الإحصائيات والموسوعة والمشاركة', 'الإحصائيات والهدف اليومي', 'stats', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة الإحصائيات {i:stats}.</p><ul><li>تسبيحات اليوم، والإجمالي الكلي، وعدد الأيام المتتالية.</li><li>تقدّم الهدف اليومي.</li><li>الالتزام في آخر 7 أيام، واليوم الداكن يعني أنك أتممت الهدف فيه.</li><li>الأذكار التي قرأتها اليوم، والأذكار والخطوات التي لم تُقرأ بعد.</li></ul>حدّد هدفك من الإعدادات: «الهدف اليومي للتسبيح». اجعله 0 لإخفاء شريط الهدف.'],
-      ['الإحصائيات والموسوعة والمشاركة', 'موسوعة الفضل والمصادر', 'book', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة الكتاب {i:book}.</p>ابحث بنص الذكر أو فضله أو مصدره. تظهر لك الفضيلة والمصدر كاملين، ومكان الذكر في التطبيق مع زر للانتقال إليه.'],
-      ['الإحصائيات والموسوعة والمشاركة', 'مشاركة الذكر كصورة ستوري', 'image', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة الصورة {i:image}.</p>يُنشئ التطبيق بطاقة بمقاس الستوري فيها اسم المجموعة والذكر ورمز QR للتطبيق. اضغط «مشاركة / حفظ» لإرسالها أو حفظها في الصور.'],
+      ['الإحصائيات والفضل والمشاركة', 'الإحصائيات والهدف اليومي', 'stats', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة الإحصائيات {i:stats}.</p><ul><li>تسبيحات اليوم، والإجمالي الكلي، وعدد الأيام المتتالية.</li><li>تقدّم الهدف اليومي.</li><li>الالتزام في آخر 7 أيام، واليوم الداكن يعني أنك أتممت الهدف فيه.</li><li>الأذكار التي قرأتها اليوم، والأذكار والخطوات التي لم تُقرأ بعد.</li></ul>حدّد هدفك من الإعدادات: «الهدف اليومي للتسبيح». اجعله 0 لإخفاء شريط الهدف.'],
+      ['الإحصائيات والفضل والمشاركة', 'الفضل والمصدر', 'book', '<p class="g-where"><b>المكان:</b> الشريط العلوي ← أيقونة الكتاب {i:book}.</p>ابحث بنص الذكر أو فضله أو مصدره. تظهر لك الفضيلة والمصدر كاملين، ومكان الذكر في التطبيق مع زر للانتقال إليه.<br>بعض الأذكار لها فضائل أخرى من حصن المسلم، يظهر تحت كل منها رقم الصفحة وتخريج الحديث. وما يخص المجموعة كلها يظهر في أول خطوة منها بعنوان «فضل المجموعة»، وكلام مؤلف الكتاب تسبقه عبارة «قال المؤلف».'],
+      ['الإحصائيات والفضل والمشاركة', 'مشاركة الذكر كصورة ستوري', 'image', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة الصورة {i:image}.</p>يُنشئ التطبيق بطاقة بمقاس الستوري فيها اسم المجموعة والذكر ورمز QR للتطبيق. اضغط «مشاركة / حفظ» لإرسالها أو حفظها في الصور.'],
       ['المظهر والإعدادات', 'الثيمات', 'settings', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>اختر لون الواجهة من الثيمات الفاتحة أو الغامقة.'],
       ['المظهر والإعدادات', 'الوضع الليلي التلقائي', 'moon', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>ينتقل التطبيق للثيم الغامق بعد غروب الشمس، ويعود للفاتح بعد شروقها، حسب الشروق والغروب في منطقتك تلقائياً. فعّله من «الوضع الليلي التلقائي بعد الغروب» {i:moon}.'],
       ['المظهر والإعدادات', 'ترشيح الأذكار تلقائياً حسب الوقت', 'clock', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>يظهر في أعلى الشاشة الرئيسية شريط يقترح أذكار الوقت: أذكار الصباح في أول النهار، وأذكار المساء في آخره قبل الغروب، وأذكار النوم في الليل. تُضبط هذه الفترات تلقائياً حسب الشروق والغروب في منطقتك. اضغط الشريط لفتح الأذكار، أو ✕ لإخفائه حتى تفتح التطبيق أو ترجع إليه مرة أخرى. ويتوقف الشريط في الفترة بمجرد فتح أذكارها.'],
       ['المظهر والإعدادات', 'التصفير اليومي', '', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>«تصفير خطوات الأذكار تلقائياً كل يوم» يبدأ كل الأذكار من أولها في يوم جديد. عند تفعيله يبدأ التصفير من اليوم التالي.'],
       ['المظهر والإعدادات', 'بقية الخيارات', '', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p><ul><li>حجم خط الذكر.</li><li>عرض الأذكار كصفحة واحدة متصلة.</li><li>إظهار زر «ذكر عشوائي».</li><li>وضع التركيز (لمس واسع).</li><li>الوضع العرضي: العدّاد يمين.</li><li>إبقاء الشاشة مضاءة.</li><li>ترشيح الأذكار تلقائياً حسب الوقت.</li></ul>'],
-      ['المزامنة والمشاركة', 'المزامنة بين الأجهزة', 'sync', '<p class="g-where"><b>المكان:</b> الإعدادات ← «المزامنة بين الأجهزة» {i:sync}.</p>تربط أجهزتك (مثل الجوال والآيباد) لتتحدث أذكارك وعدّاداتك بينها تلقائياً. المزامنة اختيارية وتحتاج إنترنت.<ol><li>افتح الإعدادات ثم «المزامنة بين الأجهزة».</li><li>اكتب رمزاً سرياً خاصاً بك: 6 خانات على الأقل تجمع أحرفاً وأرقاماً ورموزاً، حتى لا يتشابه مع رموز الآخرين.</li><li>اضغط «ربط».</li><li>اكتب الرمز نفسه في أجهزتك الأخرى.</li></ol>إذا تركت الخانة فارغة تبقى بياناتك محفوظة على هذا الجهاز فقط. عند فتح التطبيق يسحب أحدث نسخة من أذكارك أولاً. وإذا عدّلت أو سبّحت وأنت بلا إنترنت، تُرفع التغييرات تلقائياً عند رجوع الاتصال.'],
+      ['المزامنة والمشاركة', 'المزامنة بين الأجهزة', 'sync', '<p class="g-where"><b>المكان:</b> الإعدادات ← «المزامنة بين الأجهزة» {i:sync}.</p>تربط أجهزتك (مثل الجوال والآيباد) لتتحدث أذكارك وعدّاداتك بينها تلقائياً. المزامنة اختيارية وتحتاج إنترنت.<ol><li>افتح الإعدادات ثم «المزامنة بين الأجهزة».</li><li>اكتب رمزاً سرياً خاصاً بك: 6 خانات على الأقل تجمع أحرفاً وأرقاماً ورموزاً، حتى لا يتشابه مع رموز الآخرين.</li><li>اضغط «ربط».</li><li>اكتب الرمز نفسه في أجهزتك الأخرى.</li></ol>إذا تركت الخانة فارغة تبقى بياناتك محفوظة على هذا الجهاز فقط. عند فتح التطبيق يسحب أحدث نسخة من أذكارك أولاً. وإذا عدّلت أو سبّحت وأنت بلا إنترنت، تُرفع التغييرات تلقائياً عند رجوع الاتصال.<br><b>حالة المزامنة</b> تظهر تحت خانة الرمز مع نقطة ملونة:<ul><li><b>أخضر «متزامن»:</b> بياناتك محدّثة مع السحابة.</li><li><b>برتقالي «جارٍ الاتصال…» أو «جارٍ الإرسال…»:</b> انتظر لحظات.</li><li><b>أحمر «بدون اتصال»:</b> لا يوجد إنترنت أو تعذّر الوصول إلى السحابة، وبياناتك محفوظة على جهازك.</li></ul>'],
       ['المزامنة والمشاركة', 'مشاركة التطبيق', 'share', '<p class="g-where"><b>المكان:</b> الإعدادات {i:settings}.</p>اضغط «مشاركة رابط التطبيق والشرح» {i:share}. يُرسل الرابط مع نبذة عن المميزات وطريقة التثبيت والمزامنة.']
     ];
     const GUIDE_ICONS = {"book": "<svg viewBox=\"0 0 24 24\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>", "stats": "<svg viewBox=\"0 0 24 24\"><line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"10\"/><line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"4\"/><line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"14\"/></svg>", "add": "<svg viewBox=\"0 0 24 24\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg>", "manage": "<svg viewBox=\"0 0 24 24\"><line x1=\"8\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"8\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"8\" y1=\"18\" x2=\"21\" y2=\"18\"/><line x1=\"3\" y1=\"6\" x2=\"3.01\" y2=\"6\"/><line x1=\"3\" y1=\"12\" x2=\"3.01\" y2=\"12\"/><line x1=\"3\" y1=\"18\" x2=\"3.01\" y2=\"18\"/></svg>", "settings": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z\"/></svg>", "search": "<svg viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"/></svg>", "random": "<svg viewBox=\"0 0 24 24\"><polyline points=\"16 3 21 3 21 8\"/><line x1=\"4\" y1=\"20\" x2=\"21\" y2=\"3\"/><polyline points=\"21 16 21 21 16 21\"/><line x1=\"15\" y1=\"15\" x2=\"21\" y2=\"21\"/><line x1=\"4\" y1=\"4\" x2=\"9\" y2=\"9\"/></svg>", "continuous": "<svg viewBox=\"0 0 24 24\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><line x1=\"9\" y1=\"8\" x2=\"15\" y2=\"8\"/><line x1=\"9\" y1=\"12\" x2=\"15\" y2=\"12\"/><line x1=\"9\" y1=\"16\" x2=\"13\" y2=\"16\"/></svg>", "image": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" ry=\"2\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"/><polyline points=\"21 15 16 10 5 21\"/></svg>", "fullscreen": "<svg viewBox=\"0 0 24 24\"><polyline points=\"15 3 21 3 21 9\"/><polyline points=\"9 21 3 21 3 15\"/><line x1=\"21\" y1=\"3\" x2=\"14\" y2=\"10\"/><line x1=\"3\" y1=\"21\" x2=\"10\" y2=\"14\"/></svg>", "star": "<svg viewBox=\"0 0 24 24\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/></svg>", "swap": "<svg viewBox=\"0 0 24 24\"><polyline points=\"17 1 21 5 17 9\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/><polyline points=\"7 23 3 19 7 15\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/></svg>", "timer": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>", "auto": "<svg viewBox=\"0 0 24 24\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg>", "undo": "<svg viewBox=\"0 0 24 24\"><polyline points=\"9 14 4 9 9 4\"/><path d=\"M20 20v-7a4 4 0 0 0-4-4H4\"/></svg>", "reset": "<svg viewBox=\"0 0 24 24\"><polyline points=\"1 4 1 10 7 10\"/><path d=\"M3.51 15a9 9 0 1 0 2.13-9.36L1 10\"/></svg>", "moon": "<svg viewBox=\"0 0 24 24\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"/></svg>", "clock": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>", "eye": "<svg viewBox=\"0 0 24 24\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "sync": "<svg viewBox=\"0 0 24 24\"><path d=\"M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z\"/></svg>", "share": "<svg viewBox=\"0 0 24 24\"><circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" y1=\"13.51\" x2=\"15.42\" y2=\"17.49\"/><line x1=\"15.41\" y1=\"6.51\" x2=\"8.59\" y2=\"10.49\"/></svg>"};
@@ -4221,6 +4261,43 @@
       selectDhikr(dhikrIdx);
       if (stepIdx >= 0) jumpToStep(stepIdx);
     }
+    /* ===== v219: فضائل إضافية من حصن المسلم (المتن والحواشي) تُعرض في صفحة «الفضل والمصدر» فقط =====
+       t: النص حرفياً من الكتاب، p: الصفحة، s: التخريج كما في الحاشية */
+    const HISN_VIRTUES = {
+      majlis: { t: 'عن أنس يرفعه: «لَأَنْ أَقْعُدَ مَعَ قَوْمٍ يَذْكُرُونَ اللهَ تَعَالَى مِنْ صَلاةِ الْغَدَاةِ حَتَّى تَطْلُعَ الشَّمْسُ أَحَبُّ إِلَيَّ مِنْ أَنْ أُعْتِقَ أَرْبَعَةً مِنْ وَلَدِ إِسْمَاعِيلَ، وَلَأَنْ أَقْعُدَ مَعَ قَوْمٍ يَذْكُرُونَ اللهَ مِنْ صَلاةِ الْعَصْرِ إِلَى أَنْ تَغْرُبَ الشَّمْسُ أَحَبُّ إِلَيَّ مِنْ أَنْ أُعْتِقَ أَرْبَعَةً».', p: '32', s: 'أبو داود برقم (3667)، وحسنه الألباني في صحيح أبي داود (2/698).' },
+      shaytan: { t: 'قال المؤلف: ومما يطرد الشيطان أذكار الصباح والمساء، والنوم والاستيقاظ، وأذكار دخول المنزل والخروج منه، وأذكار دخول المسجد والخروج منه، وغير ذلك من الأذكار المشروعة، مثل: قراءة آية الكرسي عند النوم، والآيتين الأخيرتين من سورة البقرة، ومن قال: لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير مائة مرة، كانت له حرزًا من الشيطان يومه كله، وكذا الأذان يطرد الشيطان.', p: '55-56', s: '' },
+      istikhara: { t: 'قال المؤلف: وَمَا نَدِمَ مَنِ اسْتَخَارَ الخَالِقَ، وَشَاوَرَ المَخْلُوقِينَ المُؤْمِنِينَ وَتَثَبَّتَ فِي أَمْرِهِ، فَقَدْ قَالَ اللهُ سبحانه وتعالى: ﴿...وَشَاوِرْهُمْ فِى ٱلْأَمْرِ ۖ فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى ٱللَّهِ...﴾ [آل عمران: 159].', p: '32', s: '' },
+      dhanb: { t: '«مَا مِنْ عَبْدٍ يُذنِبُ ذَنْبًا فَيُحْسِنُ الطُّهُورَ، ثُمَّ يَقُومُ فَيُصَلِّي رَكْعَتَيْنِ، ثُمَّ يَسْتَغْفِرُ اللهَ إِلَّا غَفَرَ اللهُ لَهُ».', p: '55', s: 'أبو داود (2/86) برقم (1521)، والترمذي (2/257) برقم (406)، وصححه الألباني في صحيح أبي داود (1/283).' },
+      iyada: { t: 'قَالَ النَّبِيُّ ﷺ: «إِذَا عَادَ الرَّجُلُ أَخَاهُ الْمُسْلِمَ مَشَى فِي خِرَافَةِ الجَنَّةِ حَتَّى يَجْلِسَ، فَإِذَا جَلَسَ غَمَرَتْهُ الرَّحْمَةُ، فَإِنْ كَانَ غُدْوَةً صَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ حَتَّى يُمْسِيَ، وَإِنْ كَانَ مَسَاءً صَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ حَتَّى يُصْبِحَ».', p: '57-58', s: 'رواه الترمذي برقم (969)، وابن ماجه برقم (1442)، وأحمد برقم (975)، وانظر: صحيح ابن ماجه (1/244) وصحيح الترمذي (1/286)، وصححه أيضًا أحمد شاكر.' },
+      eid: { t: 'وَقَالَ ﷺ: «لَا تَجْعَلُوا قَبْرِي عِيدًا وَصَلُّوا عَلَيَّ؛ فَإِنَّ صَلَاتَكُم تَبْلُغُنِي حَيْثُ كُنْتُمْ».', p: '79', s: 'أبو داود (2/218) برقم (2044)، وأحمد (2/367) برقم (8804)، وصححه الألباني في صحيح أبي داود (2/383).' },
+      bakhil: { t: 'وَقَالَ ﷺ: «البَخِيلُ مَنْ ذُكِرْتُ عِنْدَهُ فَلَمْ يُصَلِّ عَلَيَّ».', p: '79', s: 'الترمذي (5/551) برقم (3546)، وغيره، وانظر: صحيح الجامع (3/25)، وصحيح الترمذي (3/177).' },
+      sayyahin: { t: 'وَقَالَ ﷺ: «إِنَّ لِلَّهِ مَلَائِكَةً سَيَّاحِينَ فِي الأَرْضِ يُبَلِّغُونِي مِنْ أُمَّتِي السَّلَامَ».', p: '79-80', s: 'النسائي (3/43) برقم (1282)، والحاكم (2/421)، وصححه الألباني في صحيح النسائي (1/274).' },
+      radd: { t: 'وَقَالَ ﷺ: «مَا مِنْ أَحَدٍ يُسَلِّمُ عَلَيَّ إِلَّا رَدَّ اللهُ عَلَيَّ رُوحِيَ حَتَّى أَرُدَّ عَلَيْهِ السَّلَامَ».', p: '80', s: 'أبو داود برقم (2041)، وحسنه الألباني في صحيح أبي داود (1/383).' },
+      arafa: { t: 'قَالَ النَّبِيُّ ﷺ: «خَيْرُ الدُّعَاءِ دُعَاءُ يَوْمِ عَرَفَةَ، وَخَيْرُ مَا قُلْتُ أَنَا وَالنَّبيُّونَ مِنْ قَبْلِي: لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ».', p: '85', s: 'الترمذي برقم (3585)، وحسنه الألباني في صحيح الترمذي (3/184)، وفي سلسلة الأحاديث الصحيحة (4/6).' },
+      jawf: { t: 'وَقَالَ ﷺ: «أَقْرَبُ مَا يَكُونُ الرَّبُّ مِنَ العَبْدِ فِي جَوْفِ اللَّيْلِ الآخِرِ فَإِنِ اسْتَطَعْتَ أَنْ تَكُونَ مِمَّنْ يَذْكُرُ اللهَ فِي تِلْكَ السَّاعَةِ فَكُنْ».', p: '89-90', s: 'الترمذي برقم (3579)، والنسائي (1/279) برقم (572)، والحاكم (1/309)، وانظر: صحيح الترمذي (3/183)، وجامع الأصول بتحقيق الأرناؤوط (4/144).' },
+      sajid: { t: 'وَقَالَ ﷺ: «أَقْرَبُ مَا يَكُونُ العَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ فَأَكثِرُوا الدُّعَاءَ».', p: '90', s: 'مسلم (1/350) برقم (482).' },
+      arabi: { t: 'مسلم (4/2072) برقم (2696) وزاد أبو داود (1/220) برقم (832): فلما ولَّى الأعرابي قال النبي ﷺ: «لَقَدْ مَلَأَ يَدَهُ مِنَ الخَيْرِ».', p: '93', s: '' }
+    };
+    // g: فضل المجموعة كلها (يظهر في بطاقة أول خطوة)، والرقم: ترتيب الخطوة في الذكر الافتراضي
+    const HISN_VIRTUE_MAP = {
+      morning_adhkar: { g: ['majlis', 'shaytan'], 17: ['arafa'] },
+      evening_adhkar: { g: ['majlis', 'shaytan'], 16: ['arafa'] },
+      sleep_adhkar: { g: ['shaytan'] },
+      wakeup_adhkar: { g: ['shaytan'] },
+      daily_occasions_adhkar: { g: ['shaytan'] },
+      comprehensive_duas: { 2: ['istikhara'], 3: ['iyada'], 4: ['iyada'] },
+      d2: { 0: ['arafa'] },
+      d12: { 0: ['arabi'] },
+      d15: { 0: ['dhanb', 'jawf', 'sajid'] },
+      d17: { 0: ['eid', 'bakhil', 'sayyahin', 'radd'] }
+    };
+    function getHisnVirtues(dhikr, sIdx) {
+      const map = HISN_VIRTUE_MAP[dhikr.id], def = map && defaultAdhkar.find(d => d.id === dhikr.id), st = dhikr.steps[sIdx];
+      if (!def || !st) return { own: [], group: [] };
+      // المطابقة بنص الخطوة، فلا يظهر الفضل تحت نص غيّره المستخدم
+      const di = (def.steps[sIdx] && def.steps[sIdx].text === st.text) ? sIdx : def.steps.findIndex(x => x.text === st.text);
+      return { own: (map[di] || []).map(k => HISN_VIRTUES[k]), group: (di === 0 && map.g ? map.g : []).map(k => HISN_VIRTUES[k]) };
+    }
     function renderVirtueLibraryList() {
       const container = document.getElementById('virtueLibraryList');
       if (!container) return;
@@ -4245,7 +4322,8 @@
         dhikr.steps.forEach((st, sIdx) => {
           const stTitleNorm = normalizeArabicForSearch(st.title || '');
           const stTextNorm = normalizeArabicForSearch(st.text || '');
-          const stVirtueNorm = normalizeArabicForSearch(st.virtue || '');
+          const hv = getHisnVirtues(dhikr, sIdx);
+          const stVirtueNorm = normalizeArabicForSearch([st.virtue || ''].concat(hv.own, hv.group).map(v => typeof v === 'string' ? v : v.t + ' ' + v.s).join(' '));
           if (packMatches || stTitleNorm.includes(q) || stTextNorm.includes(q) || stVirtueNorm.includes(q)) {
             matchingSteps.push({ st, sIdx });
           }
@@ -4271,22 +4349,28 @@
           const packNote = (isMulti && dhikr.virtue && dhikr.virtue.trim()) ? dhikr.virtue.trim() : '';
 
           const virtueHtml = specificVirtue
-            ? `<div style="font-size:12px; color:var(--text-main); margin-top:7px; padding-right:8px; border-right:2.5px solid var(--accent-color); line-height:1.6;"><strong>الفضل:</strong> ${highlightArabicText(specificVirtue, rawQ)}</div>`
+            ? `<div style="font-size:17px; color:var(--text-main); margin-top:9px; padding-right:9px; border-right:2.5px solid var(--accent-color); line-height:1.75;"><strong>الفضل:</strong> ${highlightArabicText(specificVirtue, rawQ)}</div>`
             : '';
           const packNoteHtml = packNote
-            ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px; line-height:1.5;"><strong>التعريف والتوقيت:</strong> ${highlightArabicText(packNote, rawQ)}</div>`
+            ? `<div style="font-size:15px; color:var(--text-muted); margin-top:7px; line-height:1.6;"><strong>التعريف والتوقيت:</strong> ${highlightArabicText(packNote, rawQ)}</div>`
             : '';
+
+          const hv = getHisnVirtues(dhikr, sIdx);
+          const hisnBlock = (v, label) => `<div style="font-size:17px; color:var(--text-main); margin-top:9px; padding-right:9px; border-right:2.5px solid var(--accent-color); line-height:1.75;">${label ? `<strong>${label}</strong> ` : ''}${highlightArabicText(v.t, rawQ)}<div style="font-size:14px; color:var(--text-muted); line-height:1.6; margin-top:2px;">حصن المسلم، ص ${v.p}${v.s ? '. ' + highlightArabicText(v.s, rawQ) : '.'}</div></div>`;
+          const hisnHtml = hv.own.map((v, i) => hisnBlock(v, (i === 0 && !specificVirtue) ? 'الفضل:' : '')).join('')
+            + hv.group.map((v, i) => hisnBlock(v, i === 0 ? 'فضل المجموعة:' : '')).join('');
 
           card.innerHTML = `
             <div class="stat-detail-header" style="margin-bottom:5px;">
               <span style="color:var(--primary-color); font-size:14px;">${hlTitle}</span>
               <button type="button" class="stat-badge" style="border:none; cursor:pointer;" onclick="jumpFromVirtueLibrary(${dIdx}, ${sIdx})">انتقال للذكر ←</button>
             </div>
-            <div style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-muted); font-weight:700; margin-bottom:6px;">${locSvg}<span>الموقع: ${locationText}</span></div>
-            <div style="font-family:'Amiri', serif; font-size:16.5px; line-height:1.75; color:var(--text-main); background:var(--surface-color); padding:8px 10px; border-radius:10px; border:1px solid var(--border-color); font-weight:700;">${hlText}</div>
+            <div style="display:flex; align-items:center; gap:5px; font-size:14px; line-height:1.5; color:var(--text-muted); font-weight:700; margin-bottom:6px;">${locSvg}<span>الموقع: ${locationText}</span></div>
+            <div style="font-family:'Amiri', serif; font-size:21px; line-height:1.85; color:var(--text-main); background:var(--surface-color); padding:8px 10px; border-radius:10px; border:1px solid var(--border-color); font-weight:700;">${hlText}</div>
             ${virtueHtml}
+            ${hisnHtml}
             ${packNoteHtml}
-            <div style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--primary-color); font-weight:700; margin-top:6px;">${bookSvg}<span>المصدر: ${hlSource}</span></div>
+            <div style="display:flex; align-items:center; gap:5px; font-size:14px; line-height:1.5; color:var(--primary-color); font-weight:700; margin-top:8px;">${bookSvg}<span>المصدر: ${hlSource}</span></div>
           `;
           container.appendChild(card);
         });
@@ -4928,7 +5012,7 @@
 
         function shareAppWithGuide() {
       const appUrl = 'https://' + 'khalidmaz.github.' + 'io/Albaqiyat/';
-      const shareText = '*الباقيات*\nتطبيق خفيف للأذكار والتسبيح، يعمل بدون إنترنت.\n\n*أبرز مميزات التطبيق:*\n• يعمل بدون إنترنت ويمكن تثبيته على الشاشة الرئيسية كتطبيق مستقل.\n• جميع الأذكار والرقية مأخوذة من كتاب حصن المسلم للشيخ سعيد القحطاني وكتاب العلاج بالرقية الشرعية الصادر عن رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي.\n• عدّاد آلي ذكي يقيس سرعتك من أول 3 ضغطات ويكمل عنك، مع زر تراجع سريع.\n• مؤقت زمني لكل ذكر مع إمكانية إيقافه واستئنافه في أي وقت.\n• إحصائيات يومية وإجمالية مع هدف يومي وحساب الأيام المتتالية.\n• موسوعة شاملة للبحث في الأذكار وفضائلها ومصادرها.\n• إمكانية إضافة أذكار جديدة وتعديلها وترتيبها بالسحب والإفلات.\n• مزامنة سحابية اختيارية لربط أجهزتك المختلفة برمز خاص.\n• 22 لوناً وثيماً مريحاً للعين مع الوضع الليلي التلقائي والتحكم الذكي بحجم الخط ووضع التركيز.\n\n*رابط التطبيق:*\n' + appUrl + '\n\n*طريقة تثبيته على الشاشة الرئيسية:*\n• *في الآيفون (Safari):* افتح الرابط، ثم اضغط زر الخطوط الثلاثة (≡) بجانب الرابط بالأسفل، ثم «مشاركة» (Share)، ثم «إضافة إلى الشاشة الرئيسية» (Add to Home Screen)، ثم «إضافة» (Add).\n• *في الأندرويد (Chrome):* افتح الرابط ثم اضغط القائمة (⋮) بالأعلى واختر «تثبيت التطبيق» (Install app) أو «الإضافة إلى الشاشة الرئيسية».\nوعند فتح الرابط أول مرة تظهر الخطوات مرسومة داخل التطبيق.\n\n*طريقة المزامنة بين أجهزتك (اختياري ويحتاج إلى إنترنت):*\nافتح الإعدادات داخل التطبيق، اكتب رمزاً سرياً خاصاً بك (6 خانات على الأقل مكونة من أحرف وأرقام ورموز مثل: Kh#2026@ts لتجنب تشابه الرموز مع الآخرين) ثم اضغط «ربط»، واكتب نفس الرمز في أجهزتك الأخرى لتتحدث أذكارك وعدّاداتك تلقائياً.\n\nتقبّل الله طاعتكم';
+      const shareText = '*الباقيات*\nتطبيق خفيف للأذكار والتسبيح، يعمل بدون إنترنت.\n\n*أبرز مميزات التطبيق:*\n• يعمل بدون إنترنت ويمكن تثبيته على الشاشة الرئيسية كتطبيق مستقل.\n• جميع الأذكار والرقية مأخوذة من كتاب حصن المسلم للشيخ سعيد القحطاني وكتاب العلاج بالرقية الشرعية الصادر عن رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي.\n• عدّاد آلي ذكي يقيس سرعتك من أول 3 ضغطات ويكمل عنك، مع زر تراجع سريع.\n• مؤقت زمني لكل ذكر مع إمكانية إيقافه واستئنافه في أي وقت.\n• إحصائيات يومية وإجمالية مع هدف يومي وحساب الأيام المتتالية.\n• بحث شامل في الأذكار وفضائلها ومصادرها.\n• إمكانية إضافة أذكار جديدة وتعديلها وترتيبها بالسحب والإفلات.\n• مزامنة سحابية اختيارية لربط أجهزتك المختلفة برمز خاص.\n• 22 لوناً وثيماً مريحاً للعين مع الوضع الليلي التلقائي والتحكم الذكي بحجم الخط ووضع التركيز.\n\n*رابط التطبيق:*\n' + appUrl + '\n\n*طريقة تثبيته على الشاشة الرئيسية:*\n• *في الآيفون (Safari):* افتح الرابط، ثم اضغط زر الخطوط الثلاثة (≡) بجانب الرابط بالأسفل، ثم «مشاركة» (Share)، ثم «إضافة إلى الشاشة الرئيسية» (Add to Home Screen)، ثم «إضافة» (Add). إذا لم تجد (≡) فاضغط زر المشاركة مباشرة.\n• *في الآيباد (Safari):* افتح الرابط، ثم اضغط زر المشاركة في أعلى الشاشة، ثم «إضافة إلى الشاشة الرئيسية» (Add to Home Screen)، ثم «إضافة» (Add).\n• *في الأندرويد (Chrome):* افتح الرابط ثم اضغط القائمة (⋮) بالأعلى واختر «تثبيت التطبيق» (Install app) أو «الإضافة إلى الشاشة الرئيسية».\nوعند فتح الرابط أول مرة تظهر الخطوات مرسومة داخل التطبيق.\n\n*طريقة المزامنة بين أجهزتك (اختياري ويحتاج إلى إنترنت):*\nافتح الإعدادات داخل التطبيق، اكتب رمزاً سرياً خاصاً بك (6 خانات على الأقل مكونة من أحرف وأرقام ورموز مثل: Kh#2026@ts لتجنب تشابه الرموز مع الآخرين) ثم اضغط «ربط»، واكتب نفس الرمز في أجهزتك الأخرى لتتحدث أذكارك وعدّاداتك تلقائياً.\n\nتقبّل الله طاعتكم';
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareText).catch(() => {});
       }
@@ -4944,7 +5028,7 @@
       const contTgl = document.getElementById('continuousModeToggle');
       if (contTgl) contTgl.checked = document.body.classList.contains('continuous-mode');
       const wlTgl = document.getElementById('wakeLockToggle'); if (wlTgl) wlTgl.checked = state.wakeLockEnabled;
-      updateWakeStatus();
+      updateWakeStatus(); syncMsgHold = false; updateSyncStatus();
       document.getElementById('settingsModal').classList.add('open');
     }
     function setTheme(themeName) { state.theme = themeName; applyAppearance(); saveState(true); }
@@ -5215,7 +5299,7 @@
     }
     function openInstallFromSettings() { closeParentForChild('settingsModal', 'installModal'); openInstallScreen(); }
     // رقم الإصدار = رقم الكاش في sw.js (tasbih-app-vN)، ويُرفع معه في كل تسليم
-    const APP_VERSION = '218';
+    const APP_VERSION = '219';
     (function () { const el = document.getElementById('appVersionLine'); if (el) el.textContent = 'الباقيات · الإصدار ' + APP_VERSION; })();
     function closeInstallScreen() { lsSet('tasbih_install_seen', '1'); closeModal('installModal'); }
     function installNext() { if (instPos < instSteps.length - 1) { instPos++; renderInstallStep(); } else closeInstallScreen(); }
@@ -5273,6 +5357,7 @@
     function showUpdateBanner(waitIdle) {
       clearTimeout(updateShowTimer);
       if (waitIdle && (activeTimerStart || Date.now() - updateLastTouch < 30000)) { updateShowTimer = setTimeout(() => showUpdateBanner(true), 10000); return; }
+      document.getElementById('updateBannerText').textContent = updateVersion ? `يتوفر إصدار جديد (${updateVersion})` : 'يتوفر إصدار جديد';
       document.getElementById('updateBanner').classList.add('show');
     }
     function hideUpdateBanner() { clearTimeout(updateShowTimer); document.getElementById('updateBanner').classList.remove('show'); }
