@@ -505,6 +505,16 @@
       .counter-top-bar, body.reading-mode .counter-top-bar, body.continuous-mode .counter-top-bar { position: absolute; top: 36px; left: 0; right: 0; }
       .ring-wrapper, body.reading-mode .ring-wrapper, body.continuous-mode .ring-wrapper, body.reading-mode.continuous-mode .ring-wrapper { margin: 0 auto; }
     }
+    /* v223: أزرار سرعة العدّ الآلي: تظهر فوق زر الآلي بنفس حجمه وتختفي بعد التعديل. الحافة الشفافة 8px تمنع ضغطة منطقة العدّ بالغلط */
+    #autoTapBtn, .auto-speed { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+    .auto-speed { position: fixed; z-index: 40; padding: 8px 8px 0; box-sizing: border-box; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.18s, transform 0.18s, visibility 0.18s; }
+    .auto-speed.show { opacity: 1; visibility: visible; transform: none; }
+    .auto-speed-in { display: grid; grid-template-columns: 1fr 1fr; height: 100%; box-sizing: border-box; border: 1px solid var(--primary-color); border-radius: 13px; overflow: hidden; background: var(--surface-color); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
+    .auto-speed button { border: none; background: transparent; color: var(--primary-color); padding: 0; min-width: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .auto-speed button + button { border-right: 1px solid var(--primary-color); }
+    .auto-speed button:not(:disabled):active { background: var(--primary-light); }
+    .auto-speed button:disabled { opacity: 0.3; }
+    .auto-speed svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; pointer-events: none; }
     /* سهما التنقل: فوق البطاقة بدون ما ياخذون من مساحة الذكر، ويختفون إذا وصل لهم النص (updateSwipeArrows) */
     .swipe-arrow { position: absolute; bottom: 0; width: 44px; height: 44px; padding: 0 0 5px; border: none; background: transparent; color: var(--primary-color); cursor: pointer; display: flex; align-items: flex-end; z-index: 2; -webkit-tap-highlight-color: transparent; }
     .swipe-arrow.prev { right: 0; justify-content: flex-start; padding-right: 7px; }
@@ -798,6 +808,12 @@
         </button>
       </div>
     </main>
+  </div>
+  <div class="auto-speed" id="autoSpeed" onclick="event.stopPropagation()">
+    <div class="auto-speed-in">
+      <button type="button" id="autoSlowerBtn" aria-label="أبطأ: زيادة عُشر ثانية"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+      <button type="button" id="autoFasterBtn" aria-label="أسرع: إنقاص عُشر ثانية"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+    </div>
   </div>
   <div class="modal-backdrop" id="completionModal" onclick="closeModal('completionModal')">
     <div class="modal-box" style="text-align:center; max-width:340px;" onclick="event.stopPropagation()">
@@ -1515,6 +1531,8 @@
     }
     state.stats = normalizeStats(state.stats);
     let tapTimestamps = new Array(), measuredIntervalMs = null, autoTapTimer = null, isAutoTapping = false, autoTapUsedInStep = false;
+    const AUTO_MIN_MS = 300, AUTO_SPEED_SHOW_MS = 4000;
+    let autoLastTickAt = 0, autoSpeedHideTimer = 0, autoSpeedHoldTimer = 0, autoHoldUsed = false;
     let dhikrElapsedMs = (() => {
       const raw = safeJSON('tasbih_elapsed_v1', {}, isPlainObj), out = {};
       Object.keys(raw).forEach(k => { const v = raw[k]; if (/^[A-Za-z0-9_\-]{1,80}$/.test(k) && typeof v === 'number' && v > 0 && v < 86400000 && state.progressMap[k]) out[k] = Math.floor(v); });
@@ -1571,7 +1589,7 @@
       if (isRunning) { if (isAutoTapping) stopAutoTap(); pauseDhikrTimer(); showSaveToast('تم إيقاف المؤقت مؤقتاً'); }
       else if (getCurrentDhikrElapsed(dhikr.id) > 0) { startDhikrTimer(dhikr.id); showSaveToast('تم استئناف المؤقت'); }
     }
-    function stopAutoTap() { if (autoTapTimer) { clearInterval(autoTapTimer); autoTapTimer = null; } isAutoTapping = false; updateAutoTapButtonUI(); }
+    function stopAutoTap() { if (autoTapTimer) { clearTimeout(autoTapTimer); autoTapTimer = null; } isAutoTapping = false; hideAutoSpeed(); updateAutoTapButtonUI(); }
     function resetAutoTapCalibration() { stopAutoTap(); tapTimestamps = new Array(); measuredIntervalMs = null; autoTapUsedInStep = false; updateAutoTapButtonUI(); }
 
       function updateAutoTapButtonUI() {
@@ -1592,14 +1610,87 @@
     }
     function toggleAutoTap(e) {
       if (e) e.stopPropagation();
+      if (autoHoldUsed) { autoHoldUsed = false; return; }
       if (isAutoTapping) { stopAutoTap(); pauseDhikrTimer(); return; }
       if (!measuredIntervalMs) { showSaveToast('اضغط 3 مرات متتالية أولاً لقياس سرعتك'); return; }
       isAutoTapping = true; autoTapUsedInStep = true; updateAutoTapButtonUI();
-      autoTapTimer = setInterval(() => {
-        if (document.visibilityState === 'hidden') { stopAutoTapOnLeave(); return; }
-        performIncrement(true);
-      }, measuredIntervalMs);
+      autoLastTickAt = Date.now();
+      scheduleAutoTick();
+      showAutoSpeed();
     }
+    // كل عدّة تجدول التي بعدها، فتغيير السرعة يُطبّق فوراً من وقت آخر عدّة بدون إيقاف
+    function scheduleAutoTick() {
+      clearTimeout(autoTapTimer);
+      autoTapTimer = setTimeout(() => {
+        if (document.visibilityState === 'hidden') { stopAutoTapOnLeave(); return; }
+        const due = autoLastTickAt + measuredIntervalMs, now = Date.now();
+        autoLastTickAt = now - due < measuredIntervalMs ? due : now;
+        performIncrement(true);
+        if (isAutoTapping) scheduleAutoTick();
+      }, Math.max(0, autoLastTickAt + measuredIntervalMs - Date.now()));
+    }
+    function hideAutoSpeed() {
+      clearTimeout(autoSpeedHideTimer); clearTimeout(autoSpeedHoldTimer);
+      const box = document.getElementById('autoSpeed'); if (box) box.classList.remove('show');
+    }
+    function armAutoSpeedHide() { clearTimeout(autoSpeedHideTimer); autoSpeedHideTimer = setTimeout(hideAutoSpeed, AUTO_SPEED_SHOW_MS); }
+    function showAutoSpeed() {
+      const box = document.getElementById('autoSpeed'), btn = document.getElementById('autoTapBtn');
+      if (!box || !btn || !measuredIntervalMs) return;
+      const b = btn.getBoundingClientRect(), ring = document.getElementById('ringWrapper').getBoundingClientRect(), zone = document.getElementById('counterZone').getBoundingClientRect();
+      // المقاس الأصلي للزر، لأنه يصغر قليلاً أثناء الضغط
+      const bw = btn.offsetWidth, bh = btn.offsetHeight;
+      let left = b.left + (b.width - bw) / 2, width = bw, bottomY = b.top + (b.height - bh) / 2 - 10;
+      const height = Math.max(bh, 36);
+      if (window.innerWidth > window.innerHeight && window.innerWidth >= 560) {
+        // الوضع العرضي: فوق الزر نص الذكر، فتظهر أسفل منطقة العدّ
+        width = Math.min(bw, zone.width - 32); left = zone.left + (zone.width - width) / 2; bottomY = zone.bottom - 10;
+      } else if (document.body.classList.contains('reading-mode') && ring.width && bottomY - height < ring.bottom + 2) {
+        width = Math.min(width, ring.left - left - 8);
+      }
+      box.style.left = (left - 8) + 'px'; box.style.width = (width + 16) + 'px';
+      box.style.top = (bottomY - height - 8) + 'px'; box.style.height = (height + 8) + 'px';
+      updateAutoSpeedButtons();
+      box.classList.add('show');
+      armAutoSpeedHide();
+    }
+    function updateAutoSpeedButtons() {
+      document.getElementById('autoFasterBtn').disabled = measuredIntervalMs <= AUTO_MIN_MS;
+      document.getElementById('autoSlowerBtn').disabled = measuredIntervalMs >= TAP_MAX_GAP_MS;
+    }
+    function changeAutoSpeed(dir) {
+      if (!measuredIntervalMs) return false;
+      const next = Math.min(TAP_MAX_GAP_MS, Math.max(AUTO_MIN_MS, (Math.round(measuredIntervalMs / 100) + dir) * 100));
+      const changed = next !== measuredIntervalMs;
+      measuredIntervalMs = next;
+      if (changed && isAutoTapping) scheduleAutoTick();
+      updateAutoTapButtonUI(); updateAutoSpeedButtons(); armAutoSpeedHide();
+      return changed;
+    }
+    (function setupAutoSpeed() {
+      const stopHold = () => clearTimeout(autoSpeedHoldTimer);
+      [['autoSlowerBtn', 1], ['autoFasterBtn', -1]].forEach(([id, dir]) => {
+        const b = document.getElementById(id);
+        const repeat = () => { if (changeAutoSpeed(dir)) autoSpeedHoldTimer = setTimeout(repeat, 150); };
+        b.addEventListener('pointerdown', (e) => {
+          if (e.button) return;
+          stopHold(); changeAutoSpeed(dir);
+          autoSpeedHoldTimer = setTimeout(repeat, 450);
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, stopHold));
+        b.addEventListener('click', (e) => { if (e.detail === 0) changeAutoSpeed(dir); });
+        b.addEventListener('contextmenu', (e) => e.preventDefault());
+      });
+      // الضغطة المطوّلة على زر الآلي تُظهر أزرار السرعة بدون إيقاف العدّ
+      const auto = document.getElementById('autoTapBtn'); let t = 0;
+      auto.addEventListener('pointerdown', (e) => {
+        autoHoldUsed = false; clearTimeout(t); if (e.button) return;
+        t = setTimeout(() => { if (measuredIntervalMs) { autoHoldUsed = true; showAutoSpeed(); } }, 450);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => auto.addEventListener(n, () => clearTimeout(t)));
+      auto.addEventListener('contextmenu', (e) => e.preventDefault());
+      window.addEventListener('resize', hideAutoSpeed);
+    })();
     let autoTapStoppedOnLeave = false;
     function stopAutoTapOnLeave() {
       if (isAutoTapping) { stopAutoTap(); autoTapStoppedOnLeave = true; }
@@ -2911,7 +3002,7 @@
       if (tapTimestamps.length === 3) {
         const diff1 = tapTimestamps.at(1) - tapTimestamps.at(0);
         const diff2 = tapTimestamps.at(2) - tapTimestamps.at(1);
-        measuredIntervalMs = Math.max(300, Math.round((diff1 + diff2) / 2));
+        measuredIntervalMs = Math.max(AUTO_MIN_MS, Math.round((diff1 + diff2) / 2));
       }
     }
     function centerInContainer(container, el, axis = 'x', align = 'center', instant = false) {
@@ -4194,7 +4285,7 @@
       ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم أربع أيقونات: الفضل والمصدر {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، والإعدادات {i:settings}.</li><li><b>الهدف اليومي:</b> خط التقدم تحت الشريط العلوي، وتحته رقم صغير يتحرك معه، مثل «352 / 800».</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وفيه البحث والقوائم وإدارة الأذكار، ثم أسماء الأذكار للتنقل بينها.</li><li><b>سطر الأدوات:</b> تحت شريط الأذكار، وفيه أزرار الذكر الحالي في ثلاث مجموعات: الذكر العشوائي {i:random} (إذا فعّلته)، ثم رقم الخطوة (مثل «1/22 ▾») والنجمة {i:star} ومشاركة الذكر كصورة {i:image}، ثم الصفحة المتصلة {i:continuous} ووضع القراءة {i:fullscreen}. وفي الوضع العرضي يظهر هذا السطر داخل الشريط العلوي.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، ونص الذكر، وسهمان في الأسفل للسابق والتالي.</li><li><b>العدّاد:</b> الدائرة الكبيرة، وفوقها أزرار الأعداد في بعض الأذكار.</li><li><b>الأزرار السفلية:</b> المؤقت، والتراجع {i:undo}، والتصفير {i:reset}، والعدّ الآلي {i:auto}.</li></ol>'],
       ['البداية', 'الرجوع وإغلاق النوافذ', '', 'زر «إغلاق» أو ✕ في أي نافذة يرجعك خطوة واحدة إلى المكان الذي فتحتها منه. مثلاً: إغلاق «دليل الاستخدام» يرجعك إلى الإعدادات، لا إلى الشاشة الرئيسية.<br>وفي الأندرويد، زر الرجوع في الجهاز يغلق النافذة المفتوحة بدل الخروج من التطبيق.'],
       ['العدّاد', 'العدّ باللمس', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الدائرة الكبيرة.</p>المس الدائرة الكبيرة مرة مع كل ذكر. الرقم داخلها هو المتبقي من الخطوة، والحلقة حولها تمتلئ مع التقدم. عند اكتمال الخطوة ينتقل التطبيق للخطوة التالية تلقائياً.'],
-      ['العدّاد', 'العدّ الآلي', 'auto', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية ← زر «عدّ آلي» {i:auto} على اليسار.</p>يقيس سرعتك في التسبيح ثم يكمل العدّ عنك بنفس السرعة.<ol><li>المس الدائرة 3 مرات متتالية بسرعتك المعتادة، وسيظهر على الزر «قياس (باقي 2)» ثم «باقي 1».</li><li>بعد الضغطة الثالثة يصبح الزر «آلي» ومعه سرعتك بالثواني، ففعّله بالضغط عليه ليبدأ العدّ.</li><li>يظهر على الزر «إيقاف»، قم بلمسه لإيقاف العدّ الآلي، أو المس الدائرة (أو منطقة العدّاد إذا كان وضع التركيز مفعّلاً) فيتوقف أيضاً.</li></ol>يتوقف العدّ الآلي تلقائياً عند الخروج من التطبيق أو قفل الشاشة. ويكون الزر باهتاً لا يعمل في الخطوات التي عددها 5 أو أقل.'],
+      ['العدّاد', 'العدّ الآلي', 'auto', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية ← زر «عدّ آلي» {i:auto} على اليسار.</p>يقيس سرعتك في التسبيح ثم يكمل العدّ عنك بنفس السرعة.<ol><li>المس الدائرة 3 مرات متتالية بسرعتك المعتادة، وسيظهر على الزر «قياس (باقي 2)» ثم «باقي 1».</li><li>بعد الضغطة الثالثة يصبح الزر «آلي» ومعه سرعتك بالثواني، ففعّله بالضغط عليه ليبدأ العدّ.</li><li>يظهر على الزر «إيقاف»، قم بلمسه لإيقاف العدّ الآلي، أو المس الدائرة (أو منطقة العدّاد إذا كان وضع التركيز مفعّلاً) فيتوقف أيضاً.</li></ol><b>تعديل السرعة والعدّ مستمر:</b><ul><li>عند تشغيل العدّ الآلي يظهر فوق زره زرّان: «−» لعدّ أسرع و«+» لعدّ أبطأ. كل ضغطة تغيّر عُشر ثانية (0.1)، والضغط المطوّل يغيّر السرعة باستمرار، وتظهر السرعة الجديدة على زر الآلي.</li><li>يختفي الزرّان بعد 4 ثوانٍ من آخر ضغطة. ولإظهارهما مرة أخرى اضغط زر الآلي ضغطة مطوّلة، فالضغطة العادية توقف العدّ.</li><li>في الوضع العرضي يظهران أسفل منطقة العدّاد.</li></ul>يتوقف العدّ الآلي تلقائياً عند الخروج من التطبيق أو قفل الشاشة. ويكون الزر باهتاً لا يعمل في الخطوات التي عددها 5 أو أقل.'],
       ['العدّاد', 'التراجع', 'undo', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية ← زر «تراجع» {i:undo} بجانب المؤقت.</p>الزر ظاهر دائماً، ويكون باهتاً حتى يقيس العدّ الآلي سرعتك (بعد 3 ضغطات متتالية)، ثم يعمل ويرجع آخر عدّتين. يفيد إذا سبقك العدّ الآلي قليلاً.<p class="g-note"><b>انتبه:</b> التراجع يوقف العدّ الآلي. شغّله مرة أخرى إذا أردت، أو أكمل آخر التسبيحات باللمس المعتاد.</p>'],
       ['العدّاد', 'المؤقت', 'timer', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية ← الوقت (00:00) على اليمين.</p>مؤقت يحسب الوقت الذي قضيته في الذكر الحالي. المسه لإيقافه مؤقتاً فيصير لونه باهتاً، والمسه مرة أخرى لاستئنافه. يتوقف وحده عند الخروج من التطبيق، ويُحفظ الوقت، فإذا رجعت أكمل من حيث توقف، فتظهر في رسالة الإتمام المدة الكاملة للذكر.'],
       ['العدّاد', 'تحديد عدد التسبيح', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← أزرار الأعداد في أعلى منطقة العدّاد.</p>في أذكار التسبيح المفتوح تظهر فوق العدّاد أزرار سريعة لاختيار العدد: 33 أو 100 أو «∞ مفتوح» بلا حد. وفي الاستغفار أزرار 1 و70 و100 و«∞ مفتوح». وفي التهليل ضمن أذكار الصباح والمساء أزرار 1 و10 و100 (الافتراضي 100 في الصباح و10 في المساء)، ولكل عدد فضله، وعند 1 تنبيه «مرة واحدة عند الكسل».<br>وفي وضع التركيز تُحسب اللمسة في أي مكان من المنطقة، حتى الفراغ بين هذه الأزرار.'],
@@ -4244,7 +4335,7 @@
       'الشاشة الرئيسية': 'واجهة صفحة البداية هوم home ازرار ايقونات شرح',
       'الرجوع وإغلاق النوافذ': 'ارجع رجوع اطلع خروج اسكر سكر اقفل قفل back close',
       'العدّ باللمس': 'اعد احسب حساب ضغط اضغط سبحة مسبحة تسبيح عداد',
-      'العدّ الآلي': 'اوتوماتيك اوتوماتيكي تلقائي لحاله وحده اوتو auto سرعة',
+      'العدّ الآلي': 'اوتوماتيك اوتوماتيكي تلقائي لحاله وحده اوتو auto سرعة اسرع ابطا سريع بطيء ازيد انقص زيادة نقص ثانية',
       'التراجع': 'ارجع خطا غلط غلطت زيادة نقص انقص undo',
       'المؤقت': 'تايمر timer ساعة وقت مدة كم دقيقة',
       'تحديد عدد التسبيح': 'اغير غير تغيير رقم هدف تكرار مرات كم مرة ثلاثين مية مائة',
@@ -5417,7 +5508,7 @@
     }
     function openInstallFromSettings() { closeParentForChild('settingsModal', 'installModal'); openInstallScreen(); }
     // رقم الإصدار = رقم الكاش في sw.js (tasbih-app-vN)، ويُرفع معه في كل تسليم
-    const APP_VERSION = '222';
+    const APP_VERSION = '223';
     (function () { const el = document.getElementById('appVersionLine'); if (el) el.textContent = 'الباقيات · الإصدار ' + APP_VERSION; })();
     function closeInstallScreen() { lsSet('tasbih_install_seen', '1'); closeModal('installModal'); }
     function installNext() { if (instPos < instSteps.length - 1) { instPos++; renderInstallStep(); } else closeInstallScreen(); }
