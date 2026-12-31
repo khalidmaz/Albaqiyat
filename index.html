@@ -124,7 +124,6 @@
     .counter-top-bar { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: nowrap; width: 100%; min-height: 28px; overflow-x: auto; scrollbar-width: none; }
     .counter-top-bar::-webkit-scrollbar { display: none; }
     .timer-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-color); border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; color: var(--text-muted); cursor: pointer; white-space: nowrap; flex-shrink: 0; }
-    .timer-pill.running { border-color: var(--primary-color); color: var(--primary-color); background: var(--primary-light); }
     .daily-goal-label { display: none; position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); font-size: 10px; line-height: 1; font-weight: 800; color: var(--primary-color); white-space: nowrap; pointer-events: none; letter-spacing: 0; font-variant-numeric: tabular-nums; direction: ltr; }
     header.has-goal { min-height: 66px; }
     .daily-goal-label.completed { opacity: 0.85; }
@@ -136,11 +135,12 @@
     .counter-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .count-number { font-size: 46px; font-weight: 800; color: var(--primary-color); line-height: 1; }
     .count-label { font-size: 13px; color: var(--text-muted); margin-top: 5px; font-weight: 700; }
-    .auto-tap-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap; flex-shrink: 0; }
+    .auto-tap-btn { transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
     .auto-tap-btn.ready { border-color: var(--primary-color); color: var(--primary-color); background: var(--primary-light); }
     .auto-tap-btn.active { background: var(--primary-color); color: #ffffff; border-color: var(--primary-color); animation: pulseAuto 1.5s infinite; }
-    .undo-tap-btn { display: none; align-items: center; gap: 3px; padding: 4px 8px; border-radius: 20px; border: 1px solid rgba(220, 53, 69, 0.45); background: var(--surface-color); color: var(--danger-color); font-size: 11px; font-weight: 700; cursor: pointer; transition: transform 0.1s, background-color 0.2s; white-space: nowrap; flex-shrink: 0; }
-    .undo-tap-btn:active { transform: scale(0.93); background: rgba(220, 53, 69, 0.1); }
+    .ctrl-btn.undo-tap-btn { color: var(--danger-color); }
+    .ctrl-btn.timer-btn { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .ctrl-btn.timer-btn.running { color: var(--primary-color); }
     @keyframes pulseAuto { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
     .bottom-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; flex-shrink: 0; }
     .ctrl-btn { padding: 10px 6px; border-radius: 13px; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -245,9 +245,6 @@
       }
       .timer-pill {
         padding: 4px 8px; font-size: 11px; width: 94%; justify-content: center;
-      }
-      .auto-tap-btn, .undo-tap-btn {
-        padding: 4px 7px; font-size: 10.5px; width: auto; flex: 1 1 44%; justify-content: center;
       }
       .quick-targets-bar { gap: 4px; }
       .qt-btn { padding: 3px 7px; font-size: 10.5px; }
@@ -487,11 +484,37 @@
     .ctrl-seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border-color); border-radius: 13px; overflow: hidden; background: var(--surface-color); min-width: 0; }
     .ctrl-seg .ctrl-btn { border: none; border-radius: 0; min-width: 0; gap: 3px; padding-left: 2px; padding-right: 2px; }
     .ctrl-seg .ctrl-btn + .ctrl-btn { border-right: 1px solid var(--border-color); }
-    .ctrl-seg.primary { background: var(--primary-color); border-color: var(--primary-color); }
-    .ctrl-seg.primary .ctrl-btn + .ctrl-btn { border-right-color: rgba(255, 255, 255, 0.3); }
-    .ctrl-btn.step-nav.is-disabled { opacity: 0.35; pointer-events: none; }
+    .bottom-controls .ctrl-btn:disabled { opacity: 0.35; cursor: default; }
+    .bottom-controls .ctrl-btn:not(:disabled):active { filter: brightness(0.88); transform: scale(0.97); }
     .ctrl-btn .lbl-l { display: none; }
-    @container (min-width: 540px) { .ctrl-btn .lbl-s { display: none; } .ctrl-btn .lbl-l { display: inline; } }
+    @container (min-width: 540px) { .ctrl-btn .lbl-l { display: inline; } }
+    /* v222: منطقة العدّ بدون أزرار: الكبسولات في أعلاها والدائرة في وسطها، وارتفاعها مثل قبل */
+    @media (orientation: portrait) {
+      .counter-top-bar { display: none; }
+      body:not(.continuous-mode) .counter-zone { position: relative; min-height: calc(clamp(116px, 15.5dvh, 150px) + 78px); }
+      body.reading-mode:not(.continuous-mode) .counter-zone { min-height: 132px; }
+      body:not(.continuous-mode) .quick-targets-bar { position: absolute; top: 3px; left: 0; right: 0; }
+      body.continuous-mode .counter-zone:not(.focus-active):not(.has-qt) { display: none; }
+      body.continuous-mode .counter-zone:not(.has-qt) .quick-targets-bar { display: none; }
+      body.continuous-mode .counter-zone.focus-active { min-height: 71px; }
+      body.continuous-mode .counter-zone.focus-active::after { content: 'المس هنا للعدّ'; font-size: 13px; font-weight: 700; color: var(--primary-color); }
+    }
+    @media (orientation: landscape) and (min-width: 560px) {
+      .counter-zone, body.reading-mode .counter-zone, body.continuous-mode .counter-zone, body.reading-mode.continuous-mode .counter-zone { position: relative; justify-content: center; }
+      .quick-targets-bar { position: absolute; top: 6px; left: 0; right: 0; }
+      .counter-top-bar, body.reading-mode .counter-top-bar, body.continuous-mode .counter-top-bar { position: absolute; top: 36px; left: 0; right: 0; }
+      .ring-wrapper, body.reading-mode .ring-wrapper, body.continuous-mode .ring-wrapper, body.reading-mode.continuous-mode .ring-wrapper { margin: 0 auto; }
+    }
+    /* سهما التنقل: فوق البطاقة بدون ما ياخذون من مساحة الذكر، ويختفون إذا وصل لهم النص (updateSwipeArrows) */
+    .swipe-arrow { position: absolute; bottom: 0; width: 44px; height: 44px; padding: 0 0 5px; border: none; background: transparent; color: var(--primary-color); cursor: pointer; display: flex; align-items: flex-end; z-index: 2; -webkit-tap-highlight-color: transparent; }
+    .swipe-arrow.prev { right: 0; justify-content: flex-start; padding-right: 7px; }
+    .swipe-arrow.next { left: 0; justify-content: flex-end; padding-left: 7px; }
+    .swipe-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .swipe-arrow:active { transform: scale(0.88); opacity: 0.7; }
+    .swipe-arrow.covered, body.continuous-mode .swipe-arrow, body.empty-list-mode .swipe-arrow { display: none; }
+    .card.swipe-nudge { animation: swipeNudge 1.1s ease-in-out 2; }
+    @keyframes swipeNudge { 0%, 60%, 100% { transform: none; } 20% { transform: translateX(14px); } 40% { transform: translateX(-10px); } }
+    @media (prefers-reduced-motion: reduce) { .card.swipe-nudge { animation: none; } }
     .card-progress-label { display: none; position: absolute; top: calc(100% + 1px); right: 50%; transform: translate(50%, -50%); z-index: 3; font-size: 10px; line-height: 10px; font-weight: 800; padding: 0 5px; border-radius: 6px; border: 1px solid var(--accent-color); background: var(--surface-color); color: var(--primary-color); white-space: nowrap; pointer-events: none; direction: ltr; font-variant-numeric: tabular-nums; }
     @media (orientation: landscape) and (max-height: 550px) { .card-progress-label { font-size: 9px; line-height: 8px; } }
     .step-pill-btn.done { background: var(--primary-light); color: var(--primary-color); border-color: var(--primary-color); }
@@ -727,6 +750,8 @@
           <div class="continuous-list" id="continuousList"></div>
           <div class="virtue-box" id="virtueBox"></div>
         </div>
+        <button type="button" class="swipe-arrow prev" id="swipePrevBtn" onclick="cardNav(-1)" aria-label="السابق"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button type="button" class="swipe-arrow next" id="swipeNextBtn" onclick="cardNav(1)" aria-label="التالي"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
       </div>
 
                                                 <div class="counter-zone" id="counterZone" onclick="handleZoneTap(event)">
@@ -739,18 +764,6 @@
           <button type="button" class="timer-pill landscape-swap-btn" onclick="quickToggleLandscapeSwap(event)" title="تبديل مكان العداد يمين / يسار">
             <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
             <span>تبديل المكان</span>
-          </button>
-          <button type="button" class="timer-pill" id="dhikrTimerPill" onclick="toggleManualTimerPause(event)">
-            <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span id="dhikrTimerText">00:00</span>
-          </button>
-          <button type="button" class="auto-tap-btn" id="autoTapBtn" onclick="toggleAutoTap(event)">
-            <svg class="ico-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span id="autoTapText">عدّ آلي (3 ضغطات)</span>
-          </button>
-          <button type="button" class="undo-tap-btn" id="undoTapBtn" onclick="undoAutoTapDouble(event)">
-            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-            <span id="undoTapText">تراجع (×2)</span>
           </button>
         </div>
         <div class="ring-wrapper" id="ringWrapper" onclick="handleRingTap(event)">
@@ -767,29 +780,22 @@
 
         <div class="bottom-controls">
         <div class="ctrl-seg">
-          <button type="button" class="ctrl-btn" onclick="prevDhikr()" title="الذكر السابق">
-            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="6 18 12 12 6 6"/><polyline points="12 18 18 12 12 6"/></svg>
-            <span class="lbl-s">ذكر</span><span class="lbl-l">الذكر السابق</span>
+          <button type="button" class="ctrl-btn timer-btn" id="dhikrTimerPill" onclick="toggleManualTimerPause(event)" title="المؤقت">
+            <span id="dhikrTimerText">00:00</span><span class="lbl-l" id="dhikrTimerState"></span>
           </button>
-          <button type="button" class="ctrl-btn step-nav" id="prevStepBtn" onclick="prevStep()" title="الخطوة السابقة">
-            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-            <span class="lbl-s">خطوة</span><span class="lbl-l">الخطوة السابقة</span>
+          <button type="button" class="ctrl-btn undo-tap-btn" id="undoTapBtn" onclick="undoAutoTapDouble(event)" title="تراجع عن آخر عدّتين" disabled>
+            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            <span>تراجع</span><span class="lbl-l" id="undoTapText"></span>
           </button>
         </div>
         <button type="button" class="ctrl-btn" onclick="openResetOptions()">
           <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
           <span>تصفير</span>
         </button>
-        <div class="ctrl-seg primary">
-          <button type="button" class="ctrl-btn primary step-nav" id="nextStepBtn" onclick="nextStep()" title="الخطوة التالية">
-            <span class="lbl-s">خطوة</span><span class="lbl-l">الخطوة التالية</span>
-            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
-          <button type="button" class="ctrl-btn primary" onclick="nextDhikr()" title="الذكر التالي">
-            <span class="lbl-s">ذكر</span><span class="lbl-l">الذكر التالي</span>
-            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="18 18 12 12 18 6"/><polyline points="12 18 6 12 12 6"/></svg>
-          </button>
-        </div>
+        <button type="button" class="ctrl-btn auto-tap-btn" id="autoTapBtn" onclick="toggleAutoTap(event)">
+          <svg class="ico-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="autoTapText">عدّ آلي (3 ضغطات)</span>
+        </button>
       </div>
     </main>
   </div>
@@ -1553,9 +1559,10 @@
       const elapsed = getCurrentDhikrElapsed(dhikr.id);
       const isRunning = activeTimerStart !== null && activeTimerDhikrId === dhikr.id;
       pill.classList.toggle('running', isRunning);
-      if (isRunning && !isAutoTapping) { txtEl.textContent = `${formatDuration(elapsed)} (إيقاف)`; }
-      else if (!isRunning && elapsed > 0) { txtEl.textContent = `${formatDuration(elapsed)} (متوقف)`; }
-      else { txtEl.textContent = formatDuration(elapsed); }
+      txtEl.textContent = formatDuration(elapsed);
+      const stateTxt = isRunning ? (isAutoTapping ? '' : '(إيقاف)') : (elapsed > 0 ? '(متوقف)' : '');
+      document.getElementById('dhikrTimerState').textContent = stateTxt;
+      pill.setAttribute('aria-label', isRunning ? 'إيقاف المؤقت' : (elapsed > 0 ? 'استئناف المؤقت' : 'المؤقت'));
     }
     function toggleManualTimerPause(e) {
       if (e) e.stopPropagation();
@@ -1574,14 +1581,14 @@
       const prog = getDhikrProgress(dhikr), step = dhikr.steps[prog.stepIndex];
       const currentVal = prog.stepCounts[prog.stepIndex];
       const doneInStep = step.target > 0 ? (step.target - currentVal) : currentVal;
-      if (step.target > 0 && step.target <= 5) { btn.style.display = 'none'; undoBtn.style.display = 'none'; return; }
-      btn.style.display = 'inline-flex'; btn.classList.remove('ready', 'active');
+      if (step.target > 0 && step.target <= 5) { btn.classList.remove('ready', 'active'); txtEl.textContent = 'عدّ آلي'; btn.disabled = true; undoBtn.disabled = true; undoTxtEl.textContent = ''; return; }
+      btn.disabled = false; btn.classList.remove('ready', 'active');
       if (isAutoTapping) { btn.classList.add('active'); txtEl.textContent = `إيقاف (${(measuredIntervalMs / 1000).toFixed(1)}ث)`; }
       else if (measuredIntervalMs) { btn.classList.add('ready'); txtEl.textContent = `آلي (${(measuredIntervalMs / 1000).toFixed(1)}ث)`; }
       else { const rem = Math.max(0, 3 - tapTimestamps.length); txtEl.textContent = rem === 3 ? 'عدّ آلي (3 ضغطات)' : `قياس (باقي ${rem})`; }
       if ((isAutoTapping || autoTapUsedInStep || measuredIntervalMs) && doneInStep > 0) {
-        const undoAmount = Math.min(2, doneInStep); undoBtn.style.display = 'inline-flex'; undoTxtEl.textContent = `تراجع (×${undoAmount})`;
-      } else { undoBtn.style.display = 'none'; }
+        const undoAmount = Math.min(2, doneInStep); undoBtn.disabled = false; undoTxtEl.textContent = `(×${undoAmount})`;
+      } else { undoBtn.disabled = true; undoTxtEl.textContent = ''; }
     }
     function toggleAutoTap(e) {
       if (e) e.stopPropagation();
@@ -2316,7 +2323,24 @@
       if (String(t || '').includes('\n')) el.innerHTML = dhikrParasHtml(t); else el.textContent = t || '';
     }
     try { localStorage.removeItem('tasbih_reading_font_delta'); } catch (e) {}
-        function fitDhikrTextToCard() {
+        function fitDhikrTextToCard() { fitDhikrTextCore(); updateSwipeArrows(); }
+    function updateSwipeArrows() {
+      const body = document.querySelector('.card-body'), textEl = document.getElementById('dhikrText');
+      const arrows = document.querySelectorAll('.swipe-arrow');
+      if (!body || !textEl || !arrows.length || document.body.classList.contains('continuous-mode')) return;
+      arrows.forEach(a => a.classList.remove('covered'));
+      let covered = body.scrollHeight > body.clientHeight + 2;
+      if (!covered) {
+        const rng = document.createRange(); rng.selectNodeContents(textEl);
+        const lines = Array.from(rng.getClientRects()).filter(q => q.width > 2);
+        covered = Array.from(arrows).some(a => {
+          const b = a.firstElementChild.getBoundingClientRect();
+          return lines.some(q => q.bottom > b.top + 2 && q.top < b.bottom && q.right > b.left + 4 && q.left < b.right - 4);
+        });
+      }
+      if (covered) arrows.forEach(a => a.classList.add('covered'));
+    }
+    function fitDhikrTextCore() {
       const cardBody = document.querySelector('.card-body');
       const textEl = document.getElementById('dhikrText');
       if (!cardBody || !textEl || document.body.classList.contains('continuous-mode')) return;
@@ -2813,6 +2837,7 @@
       if (qtBar) {
         const qts = getQuickTargetsFor(dhikr, prog);
         qtBar.classList.toggle('show', Boolean(qts));
+        document.getElementById('counterZone').classList.toggle('has-qt', Boolean(qts));
         if (qts) {
           const key = qts.join(',');
           if (qtBar.dataset.set !== key) {
@@ -2845,7 +2870,6 @@
       updateProgressRing(currentVal, step.target);
       updateTimerUI();
       updateAutoTapButtonUI();
-      updateStepNavButtons(dhikr, prog, visIdxs);
       if (stepChanged) scheduleDhikrFitLight();
       saveState(false, '', skipCloud);
     }
@@ -2861,14 +2885,6 @@
       const pos = `clamp(${half}px, ${pct.toFixed(2)}%, calc(100% - ${half}px))`;
       if (lbl.style.right !== pos) lbl.style.right = pos;
     }
-    function updateStepNavButtons(dhikr, prog, visIdxs) {
-      const pb = document.getElementById('prevStepBtn'), nb = document.getElementById('nextStepBtn');
-      if (!pb || !nb) return;
-      const pos = visIdxs.indexOf(prog.stepIndex);
-      const multi = visIdxs.length > 1;
-      pb.classList.toggle('is-disabled', !multi || pos <= 0);
-      nb.classList.toggle('is-disabled', !multi || pos < 0 || pos >= visIdxs.length - 1);
-    }
     function stepNav(dir) {
       const dhikr = getCurrentDhikr(); if (!dhikr) return false;
       const prog = getDhikrProgress(dhikr), vis = visibleStepIdxs(dhikr);
@@ -2877,8 +2893,11 @@
       jumpToStep(target);
       return true;
     }
-    function prevStep() { stepNav(-1); }
-    function nextStep() { stepNav(1); }
+    // السهم والسحب نفس الشيء: خطوة، وبعد آخر خطوة الذكر التالي
+    function cardNav(dir) {
+      if (isActiveListEmpty() || !getCurrentDhikr()) return;
+      if (!stepNav(dir)) { if (dir > 0) nextDhikr(); else prevDhikr(); }
+    }
 
                                         const TAP_MAX_GAP_MS = 20000;
     const TAP_MIN_GAP_MS = 120;
@@ -3535,7 +3554,7 @@
     (function setupCardSwipe() {
       let touchStartX = 0, touchStartY = 0, isSwipeTracking = false;
       document.addEventListener('touchstart', (e) => {
-        if (document.body.classList.contains('continuous-mode') || !e.target.closest('.card') || e.target.closest('button') || e.target.closest('.steps-pills')) {
+        if (document.body.classList.contains('continuous-mode') || !e.target.closest('.card') || (e.target.closest('button') && !e.target.closest('.swipe-arrow')) || e.target.closest('.steps-pills')) {
           isSwipeTracking = false;
           return;
         }
@@ -3562,13 +3581,21 @@
         const dx = t.clientX - touchStartX;
         const dy = t.clientY - touchStartY;
         if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          if (isActiveListEmpty()) return;
-          const dhikr = getCurrentDhikr(); if (!dhikr) return;
-          const prog = getDhikrProgress(dhikr);
-          if (dx > 0) { if (!stepNav(1)) nextDhikr(); }
-          else { if (!stepNav(-1)) prevDhikr(); }
+          lsSet('tasbih_swipe_known', '1');
+          cardNav(dx > 0 ? 1 : -1);
         }
       }, { passive: true });
+      // تلميح السحب عند الفتح لأجهزة اللمس، حتى يسحب المستخدم أول مرة (وبحد أقصى 3 مرات)
+      setTimeout(() => {
+        const shown = parseInt(localStorage.getItem('tasbih_swipe_hints') || '0', 10) || 0;
+        if (localStorage.getItem('tasbih_swipe_known') === '1' || shown >= 3 || !window.matchMedia('(pointer: coarse)').matches) return;
+        if (document.body.classList.contains('continuous-mode') || isActiveListEmpty() || activeTimerStart || document.querySelector('.modal-backdrop.open, .install-backdrop.open, .banner-layer .show')) return;
+        const card = document.getElementById('dhikrCard'); if (!card) return;
+        lsSet('tasbih_swipe_hints', shown + 1);
+        card.classList.add('swipe-nudge');
+        setTimeout(() => card.classList.remove('swipe-nudge'), 2400);
+        showSaveToast('اسحب البطاقة يميناً أو يساراً للتنقل', 2600);
+      }, 1800);
     })();
 
         function getRemainingToCompleteDhikr(dhikr) {
@@ -4164,25 +4191,25 @@
       ['البداية', 'تثبيت التطبيق على الشاشة الرئيسية', '', '<p class="g-where"><b>المكان:</b> تظهر تلقائياً عند أول فتح من المتصفح، وفي أي وقت من الإعدادات {i:settings} ← «طريقة تثبيت التطبيق».</p>يعمل التطبيق بعد تثبيته كأي تطبيق مستقل بأيقونته، وبدون شريط المتصفح. صفحة التثبيت تعرض خطوات جهازك فقط، خطوة في كل شاشة مع رسمة، وتنتقل بينها بزر «التالي» أو بالسحب. زر «لاحقاً» يغلقها ولا تظهر بعده تلقائياً.<ul><li><b>الآيفون (Safari):</b> اضغط زر الخطوط الثلاثة (≡) بجانب الرابط في الأسفل، ثم «مشاركة» (Share)، ثم «إضافة إلى الشاشة الرئيسية» (Add to Home Screen)، ثم «إضافة» (Add). وفي الإصدارات الأقدم يظهر زر المشاركة مباشرة في الأسفل.</li><li><b>الآيباد (Safari):</b> زر المشاركة في أعلى الشاشة، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».</li><li><b>رابط مفتوح من داخل واتساب أو إنستغرام:</b> افتحه أولاً في Safari (أو Chrome في الأندرويد)، أو انسخه بزر «نسخ الرابط».</li><li><b>الأندرويد (Chrome):</b> اضغط زر «تثبيت التطبيق» في صفحة التثبيت، وإذا لم يظهر فاضغط القائمة (⋮) أعلى الشاشة، واختر «تثبيت التطبيق» (Install app) أو «الإضافة إلى الشاشة الرئيسية».</li><li><b>الكمبيوتر (Chrome أو Edge أو Safari):</b> في Chrome وEdge اضغط أيقونة التثبيت في شريط العنوان. وفي Safari على الماك افتح قائمة «ملف» واختر «إضافة إلى Dock».</li></ul>'],
       ['البداية', 'العمل بدون إنترنت', '', 'بعد أول فتح يُحفظ التطبيق كاملاً على جهازك، فيعمل بلا إنترنت في أي وقت. الإنترنت مطلوب فقط للمزامنة بين الأجهزة، وهي اختيارية.'],
       ['البداية', 'الحفظ والتحديث التلقائي', '', '<ul><li><b>الحفظ:</b> كل عدّ وكل تعديل يُحفظ على جهازك فوراً، بلا زر حفظ.</li><li><b>التحديث:</b> عند فتح التطبيق مع إنترنت ينزل آخر إصدار تلقائياً، بلا إعادة تثبيت. وإذا صدر إصدار جديد والتطبيق مفتوح يظهر أعلى الشاشة شريط «يتوفر إصدار جديد» وبجانبه رقم الإصدار: اضغط «تحديث» ليصلك فوراً مع بقاء عدّك وقوائمك، أو ✕ لتأجيله.</li><li><b>رقم الإصدار:</b> يظهر في أسفل الإعدادات {i:settings}، فتعرف منه إن كان التحديث قد وصل.</li></ul>'],
-      ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم أربع أيقونات: الفضل والمصدر {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، والإعدادات {i:settings}.</li><li><b>الهدف اليومي:</b> خط التقدم تحت الشريط العلوي، وتحته رقم صغير يتحرك معه، مثل «352 / 800».</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وفيه البحث والقوائم وإدارة الأذكار، ثم أسماء الأذكار للتنقل بينها.</li><li><b>سطر الأدوات:</b> تحت شريط الأذكار، وفيه أزرار الذكر الحالي في ثلاث مجموعات: الذكر العشوائي {i:random} (إذا فعّلته)، ثم رقم الخطوة (مثل «1/22 ▾») والنجمة {i:star} ومشاركة الذكر كصورة {i:image}، ثم الصفحة المتصلة {i:continuous} ووضع القراءة {i:fullscreen}. وفي الوضع العرضي يظهر هذا السطر داخل الشريط العلوي.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، ونص الذكر وفضله.</li><li><b>العدّاد:</b> الدائرة الكبيرة مع المؤقت وأزرار العدّ.</li><li><b>الأزرار السفلية:</b> الذكر السابق والتالي، والخطوة السابقة والتالية، والتصفير {i:reset}.</li></ol>'],
+      ['البداية', 'الشاشة الرئيسية', '', 'كل شيء في شاشة واحدة، من الأعلى إلى الأسفل:<ol><li><b>الشريط العلوي:</b> اسم التطبيق، ثم أربع أيقونات: الفضل والمصدر {i:book}، والإحصائيات {i:stats}، وإضافة ذكر {i:add}، والإعدادات {i:settings}.</li><li><b>الهدف اليومي:</b> خط التقدم تحت الشريط العلوي، وتحته رقم صغير يتحرك معه، مثل «352 / 800».</li><li><b>شريط الأذكار:</b> زر القائمة الحالية («الكل ▾»)، وفيه البحث والقوائم وإدارة الأذكار، ثم أسماء الأذكار للتنقل بينها.</li><li><b>سطر الأدوات:</b> تحت شريط الأذكار، وفيه أزرار الذكر الحالي في ثلاث مجموعات: الذكر العشوائي {i:random} (إذا فعّلته)، ثم رقم الخطوة (مثل «1/22 ▾») والنجمة {i:star} ومشاركة الذكر كصورة {i:image}، ثم الصفحة المتصلة {i:continuous} ووضع القراءة {i:fullscreen}. وفي الوضع العرضي يظهر هذا السطر داخل الشريط العلوي.</li><li><b>بطاقة الذكر:</b> أسماء خطوات الذكر، ونص الذكر، وسهمان في الأسفل للسابق والتالي.</li><li><b>العدّاد:</b> الدائرة الكبيرة، وفوقها أزرار الأعداد في بعض الأذكار.</li><li><b>الأزرار السفلية:</b> المؤقت، والتراجع {i:undo}، والتصفير {i:reset}، والعدّ الآلي {i:auto}.</li></ol>'],
       ['البداية', 'الرجوع وإغلاق النوافذ', '', 'زر «إغلاق» أو ✕ في أي نافذة يرجعك خطوة واحدة إلى المكان الذي فتحتها منه. مثلاً: إغلاق «دليل الاستخدام» يرجعك إلى الإعدادات، لا إلى الشاشة الرئيسية.<br>وفي الأندرويد، زر الرجوع في الجهاز يغلق النافذة المفتوحة بدل الخروج من التطبيق.'],
       ['العدّاد', 'العدّ باللمس', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الدائرة الكبيرة.</p>المس الدائرة الكبيرة مرة مع كل ذكر. الرقم داخلها هو المتبقي من الخطوة، والحلقة حولها تمتلئ مع التقدم. عند اكتمال الخطوة ينتقل التطبيق للخطوة التالية تلقائياً.'],
-      ['العدّاد', 'العدّ الآلي', 'auto', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «عدّ آلي» {i:auto} فوق الدائرة.</p>يقيس سرعتك في التسبيح ثم يكمل العدّ عنك بنفس السرعة.<ol><li>المس الدائرة 3 مرات متتالية بسرعتك المعتادة، وسيظهر على الزر «قياس (باقي 2)» ثم «باقي 1».</li><li>بعد الضغطة الثالثة يصبح الزر «آلي» ومعه سرعتك بالثواني، ففعّله بالضغط عليه ليبدأ العدّ.</li><li>يظهر على الزر «إيقاف»، قم بلمسه لإيقاف العدّ الآلي، أو المس الدائرة (أو منطقة العدّاد إذا كان وضع التركيز مفعّلاً) فيتوقف أيضاً.</li></ol>يتوقف العدّ الآلي تلقائياً عند الخروج من التطبيق أو قفل الشاشة. ولا يظهر في الخطوات التي عددها 5 أو أقل.'],
-      ['العدّاد', 'التراجع', 'undo', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← زر «تراجع» {i:undo} فوق الدائرة، بجانب زر العدّ الآلي.</p>بعد استخدام العدّ الآلي يظهر زر «تراجع» بجانبه، ويرجع آخر عدّتين. يفيد إذا سبقك العدّ الآلي قليلاً.<p class="g-note"><b>انتبه:</b> التراجع يوقف العدّ الآلي. شغّله مرة أخرى إذا أردت، أو أكمل آخر التسبيحات باللمس المعتاد.</p>'],
-      ['العدّاد', 'المؤقت', 'timer', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← فوق الدائرة {i:timer} (00:00).</p>مؤقت يحسب الوقت الذي قضيته في الذكر الحالي. المسه لإيقافه مؤقتاً، والمسه مرة أخرى لاستئنافه. يتوقف وحده عند الخروج من التطبيق، ويُحفظ الوقت، فإذا رجعت أكمل من حيث توقف، فتظهر في رسالة الإتمام المدة الكاملة للذكر.'],
-      ['العدّاد', 'تحديد عدد التسبيح', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← أزرار الأعداد فوق العدّاد.</p>في أذكار التسبيح المفتوح تظهر فوق العدّاد أزرار سريعة لاختيار العدد: 33 أو 100 أو «∞ مفتوح» بلا حد. وفي الاستغفار أزرار 1 و70 و100 و«∞ مفتوح». وفي التهليل ضمن أذكار الصباح والمساء أزرار 1 و10 و100 (الافتراضي 100 في الصباح و10 في المساء)، ولكل عدد فضله، وعند 1 تنبيه «مرة واحدة عند الكسل».<br>وفي وضع التركيز تُحسب اللمسة في أي مكان من المنطقة، حتى الفراغ بين هذه الأزرار.'],
+      ['العدّاد', 'العدّ الآلي', 'auto', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية ← زر «عدّ آلي» {i:auto} على اليسار.</p>يقيس سرعتك في التسبيح ثم يكمل العدّ عنك بنفس السرعة.<ol><li>المس الدائرة 3 مرات متتالية بسرعتك المعتادة، وسيظهر على الزر «قياس (باقي 2)» ثم «باقي 1».</li><li>بعد الضغطة الثالثة يصبح الزر «آلي» ومعه سرعتك بالثواني، ففعّله بالضغط عليه ليبدأ العدّ.</li><li>يظهر على الزر «إيقاف»، قم بلمسه لإيقاف العدّ الآلي، أو المس الدائرة (أو منطقة العدّاد إذا كان وضع التركيز مفعّلاً) فيتوقف أيضاً.</li></ol>يتوقف العدّ الآلي تلقائياً عند الخروج من التطبيق أو قفل الشاشة. ويكون الزر باهتاً لا يعمل في الخطوات التي عددها 5 أو أقل.'],
+      ['العدّاد', 'التراجع', 'undo', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية ← زر «تراجع» {i:undo} بجانب المؤقت.</p>الزر ظاهر دائماً، ويكون باهتاً حتى يقيس العدّ الآلي سرعتك (بعد 3 ضغطات متتالية)، ثم يعمل ويرجع آخر عدّتين. يفيد إذا سبقك العدّ الآلي قليلاً.<p class="g-note"><b>انتبه:</b> التراجع يوقف العدّ الآلي. شغّله مرة أخرى إذا أردت، أو أكمل آخر التسبيحات باللمس المعتاد.</p>'],
+      ['العدّاد', 'المؤقت', 'timer', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية ← الوقت (00:00) على اليمين.</p>مؤقت يحسب الوقت الذي قضيته في الذكر الحالي. المسه لإيقافه مؤقتاً فيصير لونه باهتاً، والمسه مرة أخرى لاستئنافه. يتوقف وحده عند الخروج من التطبيق، ويُحفظ الوقت، فإذا رجعت أكمل من حيث توقف، فتظهر في رسالة الإتمام المدة الكاملة للذكر.'],
+      ['العدّاد', 'تحديد عدد التسبيح', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← أزرار الأعداد في أعلى منطقة العدّاد.</p>في أذكار التسبيح المفتوح تظهر فوق العدّاد أزرار سريعة لاختيار العدد: 33 أو 100 أو «∞ مفتوح» بلا حد. وفي الاستغفار أزرار 1 و70 و100 و«∞ مفتوح». وفي التهليل ضمن أذكار الصباح والمساء أزرار 1 و10 و100 (الافتراضي 100 في الصباح و10 في المساء)، ولكل عدد فضله، وعند 1 تنبيه «مرة واحدة عند الكسل».<br>وفي وضع التركيز تُحسب اللمسة في أي مكان من المنطقة، حتى الفراغ بين هذه الأزرار.'],
       ['العدّاد', 'التصفير', 'reset', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية ← «تصفير» {i:reset}.</p>اضغط «تصفير»، ثم اختر:<ul><li>تصفير الخطوة الحالية فقط.</li><li>تصفير جميع خطوات الذكر والعودة للبداية.</li></ul>'],
       ['العدّاد', 'تبديل مكان العدّاد', 'swap', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية والجهاز بالعرض ← زر «تبديل المكان» {i:swap} فوق العدّاد، أو الإعدادات.</p>عند تدوير الجهاز بالعرض يظهر العدّاد بجانب النص. زر «تبديل المكان» ينقله يميناً أو يساراً حسب يدك. ويمكن تثبيت الاختيار من الإعدادات: «الوضع العرضي: العداد يمين».'],
       ['العدّاد', 'إتمام الذكر', '', '<p class="g-where"><b>المكان:</b> تظهر تلقائياً في الشاشة الرئيسية.</p>عند ختم كل خطوات الذكر تظهر رسالة «تقبّل الله طاعتك» مع زرين: «إعادة الورد» للبدء من جديد، و«الحمد لله» للإغلاق.'],
-      ['التنقل والبحث', 'التنقل بين الأذكار والخطوات', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← الأزرار السفلية، وبطاقة الذكر، وشريط الأذكار.</p>كل ذكر قد يتكون من عدة خطوات (مثل أذكار الصباح: آية الكرسي، ثم المعوذات…).<ul><li><b>الأزرار السفلية:</b> «خطوة» للخطوة السابقة أو التالية داخل الذكر نفسه، و«ذكر» للانتقال للذكر السابق أو التالي.</li><li><b>السحب:</b> اسحب بطاقة الذكر يميناً للانتقال للتالي، ويساراً للرجوع.</li><li><b>أسماء الخطوات</b> أعلى البطاقة: اضغط أي اسم للانتقال إليه مباشرة.</li><li><b>زر رقم الخطوة</b> (مثل «1/22 ▾») في سطر الأدوات: يعرض كل خطوات الذكر لتنتقل لأي منها.</li><li><b>أسماء الأذكار</b> في الشريط العلوي: اضغط أي ذكر لفتحه.</li></ul>الشريط الملوّن أعلى النص يوضح تقدمك في الذكر كاملاً، مثل «0 / 257» أي مجموع مرات التسبيح في كل خطواته.'],
+      ['التنقل والبحث', 'التنقل بين الأذكار والخطوات', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← بطاقة الذكر، وشريط الأذكار.</p>كل ذكر قد يتكون من عدة خطوات (مثل أذكار الصباح: آية الكرسي، ثم المعوذات…).<ul><li><b>السحب:</b> اسحب بطاقة الذكر يميناً للانتقال للخطوة التالية، ويساراً للرجوع. وبعد آخر خطوة تنتقل للذكر التالي.</li><li><b>السهمان</b> أسفل البطاقة: الأيسر للتالي والأيمن للسابق، مثل السحب تماماً. ويختفيان في الأذكار الطويلة حتى لا يغطيا النص، ويبقى السحب.</li><li><b>أسماء الخطوات</b> أعلى البطاقة: اضغط أي اسم للانتقال إليه مباشرة.</li><li><b>زر رقم الخطوة</b> (مثل «1/22 ▾») في سطر الأدوات: يعرض كل خطوات الذكر لتنتقل لأي منها.</li><li><b>أسماء الأذكار</b> في الشريط العلوي: اضغط أي ذكر للانتقال إليه مباشرة.</li></ul>الشريط الملوّن أعلى النص يوضح تقدمك في الذكر كاملاً، مثل «0 / 257» أي مجموع مرات التسبيح في كل خطواته.'],
       ['التنقل والبحث', 'إخفاء الخطوات', 'eye', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← زر رقم الخطوة (مثل «1/22 ▾»).</p>افتح قائمة الخطوات من زر رقم الخطوة، وبجانب كل خطوة زر العين {i:eye} لإخفائها إذا كنت لا تقرؤها، فتتخطاها في التنقل، ولا تُحتسب تسبيحاتها في مجموع الذكر ولا في إتمامه. لإرجاع المخفي اضغط «خطوات مخفية».'],
       ['التنقل والبحث', 'استكمال الورد', '', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط يظهر أعلى الشاشة.</p>إذا خرجت من ذكر قبل إتمامه يظهر شريط مثل «استكمال «أذكار الصباح» (خطوة 3 من 22)» عند فتح التطبيق أو الانتقال إلى ذكر آخر، ولا يظهر أثناء العدّ. اضغطه للرجوع لنفس المكان، أو ✕ لإخفائه، فلا يظهر لأي ذكر ناقص حتى تنتقل إلى ذكر آخر أو يبدأ يوم جديد.'],
       ['التنقل والبحث', 'اقتراح الأذكار حسب الوقت', 'clock', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← شريط يظهر أعلى الشاشة. والتشغيل والإيقاف من الإعدادات.</p>يظهر شريط مثل «حان وقت أذكار الصباح • افتح الآن ←» في وقت أذكار الصباح والمساء والنوم، عند فتح التطبيق أو الرجوع إليه فقط، ولا يظهر فجأة أثناء التسبيح. اضغطه لفتح الأذكار مباشرة. وإذا ضغطت ✕ أو اختفى وحده بعد دقيقة، يرجع عند فتح التطبيق أو الرجوع إليه مرة أخرى. ويتوقف في تلك الفترة بمجرد فتح أذكارها، من الشريط أو من أي مكان. يمكن إيقافه من الإعدادات: «ترشيح الأذكار تلقائياً حسب الوقت» {i:clock}.'],
       ['التنقل والبحث', 'البحث السريع', 'search', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← «الكل ▾» ← خانة البحث.</p>اضغط «الكل ▾»، وفي النافذة خانة «ابحث عن ذكر للانتقال الفوري» تبحث في كل الأذكار. اكتب جزءاً من النص أو العنوان، واضغط النتيجة لفتحها. البحث يشمل نصوص الخطوات داخل الأذكار الطويلة: تظهر الخطوة المطابقة في النتيجة، وعند الضغط ينتقل التطبيق إليها مباشرة. ولا يتأثر البحث بالتشكيل ولا بالهمزات. لمسح ما كتبته اضغط ✕ داخل الخانة.<br><b>البحث في الدليل:</b> خانة البحث في أعلى الدليل تفهم الكلمات القريبة في المعنى، فاكتب ما تريد بكلماتك.'],
       ['التنقل والبحث', 'ذكر عشوائي', 'random', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات. ويُفعّل من الإعدادات.</p>زر اختياري {i:random} في سطر الأدوات يفتح ذكراً عشوائياً. فعّله من الإعدادات: «إظهار زر ذكر عشوائي».'],
-      ['القراءة والخط', 'وضع القراءة بكامل الشاشة', 'fullscreen', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة السهمين {i:fullscreen}.</p>يكبّر مساحة النص ويخفي ما حوله، وهو مناسب للأذكار الطويلة. اضغط الأيقونة للتفعيل. في وضع القراءة تنتقل الأزرار إلى أعلى بطاقة الذكر، وتختفي أسماء الخطوات لتتسع الأزرار، فتنقّل بين الخطوات من زر رقم الخطوة (مثل «10/22 ▾») أو أزرار «خطوة» السفلية. اضغط السهمين في أعلى البطاقة للرجوع للوضع القياسي.'],
+      ['القراءة والخط', 'وضع القراءة بكامل الشاشة', 'fullscreen', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة السهمين {i:fullscreen}.</p>يكبّر مساحة النص ويخفي ما حوله، وهو مناسب للأذكار الطويلة. اضغط الأيقونة للتفعيل. في وضع القراءة تنتقل الأزرار إلى أعلى بطاقة الذكر، وتختفي أسماء الخطوات لتتسع الأزرار، فتنقّل بين الخطوات من زر رقم الخطوة (مثل «10/22 ▾») أو بسحب البطاقة، أو بالسهمين أسفلها. اضغط السهمين في أعلى البطاقة للرجوع للوضع القياسي.'],
       ['القراءة والخط', 'حجم الخط', '', '<p class="g-where"><b>المكان:</b> الإعدادات، وأزرار الذكر في وضع القراءة والعرض المتصل.</p><ul><li><b>من الإعدادات:</b> «حجم خط الذكر» يحدد الحجم الأساسي.</li><li><b>أثناء القراءة:</b> في وضع القراءة بكامل الشاشة والعرض المتصل يظهر زر الخط «− 24 +» بجانب أزرار الذكر، والرقم في وسطه هو حجم الخط الحالي ويتغير مع كل ضغطة. عند الوصول للحد يبهت طرف الزر وتظهر رسالة «هذا أكبر حجم للخط» أو «هذا أصغر حجم للخط».</li></ul>في الوضع القياسي ووضع القراءة يتكيّف الخط تلقائياً ليملأ البطاقة دون أن يخرج النص منها، لذلك قد لا يظهر أثر الزر في الأذكار الطويلة، ويظهر بوضوح في العرض المتصل. ويُعاد ضبط الخط عند تدوير الشاشة.'],
-      ['القراءة والخط', 'عرض الأذكار كصفحة واحدة متصلة', 'continuous', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة الصفحة المتصلة {i:continuous}، أو الإعدادات {i:settings}.</p>يعرض كل خطوات الذكر نصاً متصلاً تقرؤه بالتمرير، مثل الكتاب. اضغط الأيقونة للتفعيل أو الإيقاف، أو من الإعدادات: «عرض الأذكار كصفحة واحدة متصلة». مع العدّ ينتقل العرض تلقائياً للخطوة الحالية.'],
+      ['القراءة والخط', 'عرض الأذكار كصفحة واحدة متصلة', 'continuous', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← أيقونة الصفحة المتصلة {i:continuous}، أو الإعدادات {i:settings}.</p>يعرض كل خطوات الذكر نصاً متصلاً تقرؤه بالتمرير، مثل الكتاب. اضغط الأيقونة للتفعيل أو الإيقاف، أو من الإعدادات: «عرض الأذكار كصفحة واحدة متصلة». مع العدّ ينتقل العرض تلقائياً للخطوة الحالية. وللانتقال إلى ذكر آخر اضغط اسمه في شريط الأذكار.'],
       ['القراءة والخط', 'وضع التركيز (لمس واسع)', '', '<p class="g-where"><b>المكان:</b> الإعدادات.</p>يجعل أي لمسة في منطقة العدّاد تُحسب، وليس الدائرة فقط. فعّله من الإعدادات: «وضع التركيز (لمس واسع)».'],
       ['القراءة والخط', 'إبقاء الشاشة مضاءة', '', '<p class="g-where"><b>المكان:</b> الإعدادات.</p>يمنع الشاشة من الانطفاء أثناء القراءة. فعّله من الإعدادات: «إبقاء الشاشة مضاءة».'],
       ['القوائم والمفضلة', 'إضافة ذكر للمفضلة أو لقائمة', 'star', '<p class="g-where"><b>المكان:</b> الشاشة الرئيسية ← سطر الأدوات ← النجمة {i:star}.</p>تجمع في القائمة الأذكار التي تقرؤها عادة، فتنتقل بينها فقط.<ol><li>افتح الذكر واضغط النجمة {i:star} في سطر الأدوات.</li><li>اختر «الحزمة كاملة» لإضافة الذكر بكل خطواته، أو «هذه الخطوة فقط».</li><li>اختر القائمة (المفضلة أو قائمة من قوائمك)، أو أنشئ قائمة جديدة من «+ إنشاء»، ثم اضغط «تم».</li></ol>لإضافة عدة أذكار أو خطوات مرة واحدة، استخدم النجوم في نافذة «الكل ▾».'],
@@ -4224,7 +4251,7 @@
       'التصفير': 'صفر اصفر اعادة اعيد من جديد من البداية ريست reset مسح العداد',
       'تبديل مكان العدّاد': 'يمين يسار شمال ايسر اعسر عرضي افقي لف الجوال نقل العداد',
       'إتمام الذكر': 'خلصت خلص انتهيت انتهى اكتمال ختم انهاء',
-      'التنقل بين الأذكار والخطوات': 'انتقال التالي السابق بعده قبله سحب اسحب تقليب اقلب',
+      'التنقل بين الأذكار والخطوات': 'انتقال التالي السابق بعده قبله سحب اسحب تقليب اقلب سهم اسهم زر خطوة ذكر',
       'إخفاء الخطوات': 'اخفي اخفاء خش اشيل شيل ازالة حذف خطوة تخطي اتخطى اظهار',
       'استكمال الورد': 'اكمل كمل اكمال متابعة وقفت ناقص',
       'اقتراح الأذكار حسب الوقت': 'تذكير ذكرني تنبيه اشعار اشعارات منبه وقت الصباح المساء',
@@ -5390,7 +5417,7 @@
     }
     function openInstallFromSettings() { closeParentForChild('settingsModal', 'installModal'); openInstallScreen(); }
     // رقم الإصدار = رقم الكاش في sw.js (tasbih-app-vN)، ويُرفع معه في كل تسليم
-    const APP_VERSION = '221';
+    const APP_VERSION = '222';
     (function () { const el = document.getElementById('appVersionLine'); if (el) el.textContent = 'الباقيات · الإصدار ' + APP_VERSION; })();
     function closeInstallScreen() { lsSet('tasbih_install_seen', '1'); closeModal('installModal'); }
     function installNext() { if (instPos < instSteps.length - 1) { instPos++; renderInstallStep(); } else closeInstallScreen(); }
